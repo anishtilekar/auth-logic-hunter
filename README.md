@@ -4,7 +4,7 @@ Finds multi-step and race-condition authorization / business-logic bugs in web A
 
 A finding only reaches you with three things attached: the attack chain, the SMT proof that the chain can violate a stated invariant, and the live HTTP evidence that it actually did. Chains the solver refutes, or that the app turns out to enforce, are kept and shown as `info` rather than quietly dropped.
 
-Full build plan, phase status, and architecture decisions: **[PROJECT_PLAN.md](PROJECT_PLAN.md)** — read that first in any new session.
+Full build plan, phase status, and architecture decisions: **[PROJECT_PLAN.md](PROJECT_PLAN.md)**, read that first in any new session.
 
 ## How it works
 
