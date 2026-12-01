@@ -235,3 +235,42 @@ async def test_literal_step_body_is_sent_with_a_post(vulnerable: str) -> None:
     assert result.steps[1].request_body == {"note": "hello"}
     assert result.steps[2].request_body is None
     assert result.outcome == ReplayOutcome.CONFIRMED
+
+
+def test_capture_falls_back_to_a_value_the_request_sent() -> None:
+    from app.pipeline.stage6_replay.replayer import _capture
+    from app.pipeline.stage6_replay.schema import StepEvidence
+
+    step = _step(1, "victim", "POST /api/coupons", captures="username")
+    # Response echoes a status message only; the request carried the username.
+    ev = StepEvidence(
+        step=1,
+        actor="victim",
+        method="POST",
+        url="u",
+        status=200,
+        response_excerpt='{"message": "registered"}',
+        request_body={"username": "name1"},
+    )
+    captured: dict[str, str] = {}
+    _capture(step, ev, captured)
+    assert captured == {"step1.username": "name1"}
+
+
+def test_capture_prefers_the_response_over_the_sent_value() -> None:
+    from app.pipeline.stage6_replay.replayer import _capture
+    from app.pipeline.stage6_replay.schema import StepEvidence
+
+    step = _step(1, "victim", "POST /api/coupons", captures="code")
+    ev = StepEvidence(
+        step=1,
+        actor="victim",
+        method="POST",
+        url="u",
+        status=200,
+        response_excerpt='{"code": "FROM-RESP"}',
+        request_body={"code": "FROM-REQ"},
+    )
+    captured: dict[str, str] = {}
+    _capture(step, ev, captured)
+    assert captured == {"step1.code": "FROM-RESP"}

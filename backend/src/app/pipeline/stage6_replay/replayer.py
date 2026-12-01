@@ -245,11 +245,15 @@ async def replay(
 def _capture(step: RequestStep, ev: StepEvidence, captured: dict[str, str]) -> None:
     if not step.captures or ev.status is None or ev.status >= 400:
         return
+    value: str | None = None
     try:
-        payload = json.loads(ev.response_excerpt)
+        value = _find_value(json.loads(ev.response_excerpt), step.captures)
     except json.JSONDecodeError:
-        return
-    value = _find_value(payload, step.captures)
+        pass
+    if value is None and ev.request_body and step.captures in ev.request_body:
+        # The response didn't echo it, but the request carried it — e.g. a
+        # username sent to a register endpoint that returns only a status message.
+        value = str(ev.request_body[step.captures])
     if value is not None:
         captured[f"step{step.step}.{step.captures}"] = value
         ev.captured = {step.captures: value}

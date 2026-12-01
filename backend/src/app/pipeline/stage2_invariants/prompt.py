@@ -22,6 +22,12 @@ review. Put the guarded action's endpoint in `endpoint_keys`, and the endpoint t
 the required state in `prerequisite_endpoint_keys` (e.g. the pay endpoint). Both are needed for \
 this kind to be checkable.
 
+Do not assume ownership for a resource that is meant to be read publicly — if it has a \
+"recent", "all", "feed" or unauthenticated list endpoint that returns every user's instances, \
+then reading one instance by id is intended, not a violation, so do not emit an ownership \
+invariant for its read endpoint. Reserve ownership for resources a user is meant to keep private \
+(their orders, invoices, vehicles, private messages).
+
 Only emit an invariant when the endpoint structure or evidence actually supports it; do not \
 invent rules with no basis in what you were given. If evidence for a resource shows no \
 ownership check at all (e.g. a lookup by id with no comparison against the requester), \
