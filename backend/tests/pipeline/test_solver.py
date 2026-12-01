@@ -281,3 +281,49 @@ def test_refutation_summary_carries_chain_and_reason() -> None:
     text = refutation_summary(SAME_ACTOR, r)
     assert text.startswith("[unsat] order: victim POST /orders -> victim GET /orders/{order_id}.")
     assert r.reason is not None and r.reason in text
+
+
+def test_state_precondition_sat_when_guarded_action_runs_without_prerequisite() -> None:
+    inv = ORDER_STATE.model_copy(
+        update={
+            "endpoint_keys": ["POST /orders/{order_id}/return"],
+            "prerequisite_endpoint_keys": ["POST /orders/{order_id}/deliver"],
+        }
+    )
+    hyp = chain(
+        step(1, "victim", "POST /orders", captures="order_id"),
+        step(2, "victim", "POST /orders/{order_id}/return", uses={"order_id": "step1.order_id"}),
+        target=inv.statement,
+    )
+    r = prove(MODEL, hyp, inv)
+    assert r.verdict == Verdict.SAT and r.witness is not None
+    assert r.witness.violating_steps == [2]
+    assert "before its required precondition" in r.witness.narrative[0]
+
+
+def test_state_precondition_unsat_when_prerequisite_runs_first() -> None:
+    inv = ORDER_STATE.model_copy(
+        update={
+            "endpoint_keys": ["POST /orders/{order_id}/return"],
+            "prerequisite_endpoint_keys": ["POST /orders/{order_id}/deliver"],
+        }
+    )
+    hyp = chain(
+        step(1, "victim", "POST /orders", captures="order_id"),
+        step(2, "victim", "POST /orders/{order_id}/deliver", uses={"order_id": "step1.order_id"}),
+        step(3, "victim", "POST /orders/{order_id}/return", uses={"order_id": "step1.order_id"}),
+        target=inv.statement,
+    )
+    r = prove(MODEL, hyp, inv)
+    assert r.verdict == Verdict.UNSAT
+
+
+def test_state_precondition_without_prerequisite_is_unsupported() -> None:
+    # No prerequisite endpoints -> the required state isn't machine-readable.
+    hyp = chain(
+        step(1, "victim", "POST /orders", captures="order_id"),
+        step(2, "victim", "POST /orders/{order_id}/return", uses={"order_id": "step1.order_id"}),
+        target=ORDER_STATE.statement,
+    )
+    r = prove(MODEL, hyp, ORDER_STATE)
+    assert r.verdict == Verdict.UNSUPPORTED

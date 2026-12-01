@@ -69,6 +69,7 @@ class Encoding:
     exists: dict[str, list[z3.BoolRef]]
     privileged: dict[str, z3.BoolRef]
     uses: dict[str, list[z3.ArithRef]] = field(default_factory=dict)  # single_use only
+    ready: dict[str, list[z3.BoolRef]] = field(default_factory=dict)  # state_precondition only
     use_target: dict[int, str | None] = field(default_factory=dict)  # step -> instance used
     ok: dict[int, z3.BoolRef] = field(default_factory=dict)  # step position -> use succeeded
     events: dict[int, tuple[z3.ArithRef, z3.ArithRef]] = field(default_factory=dict)  # (chk, wr)
@@ -115,9 +116,15 @@ def encode(
     *,
     enforced_endpoints: frozenset[str] = frozenset(),
 ) -> Encoding:
-    if invariant.kind == InvariantKind.STATE_PRECONDITION:
+    if (
+        invariant.kind == InvariantKind.STATE_PRECONDITION
+        and not invariant.prerequisite_endpoint_keys
+    ):
+        # Without the endpoint that establishes the required state, the rule is
+        # prose only — honestly unsupported rather than silently mis-encoded.
         raise UnsupportedInvariantError(
-            "state_precondition invariants have no SMT predicate form yet (prose only)"
+            "state_precondition invariant has no prerequisite_endpoint_keys, so the required "
+            "prior state is not machine-readable"
         )
 
     binding = bind(model, hypothesis)
@@ -147,6 +154,8 @@ def encode(
 
     if invariant.kind == InvariantKind.SINGLE_USE:
         _encode_single_use(enc, invariant, enforced_endpoints)
+    elif invariant.kind == InvariantKind.STATE_PRECONDITION:
+        _encode_state_precondition(enc, invariant, enforced_endpoints)
     else:
         _encode_violation(enc, invariant, enforced_endpoints)
     return enc
@@ -263,6 +272,71 @@ def _encode_violation(
     enc.add(
         "violation",
         f"some governed access ({'; '.join(governed_desc)}) is {forbidden}",
+        z3.Or(*[t for _, t in enc.violation_terms]),
+    )
+
+
+def _encode_state_precondition(
+    enc: Encoding, invariant: SecurityInvariant, enforced_endpoints: frozenset[str]
+) -> None:
+    """A guarded action (ship) may only run once a prior action (pay) has put the
+    instance in the required state. Track ready(r)@k : Bool — the precondition
+    holds for r after step k. It starts false, a prerequisite step turns it true,
+    and the guarded step violates when ready was still false just before it."""
+    n = len(enc.binding.steps)
+    tracked = [
+        r for r, inst in enc.binding.instances.items() if inst.resource == invariant.resource
+    ]
+    for r in tracked:
+        enc.ready[r] = [z3.Bool(f"ready:{r}@{k}") for k in range(n + 1)]
+    if tracked:
+        enc.add(
+            "init_ready",
+            f"no {invariant.resource} instance meets the precondition before step 1",
+            z3.And(*[z3.Not(enc.ready[r][0]) for r in tracked]),
+        )
+
+    prereq = set(invariant.prerequisite_endpoint_keys)
+    governed_desc: list[str] = []
+    for step in sorted(enc.binding.steps, key=lambda s: s.position):
+        k = step.position
+        for r in tracked:
+            establishes = step.target == r and step.endpoint_key in prereq
+            if establishes:
+                enc.add(
+                    f"ready{k}:{r}",
+                    f"step {k}: {step.actor} {step.endpoint_key} "
+                    f"establishes the precondition on {r}",
+                    enc.ready[r][k] == z3.BoolVal(True),
+                )
+            else:
+                enc.add(
+                    f"rframe{k}:{r}",
+                    f"step {k}: precondition state of {r} unchanged",
+                    enc.ready[r][k] == enc.ready[r][k - 1],
+                )
+        if _governed(step, invariant) and step.target in tracked:
+            r = step.target
+            governed_desc.append(f"step {k}: {step.actor} {step.endpoint_key} on {r}")
+            enc.violation_terms.append((k, z3.Not(enc.ready[r][k - 1])))
+            if step.endpoint_key in enforced_endpoints:
+                enc.add(
+                    f"enforced{k}",
+                    f"{step.endpoint_key} is known to enforce the precondition (evidence/replay)",
+                    enc.ready[r][k - 1],
+                )
+
+    if not enc.violation_terms:
+        enc.add(
+            "violation",
+            f"no step performs the guarded action on a {invariant.resource} instance "
+            "- nothing to violate",
+            z3.BoolVal(False),
+        )
+        return
+    enc.add(
+        "violation",
+        f"some guarded action ({'; '.join(governed_desc)}) runs before its precondition is met",
         z3.Or(*[t for _, t in enc.violation_terms]),
     )
 

@@ -64,12 +64,20 @@ def _chain(resource: str, statement: str, *steps: RequestStep) -> Hypothesis:
     )
 
 
-def _inv(resource: str, kind: InvariantKind, keys: list[str], statement: str) -> SecurityInvariant:
+def _inv(
+    resource: str,
+    kind: InvariantKind,
+    keys: list[str],
+    statement: str,
+    *,
+    prerequisites: list[str] | None = None,
+) -> SecurityInvariant:
     return SecurityInvariant(
         resource=resource,
         endpoint_keys=keys,
         kind=kind,
         limit=1,
+        prerequisite_endpoint_keys=prerequisites or [],
         statement=statement,
         rationale="from the API's documented intent",
         confidence=0.7,
@@ -108,7 +116,10 @@ def cases() -> list[dict[str, Any]]:
         },
         {
             "id": "B3", "kind": "state_precondition",
-            "invariant": _inv("order", InvariantKind.STATE_PRECONDITION, [ORDER_SHIP], ship),
+            "invariant": _inv(
+                "order", InvariantKind.STATE_PRECONDITION, [ORDER_SHIP], ship,
+                prerequisites=[ORDER_PAY],
+            ),
             "chain": _chain("order", ship, create_ord,
                             _step(2, "victim", ORDER_SHIP, uses=use_ord)),
             "violating": [2],

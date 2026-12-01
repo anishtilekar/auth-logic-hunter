@@ -31,7 +31,12 @@ spec automatically, so you never need to supply a body just to make a setup requ
 You are proposing hypotheses to be formally checked later, not concluding anything — a \
 plausible chain with modest confidence is more useful here than an overconfident one."""
 
-_TARGETED_KINDS = {InvariantKind.OWNERSHIP, InvariantKind.SINGLE_USE}
+_TARGETED_KINDS = {
+    InvariantKind.OWNERSHIP,
+    InvariantKind.SINGLE_USE,
+    InvariantKind.STATE_PRECONDITION,
+    InvariantKind.ROLE_REQUIRED,
+}
 
 
 def build_user_prompt(
@@ -55,13 +60,26 @@ def build_user_prompt(
         if inv.kind not in _TARGETED_KINDS:
             continue
         endpoints = "\n".join(f"  - {e}" for e in endpoints_by_resource.get(inv.resource, []))
-        extra = (
-            f"\nKind: single_use (limit {inv.limit}) - propose a RACE chain: create/obtain the "
-            f"instance, then fire the governed endpoint {inv.limit + 1} times concurrently "
-            "(same race_group)."
-            if inv.kind == InvariantKind.SINGLE_USE
-            else "\nKind: ownership - propose a cross-actor chain."
-        )
+        if inv.kind == InvariantKind.SINGLE_USE:
+            extra = (
+                f"\nKind: single_use (limit {inv.limit}) - propose a RACE chain: create/obtain the "
+                f"instance, then fire the governed endpoint {inv.limit + 1} times concurrently "
+                "(same race_group)."
+            )
+        elif inv.kind == InvariantKind.STATE_PRECONDITION:
+            prereq = ", ".join(inv.prerequisite_endpoint_keys) or "the prerequisite endpoint"
+            extra = (
+                "\nKind: state_precondition - propose a chain that performs the guarded action "
+                f"({', '.join(inv.endpoint_keys)}) on a fresh instance WITHOUT first calling "
+                f"{prereq}. One actor is enough."
+            )
+        elif inv.kind == InvariantKind.ROLE_REQUIRED:
+            extra = (
+                "\nKind: role_required - propose a chain where an unprivileged actor (not named "
+                "'admin') performs the governed action."
+            )
+        else:
+            extra = "\nKind: ownership - propose a cross-actor chain."
         blocks.append(
             f"### Invariant on resource: {inv.resource}\n"
             f"Statement: {inv.statement}\n"

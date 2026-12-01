@@ -16,7 +16,11 @@ state field tested and then written with no lock between means the "only once" r
 but is not enforced atomically, so concurrent requests can break it. Emit a single_use \
 invariant whenever such evidence appears, or when an endpoint's name and shape imply a \
 consume-once effect (redeem, claim, apply, withdraw, vote, activate).
-- state_precondition: an action is only valid in a given state (prose only for now).
+- state_precondition: an action on an instance is only valid after an earlier action has put \
+it in the required state — ship only after pay, refund only after charge, publish only after \
+review. Put the guarded action's endpoint in `endpoint_keys`, and the endpoint that establishes \
+the required state in `prerequisite_endpoint_keys` (e.g. the pay endpoint). Both are needed for \
+this kind to be checkable.
 
 Only emit an invariant when the endpoint structure or evidence actually supports it; do not \
 invent rules with no basis in what you were given. If evidence for a resource shows no \

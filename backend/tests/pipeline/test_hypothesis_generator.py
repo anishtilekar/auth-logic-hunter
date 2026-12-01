@@ -67,10 +67,11 @@ def _sample_invariants() -> list[SecurityInvariant]:
     ]
 
 
-def test_build_user_prompt_includes_only_ownership_invariants() -> None:
+def test_build_user_prompt_targets_checkable_kinds() -> None:
     prompt = build_user_prompt(_sample_model(), _sample_invariants())
     assert "Only the owner may view their order" in prompt
-    assert "must reference a valid product" not in prompt  # state_precondition filtered out
+    # state_precondition is now targeted (its own instruction is appended).
+    assert "must reference a valid product" in prompt
     assert "GET /orders/{order_id}" in prompt
 
 

@@ -19,9 +19,9 @@
     "case": "B3",
     "build": "vulnerable",
     "kind": "state_precondition",
-    "z3": "unsupported",
-    "replay": null,
-    "reported": false
+    "z3": "sat",
+    "replay": "confirmed",
+    "reported": true
   },
   {
     "case": "B4",
@@ -75,8 +75,8 @@
     "case": "B3",
     "build": "fixed",
     "kind": "state_precondition",
-    "z3": "unsupported",
-    "replay": null,
+    "z3": "sat",
+    "replay": "refuted",
     "reported": false
   },
   {

@@ -180,6 +180,12 @@ def _access_story(
                 f"step {k}: {s.actor} {s.endpoint_key} on {inst.resource} {s.target}, "
                 f"owned by {owners[s.target]} (introduced at step {inst.created_at})"
             )
+        elif enc.invariant.kind == InvariantKind.STATE_PRECONDITION and s.target is not None:
+            inst = enc.binding.instances[s.target]
+            narrative.append(
+                f"step {k}: {s.actor} {s.endpoint_key} on {inst.resource} {s.target} "
+                "before its required precondition was met"
+            )
         else:
             narrative.append(f"step {k}: {s.actor} {s.endpoint_key} without the required role")
     return violating, narrative, []

@@ -22,7 +22,8 @@ def test_stage3_prompt_targets_single_use_with_race_instructions() -> None:
     assert "A coupon may be redeemed at most once" in prompt
     assert "RACE chain" in prompt and "2 times concurrently" in prompt
     assert "Only the owner may read or update an order" in prompt
-    assert "delivered" not in prompt  # state_precondition still excluded
+    # state_precondition is now targeted too (B3-class bugs), with its own instruction.
+    assert "delivered" in prompt and "state_precondition" in prompt
     assert "race_group" in STAGE3_SYSTEM
 
 

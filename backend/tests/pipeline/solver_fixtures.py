@@ -19,6 +19,7 @@ _ENDPOINTS: list[tuple[str, str, TransitionKind]] = [
     ("order", "PUT /orders/{order_id}", TransitionKind.UPDATE),
     ("order", "DELETE /orders/{order_id}", TransitionKind.DELETE),
     ("order", "POST /orders/{order_id}/return", TransitionKind.ACTION),
+    ("order", "POST /orders/{order_id}/deliver", TransitionKind.ACTION),
     ("vehicle", "POST /vehicles", TransitionKind.CREATE),
     ("vehicle", "GET /vehicles", TransitionKind.READ),
     ("vehicle", "GET /vehicles/{vehicle_id}", TransitionKind.READ),

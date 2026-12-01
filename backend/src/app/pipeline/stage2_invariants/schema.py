@@ -25,6 +25,13 @@ class SecurityInvariant(BaseModel):
         description="single_use only: how many times the governed effect may succeed per "
         "instance (1 = redeem/consume once). Ignored for other kinds.",
     )
+    prerequisite_endpoint_keys: list[str] = Field(
+        default_factory=list,
+        description="state_precondition only: the endpoint(s) that establish the required prior "
+        'state, as "METHOD /path" strings. For "an order may only ship after it is paid", this is '
+        "the pay endpoint; `endpoint_keys` holds the guarded (ship) endpoint. Ignored for other "
+        "kinds.",
+    )
     statement: str = Field(
         description="Precise statement of the rule, e.g. 'Only the user who owns the "
         "order may view, update, or cancel it'"

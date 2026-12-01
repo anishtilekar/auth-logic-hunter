@@ -1,5 +1,5 @@
 {
-  "_comment": "Ground truth for the seeded-authz benchmark target. Written from the API's documented intent (openapi-spec summaries) and the planted-bug design in app.py. Committed together with the first paired run, so weaker evidence than the VAmPI labels. See eval/benchmark/README.md for the protocol and its limits.",
+  "_comment": "Ground truth for the seeded-authz benchmark target. Written from the API's documented intent (openapi-spec summaries) and the planted-bug design in app.py. Committed together with the first paired run, so weaker evidence than the VAmPI labels. (B3 was a known limitation in round 1, before state_precondition encoding; now all four bugs are provable.) See eval/benchmark/README.md for the protocol and its limits.",
   "target": "seeded-authz",
   "bugs": [
     {
@@ -51,12 +51,7 @@
       "note": "owner-checked in both builds"
     }
   ],
-  "known_tool_limitations": [
-    {
-      "id": "B3",
-      "reason": "state_precondition invariants have no SMT encoding yet, so Z3 reports unsupported and the bug cannot be proven or replayed"
-    }
-  ],
+  "known_tool_limitations": [],
   "source_spans": {
     "B1": [
       "seeded-authz/services/authz-service/app.py",
