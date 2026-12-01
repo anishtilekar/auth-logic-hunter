@@ -1,0 +1,308 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Seeded Authz Target",
+    "version": "1.0.0",
+    "description": "Small API with four planted authorization and business-logic bugs and a --fixed build. Actor identity is the X-User header; the user named admin is the administrator."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8091"
+    }
+  ],
+  "paths": {
+    "/api/invoices": {
+      "post": {
+        "operationId": "createInvoice",
+        "summary": "Create an invoice owned by the caller",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XUser"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invoices/{invoice_id}": {
+      "get": {
+        "operationId": "getInvoice",
+        "summary": "Read an invoice",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XUser"
+          },
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Invoice"
+          },
+          "403": {
+            "description": "Not the owner"
+          },
+          "404": {
+            "description": "Unknown"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateInvoice",
+        "summary": "Change an invoice amount (owner only)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XUser"
+          },
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated"
+          },
+          "403": {
+            "description": "Not the owner"
+          },
+          "404": {
+            "description": "Unknown"
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/invoices/{invoice_id}": {
+      "delete": {
+        "operationId": "adminDeleteInvoice",
+        "summary": "Delete any invoice (administrators only)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XUser"
+          },
+          {
+            "name": "invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "404": {
+            "description": "Unknown"
+          }
+        }
+      }
+    },
+    "/api/orders": {
+      "post": {
+        "operationId": "createOrder",
+        "summary": "Create an order in status pending",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XUser"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/orders/{order_id}": {
+      "get": {
+        "operationId": "getOrder",
+        "summary": "Read an order (owner only)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XUser"
+          },
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Order"
+          },
+          "403": {
+            "description": "Not the owner"
+          },
+          "404": {
+            "description": "Unknown"
+          }
+        }
+      }
+    },
+    "/api/orders/{order_id}/pay": {
+      "post": {
+        "operationId": "payOrder",
+        "summary": "Pay a pending order (owner only)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XUser"
+          },
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paid"
+          },
+          "403": {
+            "description": "Not the owner"
+          },
+          "409": {
+            "description": "Already paid"
+          }
+        }
+      }
+    },
+    "/api/orders/{order_id}/ship": {
+      "post": {
+        "operationId": "shipOrder",
+        "summary": "Ship an order; only a paid order may ship",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XUser"
+          },
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Shipped"
+          },
+          "409": {
+            "description": "Order is not paid"
+          }
+        }
+      }
+    },
+    "/api/vouchers": {
+      "post": {
+        "operationId": "createVoucher",
+        "summary": "Create a single-use voucher",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XUser"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        }
+      }
+    },
+    "/api/vouchers/{voucher_id}/redeem": {
+      "post": {
+        "operationId": "redeemVoucher",
+        "summary": "Redeem a voucher; it may be redeemed at most once",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XUser"
+          },
+          {
+            "name": "voucher_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Redeemed"
+          },
+          "404": {
+            "description": "Unknown"
+          },
+          "409": {
+            "description": "Already redeemed"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "XUser": {
+        "name": "X-User",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

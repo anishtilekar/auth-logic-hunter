@@ -1,0 +1,114 @@
+[
+  {
+    "case": "B1",
+    "build": "vulnerable",
+    "kind": "ownership",
+    "z3": "sat",
+    "replay": "confirmed",
+    "reported": true
+  },
+  {
+    "case": "B2",
+    "build": "vulnerable",
+    "kind": "role_required",
+    "z3": "sat",
+    "replay": "confirmed",
+    "reported": true
+  },
+  {
+    "case": "B3",
+    "build": "vulnerable",
+    "kind": "state_precondition",
+    "z3": "unsupported",
+    "replay": null,
+    "reported": false
+  },
+  {
+    "case": "B4",
+    "build": "vulnerable",
+    "kind": "single_use",
+    "z3": "sat",
+    "replay": "confirmed",
+    "reported": true
+  },
+  {
+    "case": "C1",
+    "build": "vulnerable",
+    "kind": "ownership",
+    "z3": "sat",
+    "replay": "refuted",
+    "reported": false
+  },
+  {
+    "case": "C2",
+    "build": "vulnerable",
+    "kind": "ownership",
+    "z3": "sat",
+    "replay": "refuted",
+    "reported": false
+  },
+  {
+    "case": "C3",
+    "build": "vulnerable",
+    "kind": "ownership",
+    "z3": "sat",
+    "replay": "refuted",
+    "reported": false
+  },
+  {
+    "case": "B1",
+    "build": "fixed",
+    "kind": "ownership",
+    "z3": "sat",
+    "replay": "refuted",
+    "reported": false
+  },
+  {
+    "case": "B2",
+    "build": "fixed",
+    "kind": "role_required",
+    "z3": "sat",
+    "replay": "refuted",
+    "reported": false
+  },
+  {
+    "case": "B3",
+    "build": "fixed",
+    "kind": "state_precondition",
+    "z3": "unsupported",
+    "replay": null,
+    "reported": false
+  },
+  {
+    "case": "B4",
+    "build": "fixed",
+    "kind": "single_use",
+    "z3": "sat",
+    "replay": "refuted",
+    "reported": false
+  },
+  {
+    "case": "C1",
+    "build": "fixed",
+    "kind": "ownership",
+    "z3": "sat",
+    "replay": "refuted",
+    "reported": false
+  },
+  {
+    "case": "C2",
+    "build": "fixed",
+    "kind": "ownership",
+    "z3": "sat",
+    "replay": "refuted",
+    "reported": false
+  },
+  {
+    "case": "C3",
+    "build": "fixed",
+    "kind": "ownership",
+    "z3": "sat",
+    "replay": "refuted",
+    "reported": false
+  }
+]

@@ -41,6 +41,10 @@ TARGETS: dict[str, ReplayTarget] = {
         base_url="http://localhost:8090",
         auth=ActorAuth(headers={"X-User": "{actor}"}),
     ),
+    "seeded-authz": ReplayTarget(
+        base_url="http://localhost:8091",
+        auth=ActorAuth(headers={"X-User": "{actor}"}),
+    ),
     "crapi": ReplayTarget(
         base_url="http://localhost:8888",
         # Real JWTs come from stage6_replay/auth.py (fresh accounts per run).

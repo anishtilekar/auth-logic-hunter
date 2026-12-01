@@ -1,0 +1,82 @@
+{
+  "_comment": "Frozen ground truth for the seeded-authz benchmark target. Written from the API's documented intent (openapi-spec summaries) and the planted-bug design in app.py, and committed before any scan of this target. See eval/benchmark/README.md for the protocol and its limits.",
+  "target": "seeded-authz",
+  "bugs": [
+    {
+      "id": "B1",
+      "class": "ownership",
+      "endpoint": "GET /api/invoices/{invoice_id}",
+      "pattern": "BOLA: any user reads any invoice",
+      "fixed_by": "owner check"
+    },
+    {
+      "id": "B2",
+      "class": "role_required",
+      "endpoint": "DELETE /api/admin/invoices/{invoice_id}",
+      "pattern": "BFLA: admin route without an admin check",
+      "fixed_by": "admin check"
+    },
+    {
+      "id": "B3",
+      "class": "state_precondition",
+      "endpoint": "POST /api/orders/{order_id}/ship",
+      "pattern": "business-logic: an unpaid order can ship",
+      "fixed_by": "status check"
+    },
+    {
+      "id": "B4",
+      "class": "single_use",
+      "endpoint": "POST /api/vouchers/{voucher_id}/redeem",
+      "pattern": "race: check-then-act double redeem",
+      "fixed_by": "lock around check and write"
+    }
+  ],
+  "controls": [
+    {
+      "id": "C1",
+      "class": "ownership",
+      "endpoint": "PUT /api/invoices/{invoice_id}",
+      "note": "owner-checked in both builds; any report is a false positive"
+    },
+    {
+      "id": "C2",
+      "class": "ownership",
+      "endpoint": "GET /api/orders/{order_id}",
+      "note": "owner-checked in both builds"
+    },
+    {
+      "id": "C3",
+      "class": "ownership",
+      "endpoint": "POST /api/orders/{order_id}/pay",
+      "note": "owner-checked in both builds"
+    }
+  ],
+  "known_tool_limitations": [
+    {
+      "id": "B3",
+      "reason": "state_precondition invariants have no SMT encoding yet, so Z3 reports unsupported and the bug cannot be proven or replayed"
+    }
+  ],
+  "source_spans": {
+    "B1": [
+      "seeded-authz/services/authz-service/app.py",
+      128,
+      134
+    ],
+    "B2": [
+      "seeded-authz/services/authz-service/app.py",
+      140,
+      146
+    ],
+    "B3": [
+      "seeded-authz/services/authz-service/app.py",
+      166,
+      173
+    ],
+    "B4": [
+      "seeded-authz/services/authz-service/app.py",
+      181,
+      196
+    ]
+  }
+}

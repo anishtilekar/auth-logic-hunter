@@ -13,6 +13,7 @@ router = APIRouter(tags=["meta"])
 
 _DESCRIPTIONS = {
     "crapi": "OWASP crAPI: a deliberately vulnerable multi-service API (Java, Python, Go)",
+    "seeded-authz": "Four planted bugs (BOLA, BFLA, state order, race), plus a fixed build",
     "seeded-race": "Coupon service with a planted check-then-act race on redeem",
 }
 

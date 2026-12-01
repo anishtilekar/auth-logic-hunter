@@ -167,6 +167,84 @@
         }
       ],
       "out_of_scope": []
+    },
+    "seeded-authz": {
+      "in_scope": [
+        {
+          "id": "seeded-authz-B1",
+          "challenge": "B1 invoice BOLA",
+          "endpoints": [
+            "GET /api/invoices/{invoice_id}"
+          ],
+          "classes": [
+            "ownership"
+          ],
+          "multi_step": true,
+          "handler_spans": [
+            [
+              "seeded-authz/services/authz-service/app.py",
+              128,
+              134
+            ]
+          ]
+        },
+        {
+          "id": "seeded-authz-B2",
+          "challenge": "B2 admin delete without admin check (BFLA)",
+          "endpoints": [
+            "DELETE /api/admin/invoices/{invoice_id}"
+          ],
+          "classes": [
+            "role_required"
+          ],
+          "multi_step": true,
+          "handler_spans": [
+            [
+              "seeded-authz/services/authz-service/app.py",
+              140,
+              146
+            ]
+          ]
+        },
+        {
+          "id": "seeded-authz-B3",
+          "challenge": "B3 unpaid order ships (state order)",
+          "endpoints": [
+            "POST /api/orders/{order_id}/ship"
+          ],
+          "classes": [
+            "state_precondition"
+          ],
+          "multi_step": true,
+          "handler_spans": [
+            [
+              "seeded-authz/services/authz-service/app.py",
+              166,
+              173
+            ]
+          ]
+        },
+        {
+          "id": "seeded-authz-B4",
+          "challenge": "B4 voucher double-redeem race",
+          "endpoints": [
+            "POST /api/vouchers/{voucher_id}/redeem"
+          ],
+          "classes": [
+            "single_use"
+          ],
+          "multi_step": true,
+          "race": true,
+          "handler_spans": [
+            [
+              "seeded-authz/services/authz-service/app.py",
+              181,
+              196
+            ]
+          ]
+        }
+      ],
+      "out_of_scope": []
     }
   }
 }
