@@ -32,6 +32,13 @@ export interface RunSummary {
   error: string | null;
   created_at: string;
   completed_at: string | null;
+  replay_enabled: boolean;
+  prompt_tokens: number;
+  completion_tokens: number;
+  /** Real spend from provider-reported token usage; 0 on free tiers. */
+  llm_cost_inr: number;
+  /** A refinement round was skipped because the per-run spend cap was reached. */
+  budget_reached: boolean;
   /** Findings by derived severity, computed server-side on read. */
   severity_counts: Record<string, number>;
 }
@@ -162,8 +169,26 @@ export interface RunDetail extends RunSummary {
   findings: ProofResult[];
 }
 
+export interface TargetInfo {
+  name: string;
+  description: string;
+  replay_base_url: string | null;
+}
+
+export interface Meta {
+  llm_env: "dev" | "nvidia" | "prod";
+  llm_model: string;
+  budget_inr: number;
+  hypothesis_rounds: number;
+  targets: TargetInfo[];
+}
+
+export const getMeta = () => apiGet<Meta>("/meta");
 export const listRuns = () => apiGet<RunSummary[]>("/runs");
 export const getRun = (id: number) => apiGet<RunDetail>(`/runs/${id}`);
-export const createRun = (target_name: string, replay = false) =>
-  apiPost<RunSummary>("/runs", { target_name, replay });
+export const createRun = (
+  target_name: string,
+  replay = false,
+  base_url: string | null = null,
+) => apiPost<RunSummary>("/runs", { target_name, replay, base_url });
 export const runReportUrl = (id: number) => `${BASE_URL}/runs/${id}/report`;

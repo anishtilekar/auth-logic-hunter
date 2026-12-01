@@ -6,6 +6,7 @@ export interface RunEvent {
   status?: RunStatus;
   stage?: string;
   round?: number;
+  detail?: string;
   error?: string | null;
   summary?: {
     resources: number;

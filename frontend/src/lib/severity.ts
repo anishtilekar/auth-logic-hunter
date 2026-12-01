@@ -4,24 +4,38 @@
 
 export type Severity = "critical" | "high" | "medium" | "low" | "info";
 
-export const SEVERITY_ORDER: Severity[] = ["critical", "high", "medium", "low", "info"];
+export const SEVERITY_ORDER: Severity[] = [
+  "critical",
+  "high",
+  "medium",
+  "low",
+  "info",
+];
 
-/** Chart/legend colours. Chosen to stay distinguishable in greyscale print, since
- * the HTML report is meant to be printable. */
+/** CSS variables, so each hue is tuned separately for the light and dark themes. */
 export const SEVERITY_COLOR: Record<Severity, string> = {
-  critical: "#b3261e",
-  high: "#c05621",
-  medium: "#8a6d1f",
-  low: "#4a5568",
-  info: "#64748b",
+  critical: "var(--sev-critical)",
+  high: "var(--sev-high)",
+  medium: "var(--sev-medium)",
+  low: "var(--sev-low)",
+  info: "var(--sev-info)",
+};
+
+export const SEVERITY_LABEL: Record<Severity, string> = {
+  critical: "Critical",
+  high: "High",
+  medium: "Proven",
+  low: "Low",
+  info: "Refuted",
 };
 
 export const SEVERITY_HINT: Record<Severity, string> = {
-  critical: "Confirmed against the live app — a single-use effect really did run twice",
-  high: "Confirmed against the live app — a user really did reach what they should not",
-  medium: "Proven satisfiable by Z3, but not yet confirmed against a running app",
+  critical:
+    "Confirmed against the live app: a single-use effect really did run twice",
+  high: "Confirmed against the live app: a user really did reach what they should not",
+  medium: "Proven satisfiable by Z3, not yet confirmed against a running app",
   low: "Low impact",
-  info: "Refuted — the solver or the live app showed the rule holds",
+  info: "Refuted: the solver or the live app showed the rule holds",
 };
 
 export function severityRank(severity: string): number {

@@ -1,49 +1,184 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router";
-import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { EmptyState, ErrorState, Layout, Skeleton } from "@/components/Layout";
-import { SeverityBadge } from "@/components/SeverityBadge";
-import { Badge } from "@/components/ui/badge";
+import { Link, useNavigate } from "react-router";
+import {
+  EmptyState,
+  ErrorState,
+  Layout,
+  PageHeader,
+  Section,
+  Skeleton,
+} from "@/components/Layout";
+import { SeverityBar, SeverityDot } from "@/components/SeverityBadge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { listRuns, type RunStatus, type RunSummary } from "@/lib/apiClient";
-import { SEVERITY_COLOR, SEVERITY_ORDER, type Severity } from "@/lib/severity";
+import { StatusLabel } from "@/components/StatusLabel";
+import { listRuns, type RunSummary } from "@/lib/apiClient";
+import { duration, inr, relativeTime } from "@/lib/format";
+import { SEVERITY_LABEL, SEVERITY_ORDER } from "@/lib/severity";
+import { useDocumentTitle } from "@/lib/theme";
 
-const STATUS_VARIANT: Record<RunStatus, "default" | "secondary" | "destructive"> = {
-  pending: "secondary",
-  running: "secondary",
-  completed: "default",
-  failed: "destructive",
-};
-
-function totalsBySeverity(runs: RunSummary[]) {
-  return SEVERITY_ORDER.map((severity) => ({
-    severity,
-    count: runs.reduce((sum, run) => sum + (run.severity_counts[severity] ?? 0), 0),
-  }));
+function totals(runs: RunSummary[]) {
+  const counts: Record<string, number> = {};
+  for (const run of runs) {
+    for (const [sev, n] of Object.entries(run.severity_counts))
+      counts[sev] = (counts[sev] ?? 0) + n;
+  }
+  return counts;
 }
 
-function Stat({ label, value, hint }: { label: string; value: number | string; hint?: string }) {
+function Metric({
+  label,
+  value,
+  note,
+}: {
+  label: string;
+  value: string | number;
+  note?: string;
+}) {
   return (
-    <div className="rounded-lg border px-4 py-3">
-      <div className="text-2xl font-semibold tabular-nums">{value}</div>
-      <div className="text-muted-foreground text-xs">{label}</div>
-      {hint && <div className="text-muted-foreground mt-0.5 text-[11px]">{hint}</div>}
+    <div className="px-5 py-4">
+      <div className="eyebrow">{label}</div>
+      <div className="num mt-1 text-[26px] leading-none font-medium">
+        {value}
+      </div>
+      {note && (
+        <div className="text-muted-foreground mt-1.5 text-xs">{note}</div>
+      )}
     </div>
   );
 }
 
-function relativeTime(iso: string): string {
-  const seconds = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
-  if (seconds < 60) return "just now";
-  const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  return `${Math.round(hours / 24)}d ago`;
+function Overview({ runs }: { runs: RunSummary[] }) {
+  const counts = totals(runs);
+  const confirmed = (counts.critical ?? 0) + (counts.high ?? 0);
+  const proven = confirmed + (counts.medium ?? 0);
+  const spend = runs.reduce((sum, r) => sum + (r.llm_cost_inr ?? 0), 0);
+  return (
+    <div className="panel">
+      <div className="grid grid-cols-2 divide-y md:grid-cols-4 md:divide-x md:divide-y-0">
+        <Metric
+          label="Runs"
+          value={runs.length}
+          note={`${runs.filter((r) => r.status === "completed").length} completed`}
+        />
+        <Metric
+          label="Proven violations"
+          value={proven}
+          note="Z3 found a violating execution"
+        />
+        <Metric
+          label="Replay-confirmed"
+          value={confirmed}
+          note="reproduced on the running app"
+        />
+        <Metric label="LLM spend" value={inr(spend)} note="across all runs" />
+      </div>
+      <div className="border-t px-5 py-4">
+        <SeverityBar counts={counts} className="h-2" />
+        <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1">
+          {SEVERITY_ORDER.filter((s) => counts[s]).map((s) => (
+            <span
+              key={s}
+              className="text-muted-foreground inline-flex items-center gap-1.5 text-xs"
+            >
+              <SeverityDot severity={s} />
+              {SEVERITY_LABEL[s]}
+              <span className="num text-foreground">{counts[s]}</span>
+            </span>
+          ))}
+          {Object.keys(counts).length === 0 && (
+            <span className="text-muted-foreground text-xs">
+              No findings yet.
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function RunsTable({ runs }: { runs: RunSummary[] }) {
+  const navigate = useNavigate();
+  return (
+    <div className="panel overflow-x-auto">
+      <table className="w-full min-w-[760px] text-left">
+        <thead>
+          <tr className="text-muted-foreground border-b font-mono text-[11px] tracking-wide uppercase">
+            <th className="py-2.5 pr-3 pl-5 font-medium">Run</th>
+            <th className="px-3 font-medium">Target</th>
+            <th className="px-3 font-medium">Status</th>
+            <th className="w-[26%] px-3 font-medium">Findings</th>
+            <th className="px-3 font-medium">Replay</th>
+            <th className="px-3 text-right font-medium">Cost</th>
+            <th className="px-3 text-right font-medium">Time</th>
+            <th className="py-2.5 pr-5 pl-3 text-right font-medium">Started</th>
+          </tr>
+        </thead>
+        <tbody>
+          {runs.map((run) => {
+            const total = Object.values(run.severity_counts).reduce(
+              (a, b) => a + b,
+              0,
+            );
+            const proven =
+              (run.severity_counts.critical ?? 0) +
+              (run.severity_counts.high ?? 0) +
+              (run.severity_counts.medium ?? 0);
+            return (
+              <tr
+                key={run.id}
+                onClick={() => void navigate(`/runs/${run.id}`)}
+                className="hover:bg-subtle/70 cursor-pointer border-b last:border-b-0"
+              >
+                <td className="py-2.5 pr-3 pl-5">
+                  <Link
+                    to={`/runs/${run.id}`}
+                    className="num text-link hover:underline"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    #{run.id}
+                  </Link>
+                </td>
+                <td className="px-3 font-medium">{run.target_name}</td>
+                <td className="px-3">
+                  <StatusLabel status={run.status} />
+                </td>
+                <td className="px-3">
+                  <div className="flex items-center gap-3">
+                    <SeverityBar
+                      counts={run.severity_counts}
+                      className="h-1.5 w-28"
+                    />
+                    <span className="text-muted-foreground num text-xs whitespace-nowrap">
+                      {total === 0 ? "none" : `${proven} proven / ${total}`}
+                    </span>
+                  </div>
+                </td>
+                <td className="text-muted-foreground px-3 font-mono text-xs">
+                  {run.replay_enabled ? "live" : "off"}
+                </td>
+                <td className="num px-3 text-right text-xs">
+                  {inr(run.llm_cost_inr)}
+                </td>
+                <td className="num text-muted-foreground px-3 text-right text-xs">
+                  {duration(run.created_at, run.completed_at) ?? "–"}
+                </td>
+                <td
+                  className="text-muted-foreground py-2.5 pr-5 pl-3 text-right text-xs whitespace-nowrap"
+                  title={new Date(run.created_at).toLocaleString()}
+                >
+                  {relativeTime(run.created_at)}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
 }
 
 export default function Dashboard() {
+  useDocumentTitle("Runs");
   const {
     data: runs,
     isPending,
@@ -54,157 +189,57 @@ export default function Dashboard() {
     queryFn: listRuns,
     // Keep the list live while a run is in flight, without hammering when idle.
     refetchInterval: (query) =>
-      query.state.data?.some((r) => r.status === "pending" || r.status === "running") ? 2000 : false,
+      query.state.data?.some(
+        (r) => r.status === "pending" || r.status === "running",
+      )
+        ? 2000
+        : false,
   });
-
-  const totals = runs ? totalsBySeverity(runs) : [];
-  const findings = totals.reduce((sum, t) => sum + t.count, 0);
-  const confirmed = totals
-    .filter((t) => t.severity === "critical" || t.severity === "high")
-    .reduce((sum, t) => sum + t.count, 0);
-  const charted = totals.filter((t) => t.count > 0);
 
   return (
     <Layout>
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-lg font-semibold">Runs</h1>
-          <p className="text-muted-foreground text-sm">
-            Every finding here is decided by Z3, and confirmed or refuted against the live app.
-          </p>
+      <PageHeader
+        title="Runs"
+        description="Each finding is decided by the Z3 solver against a model of the app, then replayed against the running app where possible. Refuted hypotheses stay visible: a rule shown to hold is a result too."
+        actions={
+          <Button asChild size="sm">
+            <Link to="/runs/new">New scan</Link>
+          </Button>
+        }
+      />
+
+      {error && <ErrorState error={error} onRetry={() => void refetch()} />}
+
+      {isPending && (
+        <div className="space-y-4">
+          <Skeleton className="h-[164px]" />
+          <Skeleton className="h-64" />
         </div>
+      )}
 
-        {error && <ErrorState error={error} onRetry={() => void refetch()} />}
+      {runs && runs.length === 0 && (
+        <EmptyState
+          title="No runs yet"
+          hint="Start with seeded-race for the race-condition demo (about a minute), or crapi for the full multi-service target."
+          action={
+            <Button asChild size="sm" className="mt-1">
+              <Link to="/runs/new">Start the first scan</Link>
+            </Button>
+          }
+        />
+      )}
 
-        {isPending && (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {[0, 1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-[74px]" />
-            ))}
-          </div>
-        )}
-
-        {runs && runs.length > 0 && (
-          <>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <Stat label="Runs" value={runs.length} />
-              <Stat label="Findings" value={findings} />
-              <Stat
-                label="Confirmed exploitable"
-                value={confirmed}
-                hint="reproduced against the running target"
-              />
-              <Stat
-                label="Refuted"
-                value={totals.find((t) => t.severity === "info")?.count ?? 0}
-                hint="checked and shown to hold"
-              />
-            </div>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Severity breakdown</CardTitle>
-              </CardHeader>
-              <CardContent>
-                {charted.length === 0 ? (
-                  <p className="text-muted-foreground text-sm">
-                    No findings yet across these runs.
-                  </p>
-                ) : (
-                  <div className="h-52 w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={charted} margin={{ top: 4, right: 8, bottom: 4, left: -20 }}>
-                        <XAxis
-                          dataKey="severity"
-                          tickLine={false}
-                          axisLine={false}
-                          fontSize={12}
-                          stroke="currentColor"
-                          className="text-muted-foreground"
-                        />
-                        <YAxis
-                          allowDecimals={false}
-                          tickLine={false}
-                          axisLine={false}
-                          fontSize={12}
-                          stroke="currentColor"
-                          className="text-muted-foreground"
-                        />
-                        <Tooltip
-                          cursor={{ fillOpacity: 0.08 }}
-                          contentStyle={{
-                            borderRadius: 8,
-                            border: "1px solid var(--border)",
-                            background: "var(--background)",
-                            fontSize: 12,
-                          }}
-                        />
-                        <Bar dataKey="count" radius={[4, 4, 0, 0]} maxBarSize={64}>
-                          {charted.map((entry) => (
-                            <Cell
-                              key={entry.severity}
-                              fill={SEVERITY_COLOR[entry.severity as Severity]}
-                            />
-                          ))}
-                        </Bar>
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </>
-        )}
-
-        {runs && runs.length === 0 && (
-          <EmptyState
-            title="No runs yet"
-            hint="Point a run at a target under /targets — crapi, or seeded-race for the race-condition demo."
-            action={
-              <Button asChild size="sm" className="mt-1">
-                <Link to="/runs/new">Start the first run</Link>
-              </Button>
-            }
-          />
-        )}
-
-        {runs && runs.length > 0 && (
-          <Card>
-            <CardHeader>
-              <CardTitle>History</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {runs.map((run) => {
-                const counts = SEVERITY_ORDER.filter((s) => (run.severity_counts[s] ?? 0) > 0);
-                return (
-                  <Link
-                    key={run.id}
-                    to={`/runs/${run.id}`}
-                    className="hover:bg-accent flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border px-3 py-2 transition-colors"
-                  >
-                    <span className="font-medium tabular-nums">#{run.id}</span>
-                    <span className="text-muted-foreground truncate">{run.target_name}</span>
-                    <div className="flex flex-wrap items-center gap-1">
-                      {counts.map((severity) => (
-                        <span key={severity} className="flex items-center gap-1">
-                          <SeverityBadge severity={severity} />
-                          <span className="text-muted-foreground text-xs tabular-nums">
-                            {run.severity_counts[severity]}
-                          </span>
-                        </span>
-                      ))}
-                    </div>
-                    <span className="text-muted-foreground ml-auto text-xs">
-                      {relativeTime(run.created_at)}
-                    </span>
-                    <Badge variant={STATUS_VARIANT[run.status]}>{run.status}</Badge>
-                  </Link>
-                );
-              })}
-            </CardContent>
-          </Card>
-        )}
-      </div>
+      {runs && runs.length > 0 && (
+        <>
+          <Overview runs={runs} />
+          <Section
+            title="History"
+            meta={`${runs.length} run${runs.length === 1 ? "" : "s"}`}
+          >
+            <RunsTable runs={runs} />
+          </Section>
+        </>
+      )}
     </Layout>
   );
 }
