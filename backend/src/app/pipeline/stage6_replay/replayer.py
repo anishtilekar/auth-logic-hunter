@@ -86,7 +86,7 @@ class _Prepared:
         method: str,
         url: str,
         headers: dict[str, str],
-        body: dict[str, str] | None,
+        body: dict[str, Any] | None,
     ) -> None:
         self.step, self.method, self.url, self.headers, self.body = step, method, url, headers, body
 
@@ -163,7 +163,11 @@ async def replay(
                 f"step {step.step} ({step.actor} {step.endpoint_key}): path param(s) "
                 f"{', '.join(missing)} could not be resolved - an earlier step captured nothing"
             )
-        body = {
+        # Spec example first (fills fields the step never meant to attack, so the
+        # request isn't rejected 400 for a missing field), then the step's own
+        # literal body, then captured values — each overriding the last.
+        body: dict[str, Any] | None = {
+            **ep.request_example,
             **step.body,
             **{k: v for k, v in values.items() if k not in ep.path_params},
         } or None

@@ -1,4 +1,5 @@
 from enum import StrEnum
+from typing import Any
 
 from pydantic import BaseModel
 
@@ -26,6 +27,11 @@ class Endpoint(BaseModel):
     summary: str | None = None
     path_params: list[str] = []
     resource: str | None = None
+    request_example: dict[str, Any] = {}
+    """Typed sample request body from the OpenAPI spec (field -> example/typed
+    placeholder), for the body fields the endpoint needs. Replay fills in any of
+    these a hypothesis step didn't set, so a setup request isn't rejected 400 for
+    a missing field it never meant to attack."""
 
     @property
     def key(self) -> str:

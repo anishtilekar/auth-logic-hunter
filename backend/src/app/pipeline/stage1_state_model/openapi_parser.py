@@ -110,6 +110,53 @@ def _infer_resource_and_kind(
     return last, fallback_kind
 
 
+_PLACEHOLDER = {
+    "string": "x",
+    "integer": 1,
+    "number": 1,
+    "boolean": True,
+    "array": [],
+    "object": {},
+}
+
+
+def _resolve(schema: dict[str, Any], spec: dict[str, Any]) -> dict[str, Any]:
+    """Follow a single local $ref (e.g. '#/components/schemas/ProductQuantity')."""
+    ref = schema.get("$ref")
+    if not isinstance(ref, str) or not ref.startswith("#/"):
+        return schema
+    node: Any = spec
+    for part in ref[2:].split("/"):
+        if not isinstance(node, dict) or part not in node:
+            return {}
+        node = node[part]
+    return node if isinstance(node, dict) else {}
+
+
+def _request_example(op: dict[str, Any], spec: dict[str, Any]) -> dict[str, Any]:
+    """A typed sample JSON body from an operation's requestBody. Uses each field's
+    `example`/`default`, else a placeholder of its declared type. Covers the
+    required fields, or all of them when the schema lists none required."""
+    content = op.get("requestBody", {}).get("content", {})
+    media = content.get("application/json") or content.get("application/*+json") or {}
+    schema = _resolve(media.get("schema", {}), spec)
+    props = schema.get("properties")
+    if not isinstance(props, dict):
+        return {}
+    required = schema.get("required")
+    wanted = required if isinstance(required, list) and required else list(props)
+    example: dict[str, Any] = {}
+    for name in wanted:
+        field = _resolve(props.get(name, {}), spec) if isinstance(props.get(name), dict) else {}
+        if "example" in field:
+            example[name] = field["example"]
+        elif "default" in field:
+            example[name] = field["default"]
+        else:
+            example[name] = _PLACEHOLDER.get(field.get("type", "string"), "x")
+    return example
+
+
 def build_from_openapi(spec_path: Path) -> ApplicationModel:
     spec: dict[str, Any] = json.loads(spec_path.read_text(encoding="utf-8"))
     servers = spec.get("servers", [])
@@ -147,6 +194,7 @@ def build_from_openapi(spec_path: Path) -> ApplicationModel:
             summary=op.get("summary"),
             path_params=path_params,
             resource=resource_name,
+            request_example=_request_example(op, spec),
         )
         endpoints.append(endpoint)
         transitions.append(

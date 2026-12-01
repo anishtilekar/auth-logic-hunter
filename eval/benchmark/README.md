@@ -79,6 +79,8 @@ Listed so no one has to wonder whether we tuned the tool to the test:
 1. **Service-prefix detection (Stage 1).** The VAmPI model had most endpoints in a meaningless `unknown` resource, because the parser treated every first path segment as a gateway prefix. It now treats a first segment as one only when `/api` follows it. The change is generic (a regression test covers it) and crAPI's model is byte-for-byte the same 25 resources.
 2. **Literal request bodies in replay.** A chain step can now carry a literal body (e.g. a new password); before, replay could only send captured values. Needed for any password or role change. Also generic and tested.
 
+3. **Request bodies from the spec (Stages 1, 3, 6).** The first prod-tier runs showed replay stuck at *inconclusive* on VAmPI and crAPI: the LLM's setup steps (register a user, create an order, add a vehicle) were sent with no request body, so the app returned 400 and the attack step never ran. Stage 1 now extracts a typed sample body from each endpoint's OpenAPI `requestBody` (resolving one `$ref` level, using the spec's own `example`/`default` or a typed placeholder). Replay fills any body field a step did not set, and the Stage 3 prompt lists each endpoint's body fields so the LLM can override the ones an attack depends on. This is a generic change (a parser test covers it, and a direct check confirmed VAmPI register and book-create go from 400 to 200), **made after seeing the first-round results**. The round-2 runs below use it; the round-1 numbers above are kept unchanged for comparison.
+
 Nothing else in the pipeline was changed in response to a benchmark result. In particular the V2 and B3 gaps were left as they are.
 
 ## Reproducing

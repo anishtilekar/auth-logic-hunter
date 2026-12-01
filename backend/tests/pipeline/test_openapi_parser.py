@@ -67,3 +67,57 @@ def test_top_level_resources_are_not_mistaken_for_service_prefixes(tmp_path: Pat
     model = build_from_openapi(path)
     assert set(model.resources) == {"user", "book"}
     assert "unknown" not in model.resources
+
+
+def test_request_example_extracts_typed_body_fields(tmp_path: Path) -> None:
+    import json
+
+    spec = {
+        "openapi": "3.0.0",
+        "info": {"title": "t"},
+        "components": {
+            "schemas": {
+                "PQ": {
+                    "type": "object",
+                    "required": ["product_id", "quantity"],
+                    "properties": {
+                        "product_id": {"type": "integer", "example": 1},
+                        "quantity": {"type": "integer"},
+                    },
+                }
+            }
+        },
+        "paths": {
+            "/orders": {
+                "post": {
+                    "requestBody": {
+                        "content": {
+                            "application/json": {"schema": {"$ref": "#/components/schemas/PQ"}}
+                        }
+                    }
+                }
+            },
+            "/users/{username}": {
+                "put": {
+                    "requestBody": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {"email": {"type": "string", "example": "a@b.c"}},
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+        },
+    }
+    path = tmp_path / "spec.json"
+    path.write_text(json.dumps(spec), encoding="utf-8")
+    model = build_from_openapi(path)
+    by_key = {e.key: e for e in model.endpoints}
+    # $ref resolved; example used for product_id, typed placeholder for quantity.
+    assert by_key["POST /orders"].request_example == {"product_id": 1, "quantity": 1}
+    # No `required` list -> all properties; example value kept.
+    assert by_key["PUT /users/{username}"].request_example == {"email": "a@b.c"}

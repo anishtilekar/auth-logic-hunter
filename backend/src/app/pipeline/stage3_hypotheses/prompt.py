@@ -24,6 +24,10 @@ capture ("stepN.name"). Prioritize invariants with lower confidence scores — t
 evidence suggested the enforcement might already be missing, so a violating chain is more \
 likely to actually succeed. Propose 1-2 chains per invariant, not more.
 
+When an endpoint lists body fields, set a step's `body` only for fields the attack actually \
+depends on (for example a new password, or a role). Fields you leave out are filled from the \
+spec automatically, so you never need to supply a body just to make a setup request valid.
+
 You are proposing hypotheses to be formally checked later, not concluding anything — a \
 plausible chain with modest confidence is more useful here than an overconfident one."""
 
@@ -41,7 +45,10 @@ def build_user_prompt(
     endpoints_by_resource: dict[str, list[str]] = {}
     for ep in model.endpoints:
         if ep.resource:
-            endpoints_by_resource.setdefault(ep.resource, []).append(f"{ep.method.value} {ep.path}")
+            line = f"{ep.method.value} {ep.path}"
+            if ep.request_example:
+                line += f"  (body fields: {', '.join(ep.request_example)})"
+            endpoints_by_resource.setdefault(ep.resource, []).append(line)
 
     blocks = []
     for inv in invariants:

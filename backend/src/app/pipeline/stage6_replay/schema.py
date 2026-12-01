@@ -1,4 +1,5 @@
 from enum import StrEnum
+from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -17,7 +18,7 @@ class StepEvidence(BaseModel):
     url: str
     status: int | None = None
     elapsed_ms: float = 0.0
-    request_body: dict[str, str] | None = None
+    request_body: dict[str, Any] | None = None
     response_excerpt: str = ""
     captured: dict[str, str] = Field(default_factory=dict)
     error: str | None = None
