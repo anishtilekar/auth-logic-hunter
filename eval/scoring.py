@@ -66,6 +66,12 @@ def claims_from_ours(run: dict[str, Any]) -> list[Claim]:
     replay). Its endpoints are the witness's violating steps: the requests
     where the rule actually breaks, not the setup requests before them."""
     hypotheses = run.get("hypotheses") or []
+    # Findings stored before invariant_kind existed carry only the statement;
+    # recover the kind from the run's own invariants.
+    kind_by_statement = {
+        (inv.get("statement") or "").strip(): inv.get("kind") or ""
+        for inv in run.get("invariants") or []
+    }
     claims: list[Claim] = []
     for f in run.get("findings") or []:
         if f.get("severity") not in REPORTED:
@@ -77,14 +83,11 @@ def claims_from_ours(run: dict[str, Any]) -> list[Claim]:
         violating = set((f.get("witness") or {}).get("violating_steps") or [])
         chosen = [s for s in steps if s.get("step") in violating] or steps[-1:]
         confirmed = (f.get("replay") or {}).get("outcome") == "confirmed"
+        kind = f.get("invariant_kind") or kind_by_statement.get(
+            (f.get("invariant_statement") or "").strip(), ""
+        )
         for s in chosen:
-            claims.append(
-                Claim(
-                    normalize_endpoint(s["endpoint_key"]),
-                    f.get("invariant_kind") or "",
-                    confirmed,
-                )
-            )
+            claims.append(Claim(normalize_endpoint(s["endpoint_key"]), kind, confirmed))
     return claims
 
 

@@ -1,0 +1,1021 @@
+{
+  "id": 5,
+  "target_name": "crapi",
+  "status": "completed",
+  "error": null,
+  "created_at": "2026-09-03T09:08:57.094829Z",
+  "completed_at": "2026-09-03T09:08:57.039144Z",
+  "replay_enabled": false,
+  "prompt_tokens": 0,
+  "completion_tokens": 0,
+  "llm_cost_inr": 0.0,
+  "budget_reached": false,
+  "severity_counts": {},
+  "application_model": {
+    "title": "OWASP crAPI API",
+    "base_url": "http://localhost:8888",
+    "resources": {
+      "signup": {
+        "name": "signup",
+        "id_params": [],
+        "endpoint_keys": [
+          "POST /identity/api/auth/signup",
+          "POST /workshop/api/mechanic/signup"
+        ],
+        "ownership_evidence": [],
+        "race_evidence": []
+      },
+      "login": {
+        "name": "login",
+        "id_params": [],
+        "endpoint_keys": [
+          "POST /identity/api/auth/login"
+        ],
+        "ownership_evidence": [],
+        "race_evidence": []
+      },
+      "forget_password": {
+        "name": "forget_password",
+        "id_params": [],
+        "endpoint_keys": [
+          "POST /identity/api/auth/forget-password"
+        ],
+        "ownership_evidence": [],
+        "race_evidence": []
+      },
+      "check_otp": {
+        "name": "check_otp",
+        "id_params": [],
+        "endpoint_keys": [
+          "POST /identity/api/auth/v3/check-otp",
+          "POST /identity/api/auth/v2/check-otp"
+        ],
+        "ownership_evidence": [],
+        "race_evidence": []
+      },
+      "login_with_token": {
+        "name": "login_with_token",
+        "id_params": [],
+        "endpoint_keys": [
+          "POST /identity/api/auth/v4.0/user/login-with-token",
+          "POST /identity/api/auth/v2.7/user/login-with-token"
+        ],
+        "ownership_evidence": [],
+        "race_evidence": []
+      },
+      "reset_password": {
+        "name": "reset_password",
+        "id_params": [],
+        "endpoint_keys": [
+          "POST /identity/api/v2/user/reset-password"
+        ],
+        "ownership_evidence": [],
+        "race_evidence": []
+      },
+      "change_email": {
+        "name": "change_email",
+        "id_params": [],
+        "endpoint_keys": [
+          "POST /identity/api/v2/user/change-email"
+        ],
+        "ownership_evidence": [],
+        "race_evidence": []
+      },
+      "verify_email_token": {
+        "name": "verify_email_token",
+        "id_params": [],
+        "endpoint_keys": [
+          "POST /identity/api/v2/user/verify-email-token"
+        ],
+        "ownership_evidence": [],
+        "race_evidence": []
+      },
+      "dashboard": {
+        "name": "dashboard",
+        "id_params": [],
+        "endpoint_keys": [
+          "GET /identity/api/v2/user/dashboard"
+        ],
+        "ownership_evidence": [],
+        "race_evidence": []
+      },
+      "picture": {
+        "name": "picture",
+        "id_params": [],
+        "endpoint_keys": [
+          "POST /identity/api/v2/user/pictures"
+        ],
+        "ownership_evidence": [],
+        "race_evidence": []
+      },
+      "video": {
+        "name": "video",
+        "id_params": [
+          "video_id"
+        ],
+        "endpoint_keys": [
+          "POST /identity/api/v2/user/videos",
+          "GET /identity/api/v2/user/videos/{video_id}",
+          "PUT /identity/api/v2/user/videos/{video_id}",
+          "DELETE /identity/api/v2/user/videos/{video_id}",
+          "GET /identity/api/v2/user/videos/convert_video",
+          "DELETE /identity/api/v2/admin/videos/{video_id}"
+        ],
+        "ownership_evidence": [
+          "identity\\src\\main\\java\\com\\crapi\\constant\\UserMessage.java:101: public static final String CONVERT_VIDEO_PARAM_IS_MISSING = \"Video_id param is missing\";",
+          "identity\\src\\main\\java\\com\\crapi\\controller\\ProfileController.java:42: @GetMapping(\"/api/v2/user/videos/{video_id}\")",
+          "identity\\src\\main\\java\\com\\crapi\\controller\\ProfileController.java:44: @PathVariable(\"video_id\") Long videoId, HttpServletRequest request) {",
+          "identity\\src\\main\\java\\com\\crapi\\controller\\ProfileController.java:95: @PutMapping(\"/api/v2/user/videos/{video_id}\")",
+          "identity\\src\\main\\java\\com\\crapi\\controller\\ProfileController.java:97: @PathVariable(\"video_id\") Long videoId,",
+          "identity\\src\\main\\java\\com\\crapi\\controller\\ProfileController.java:113: @DeleteMapping(\"/api/v2/user/videos/{video_id}\")",
+          "identity\\src\\main\\java\\com\\crapi\\controller\\ProfileController.java:115: @PathVariable(\"video_id\") Long videoId, HttpServletRequest request) {",
+          "identity\\src\\main\\java\\com\\crapi\\controller\\ProfileController.java:129: @DeleteMapping(\"/api/v2/admin/videos/{video_id}\")",
+          "identity\\src\\main\\java\\com\\crapi\\controller\\ProfileController.java:131: @PathVariable(\"video_id\") Long videoId, HttpServletRequest request) {",
+          "identity\\src\\main\\java\\com\\crapi\\controller\\ProfileController.java:140: * @param video_id",
+          "identity\\src\\main\\java\\com\\crapi\\controller\\ProfileController.java:147: @RequestParam(required = false) Long video_id, HttpServletRequest request) {",
+          "identity\\src\\main\\java\\com\\crapi\\controller\\ProfileController.java:148: CRAPIResponse convertVideoResponse = profileService.convertVideo(video_id, request);"
+        ],
+        "race_evidence": []
+      },
+      "vehicle": {
+        "name": "vehicle",
+        "id_params": [
+          "vehicleId"
+        ],
+        "endpoint_keys": [
+          "GET /identity/api/v2/vehicle/vehicles",
+          "POST /identity/api/v2/vehicle/add_vehicle",
+          "GET /identity/api/v2/vehicle/{vehicleId}/location",
+          "POST /identity/api/v2/vehicle/resend_email"
+        ],
+        "ownership_evidence": [],
+        "race_evidence": []
+      },
+      "post": {
+        "name": "post",
+        "id_params": [
+          "postId"
+        ],
+        "endpoint_keys": [
+          "GET /community/api/v2/community/posts/{postId}",
+          "POST /community/api/v2/community/posts",
+          "POST /community/api/v2/community/posts/{postId}/comment",
+          "GET /community/api/v2/community/posts/recent"
+        ],
+        "ownership_evidence": [
+          "community\\api\\router\\routes.go:49: server.Router.HandleFunc(\"/community/api/v2/community/posts/{postID}\", middlewares.SetMiddlewareJSON(middlewares.SetMiddlewareAuthentication(controller.GetPostByID, server.DB))).Methods(\"GET\", \"OPTIONS\")"
+        ],
+        "race_evidence": []
+      },
+      "new_coupon": {
+        "name": "new_coupon",
+        "id_params": [],
+        "endpoint_keys": [
+          "POST /community/api/v2/coupon/new-coupon"
+        ],
+        "ownership_evidence": [],
+        "race_evidence": []
+      },
+      "validate_coupon": {
+        "name": "validate_coupon",
+        "id_params": [],
+        "endpoint_keys": [
+          "POST /community/api/v2/coupon/validate-coupon"
+        ],
+        "ownership_evidence": [],
+        "race_evidence": []
+      },
+      "product": {
+        "name": "product",
+        "id_params": [],
+        "endpoint_keys": [
+          "GET /workshop/api/shop/products",
+          "POST /workshop/api/shop/products"
+        ],
+        "ownership_evidence": [],
+        "race_evidence": []
+      },
+      "order": {
+        "name": "order",
+        "id_params": [
+          "order_id"
+        ],
+        "endpoint_keys": [
+          "POST /workshop/api/shop/orders",
+          "PUT /workshop/api/shop/orders/{order_id}",
+          "GET /workshop/api/shop/orders/{order_id}",
+          "GET /workshop/api/shop/orders/all",
+          "POST /workshop/api/shop/orders/return_order"
+        ],
+        "ownership_evidence": [
+          "workshop\\crapi\\shop\\views.py:109: def get(self, request, order_id=None, user=None):",
+          "workshop\\crapi\\shop\\views.py:115: :param order_id:",
+          "workshop\\crapi\\shop\\views.py:116: order_id of the order referring to\\",
+          "workshop\\crapi\\shop\\views.py:122: order = Order.objects.get(id=order_id)",
+          "workshop\\crapi\\shop\\views.py:168: def post(self, request, order_id=None, user=None):",
+          "workshop\\crapi\\shop\\views.py:175: :param order_id:",
+          "workshop\\crapi\\shop\\views.py:176: order_id of the order referring to",
+          "workshop\\crapi\\shop\\views.py:219: def put(self, request, order_id=None, user=None):",
+          "workshop\\crapi\\shop\\views.py:226: :param order_id:",
+          "workshop\\crapi\\shop\\views.py:227: order_id of the order referring to",
+          "workshop\\crapi\\shop\\views.py:235: order = Order.objects.get(id=order_id)",
+          "workshop\\crapi\\shop\\views.py:314: order = Order.objects.get(id=request.GET[\"order_id\"])"
+        ],
+        "race_evidence": []
+      },
+      "apply_coupon": {
+        "name": "apply_coupon",
+        "id_params": [],
+        "endpoint_keys": [
+          "POST /workshop/api/shop/apply_coupon"
+        ],
+        "ownership_evidence": [],
+        "race_evidence": []
+      },
+      "return_qr_code": {
+        "name": "return_qr_code",
+        "id_params": [],
+        "endpoint_keys": [
+          "GET /workshop/api/shop/return_qr_code"
+        ],
+        "ownership_evidence": [],
+        "race_evidence": []
+      },
+      "all": {
+        "name": "all",
+        "id_params": [],
+        "endpoint_keys": [
+          "GET /workshop/api/management/users/all"
+        ],
+        "ownership_evidence": [],
+        "race_evidence": []
+      },
+      "mechanic": {
+        "name": "mechanic",
+        "id_params": [],
+        "endpoint_keys": [
+          "GET /workshop/api/mechanic/"
+        ],
+        "ownership_evidence": [],
+        "race_evidence": []
+      },
+      "contact_mechanic": {
+        "name": "contact_mechanic",
+        "id_params": [],
+        "endpoint_keys": [
+          "POST /workshop/api/merchant/contact_mechanic"
+        ],
+        "ownership_evidence": [],
+        "race_evidence": []
+      },
+      "receive_report": {
+        "name": "receive_report",
+        "id_params": [],
+        "endpoint_keys": [
+          "GET /workshop/api/mechanic/receive_report"
+        ],
+        "ownership_evidence": [],
+        "race_evidence": []
+      },
+      "mechanic_report": {
+        "name": "mechanic_report",
+        "id_params": [],
+        "endpoint_keys": [
+          "GET /workshop/api/mechanic/mechanic_report"
+        ],
+        "ownership_evidence": [],
+        "race_evidence": []
+      },
+      "service_request": {
+        "name": "service_request",
+        "id_params": [],
+        "endpoint_keys": [
+          "GET /workshop/api/mechanic/service_requests"
+        ],
+        "ownership_evidence": [],
+        "race_evidence": []
+      }
+    },
+    "endpoints": [
+      {
+        "path": "/identity/api/auth/signup",
+        "method": "POST",
+        "operation_id": "signup",
+        "summary": "Sign up",
+        "path_params": [],
+        "resource": "signup"
+      },
+      {
+        "path": "/identity/api/auth/login",
+        "method": "POST",
+        "operation_id": "login",
+        "summary": "Login",
+        "path_params": [],
+        "resource": "login"
+      },
+      {
+        "path": "/identity/api/auth/forget-password",
+        "method": "POST",
+        "operation_id": "forgot_password",
+        "summary": "Forgot Password",
+        "path_params": [],
+        "resource": "forget_password"
+      },
+      {
+        "path": "/identity/api/auth/v3/check-otp",
+        "method": "POST",
+        "operation_id": "check_otp_v3",
+        "summary": "Check OTP - Version 3",
+        "path_params": [],
+        "resource": "check_otp"
+      },
+      {
+        "path": "/identity/api/auth/v2/check-otp",
+        "method": "POST",
+        "operation_id": "check_otp_v2",
+        "summary": "Check OTP - Version 2",
+        "path_params": [],
+        "resource": "check_otp"
+      },
+      {
+        "path": "/identity/api/auth/v4.0/user/login-with-token",
+        "method": "POST",
+        "operation_id": "login_with_token",
+        "summary": "Login with email token",
+        "path_params": [],
+        "resource": "login_with_token"
+      },
+      {
+        "path": "/identity/api/auth/v2.7/user/login-with-token",
+        "method": "POST",
+        "operation_id": "login_with_token_v2_7",
+        "summary": "Login with email token - v2.7",
+        "path_params": [],
+        "resource": "login_with_token"
+      },
+      {
+        "path": "/identity/api/v2/user/reset-password",
+        "method": "POST",
+        "operation_id": "reset_password",
+        "summary": "Reset Password",
+        "path_params": [],
+        "resource": "reset_password"
+      },
+      {
+        "path": "/identity/api/v2/user/change-email",
+        "method": "POST",
+        "operation_id": "change_email",
+        "summary": "Change user email",
+        "path_params": [],
+        "resource": "change_email"
+      },
+      {
+        "path": "/identity/api/v2/user/verify-email-token",
+        "method": "POST",
+        "operation_id": "verify_email_token",
+        "summary": "Verify Email Token",
+        "path_params": [],
+        "resource": "verify_email_token"
+      },
+      {
+        "path": "/identity/api/v2/user/dashboard",
+        "method": "GET",
+        "operation_id": "get_dashboard",
+        "summary": "Get user dashboard data",
+        "path_params": [],
+        "resource": "dashboard"
+      },
+      {
+        "path": "/identity/api/v2/user/pictures",
+        "method": "POST",
+        "operation_id": "update_profile_pic",
+        "summary": "Update user profile picture",
+        "path_params": [],
+        "resource": "picture"
+      },
+      {
+        "path": "/identity/api/v2/user/videos",
+        "method": "POST",
+        "operation_id": "upload_profile_video",
+        "summary": "Upload User profile video",
+        "path_params": [],
+        "resource": "video"
+      },
+      {
+        "path": "/identity/api/v2/user/videos/{video_id}",
+        "method": "GET",
+        "operation_id": "get_profile_video",
+        "summary": "Get User Profile Video",
+        "path_params": [
+          "video_id"
+        ],
+        "resource": "video"
+      },
+      {
+        "path": "/identity/api/v2/user/videos/{video_id}",
+        "method": "PUT",
+        "operation_id": "update_profile_video",
+        "summary": "Update User Profile Video by video_id",
+        "path_params": [
+          "video_id"
+        ],
+        "resource": "video"
+      },
+      {
+        "path": "/identity/api/v2/user/videos/{video_id}",
+        "method": "DELETE",
+        "operation_id": "delete_profile_video",
+        "summary": "Delete Profile Video by video_id",
+        "path_params": [
+          "video_id"
+        ],
+        "resource": "video"
+      },
+      {
+        "path": "/identity/api/v2/user/videos/convert_video",
+        "method": "GET",
+        "operation_id": "convert_profile_video",
+        "summary": "Convert Profile Video",
+        "path_params": [],
+        "resource": "video"
+      },
+      {
+        "path": "/identity/api/v2/admin/videos/{video_id}",
+        "method": "DELETE",
+        "operation_id": "admin_delete_profile_video",
+        "summary": "Delete Profile Video Admin",
+        "path_params": [
+          "video_id"
+        ],
+        "resource": "video"
+      },
+      {
+        "path": "/identity/api/v2/vehicle/vehicles",
+        "method": "GET",
+        "operation_id": "get_vehicles",
+        "summary": "Get user vehicles",
+        "path_params": [],
+        "resource": "vehicle"
+      },
+      {
+        "path": "/identity/api/v2/vehicle/add_vehicle",
+        "method": "POST",
+        "operation_id": "add_vehicle",
+        "summary": "Add the user vehicle",
+        "path_params": [],
+        "resource": "vehicle"
+      },
+      {
+        "path": "/identity/api/v2/vehicle/{vehicleId}/location",
+        "method": "GET",
+        "operation_id": "get_location",
+        "summary": "Get Vehicle Location",
+        "path_params": [
+          "vehicleId"
+        ],
+        "resource": "vehicle"
+      },
+      {
+        "path": "/identity/api/v2/vehicle/resend_email",
+        "method": "POST",
+        "operation_id": "vehicle_resend_email",
+        "summary": "Resend Vehicle Details Email",
+        "path_params": [],
+        "resource": "vehicle"
+      },
+      {
+        "path": "/community/api/v2/community/posts/{postId}",
+        "method": "GET",
+        "operation_id": "get_post",
+        "summary": "Get Post",
+        "path_params": [
+          "postId"
+        ],
+        "resource": "post"
+      },
+      {
+        "path": "/community/api/v2/community/posts",
+        "method": "POST",
+        "operation_id": "create_post",
+        "summary": "Create Post",
+        "path_params": [],
+        "resource": "post"
+      },
+      {
+        "path": "/community/api/v2/community/posts/{postId}/comment",
+        "method": "POST",
+        "operation_id": "post_comment",
+        "summary": "Post Comment",
+        "path_params": [
+          "postId"
+        ],
+        "resource": "post"
+      },
+      {
+        "path": "/community/api/v2/community/posts/recent",
+        "method": "GET",
+        "operation_id": "get_recent_posts",
+        "summary": "Get Recent Posts",
+        "path_params": [],
+        "resource": "post"
+      },
+      {
+        "path": "/community/api/v2/coupon/new-coupon",
+        "method": "POST",
+        "operation_id": "add_new_coupon",
+        "summary": "Add a New Coupon",
+        "path_params": [],
+        "resource": "new_coupon"
+      },
+      {
+        "path": "/community/api/v2/coupon/validate-coupon",
+        "method": "POST",
+        "operation_id": "validate_coupon",
+        "summary": "Validate Coupon",
+        "path_params": [],
+        "resource": "validate_coupon"
+      },
+      {
+        "path": "/workshop/api/shop/products",
+        "method": "GET",
+        "operation_id": "get_products",
+        "summary": "Get Products",
+        "path_params": [],
+        "resource": "product"
+      },
+      {
+        "path": "/workshop/api/shop/products",
+        "method": "POST",
+        "operation_id": "add_new_product",
+        "summary": "Add A New Product",
+        "path_params": [],
+        "resource": "product"
+      },
+      {
+        "path": "/workshop/api/shop/orders",
+        "method": "POST",
+        "operation_id": "create_order",
+        "summary": "Create Order",
+        "path_params": [],
+        "resource": "order"
+      },
+      {
+        "path": "/workshop/api/shop/orders/{order_id}",
+        "method": "PUT",
+        "operation_id": "update_order",
+        "summary": "Update Order",
+        "path_params": [
+          "order_id"
+        ],
+        "resource": "order"
+      },
+      {
+        "path": "/workshop/api/shop/orders/{order_id}",
+        "method": "GET",
+        "operation_id": "get_order_byID",
+        "summary": "Get Order Based on ID",
+        "path_params": [
+          "order_id"
+        ],
+        "resource": "order"
+      },
+      {
+        "path": "/workshop/api/shop/orders/all",
+        "method": "GET",
+        "operation_id": "get_orders",
+        "summary": "Get Orders",
+        "path_params": [],
+        "resource": "order"
+      },
+      {
+        "path": "/workshop/api/shop/orders/return_order",
+        "method": "POST",
+        "operation_id": "return_order",
+        "summary": "Return Order",
+        "path_params": [],
+        "resource": "order"
+      },
+      {
+        "path": "/workshop/api/shop/apply_coupon",
+        "method": "POST",
+        "operation_id": "apply_coupon",
+        "summary": "Apply Coupon",
+        "path_params": [],
+        "resource": "apply_coupon"
+      },
+      {
+        "path": "/workshop/api/shop/return_qr_code",
+        "method": "GET",
+        "operation_id": "get_workshop_qr_code",
+        "summary": "Get Workshop",
+        "path_params": [],
+        "resource": "return_qr_code"
+      },
+      {
+        "path": "/workshop/api/management/users/all",
+        "method": "GET",
+        "operation_id": "get_workshop_users_all",
+        "summary": "Get Workshop Users Detail",
+        "path_params": [],
+        "resource": "all"
+      },
+      {
+        "path": "/workshop/api/mechanic/",
+        "method": "GET",
+        "operation_id": "get_mechanics",
+        "summary": "Get Mechanics",
+        "path_params": [],
+        "resource": "mechanic"
+      },
+      {
+        "path": "/workshop/api/merchant/contact_mechanic",
+        "method": "POST",
+        "operation_id": "contact_mechanic",
+        "summary": "Contact Mechanic",
+        "path_params": [],
+        "resource": "contact_mechanic"
+      },
+      {
+        "path": "/workshop/api/mechanic/receive_report",
+        "method": "GET",
+        "operation_id": "create_service_report",
+        "summary": "Create and Assign a Service Report",
+        "path_params": [],
+        "resource": "receive_report"
+      },
+      {
+        "path": "/workshop/api/mechanic/mechanic_report",
+        "method": "GET",
+        "operation_id": "get_report_byID",
+        "summary": "Get Service Report",
+        "path_params": [],
+        "resource": "mechanic_report"
+      },
+      {
+        "path": "/workshop/api/mechanic/service_requests",
+        "method": "GET",
+        "operation_id": "get_service_requests_for_mechanic",
+        "summary": "Get Service Reports for a Mechanic",
+        "path_params": [],
+        "resource": "service_request"
+      },
+      {
+        "path": "/workshop/api/mechanic/signup",
+        "method": "POST",
+        "operation_id": "mechanic_signup",
+        "summary": "New Mechanic Signup",
+        "path_params": [],
+        "resource": "signup"
+      }
+    ],
+    "transitions": [
+      {
+        "resource": "signup",
+        "kind": "action",
+        "endpoint_key": "POST /identity/api/auth/signup"
+      },
+      {
+        "resource": "login",
+        "kind": "action",
+        "endpoint_key": "POST /identity/api/auth/login"
+      },
+      {
+        "resource": "forget_password",
+        "kind": "action",
+        "endpoint_key": "POST /identity/api/auth/forget-password"
+      },
+      {
+        "resource": "check_otp",
+        "kind": "action",
+        "endpoint_key": "POST /identity/api/auth/v3/check-otp"
+      },
+      {
+        "resource": "check_otp",
+        "kind": "action",
+        "endpoint_key": "POST /identity/api/auth/v2/check-otp"
+      },
+      {
+        "resource": "login_with_token",
+        "kind": "action",
+        "endpoint_key": "POST /identity/api/auth/v4.0/user/login-with-token"
+      },
+      {
+        "resource": "login_with_token",
+        "kind": "action",
+        "endpoint_key": "POST /identity/api/auth/v2.7/user/login-with-token"
+      },
+      {
+        "resource": "reset_password",
+        "kind": "action",
+        "endpoint_key": "POST /identity/api/v2/user/reset-password"
+      },
+      {
+        "resource": "change_email",
+        "kind": "action",
+        "endpoint_key": "POST /identity/api/v2/user/change-email"
+      },
+      {
+        "resource": "verify_email_token",
+        "kind": "action",
+        "endpoint_key": "POST /identity/api/v2/user/verify-email-token"
+      },
+      {
+        "resource": "dashboard",
+        "kind": "read",
+        "endpoint_key": "GET /identity/api/v2/user/dashboard"
+      },
+      {
+        "resource": "picture",
+        "kind": "action",
+        "endpoint_key": "POST /identity/api/v2/user/pictures"
+      },
+      {
+        "resource": "video",
+        "kind": "create",
+        "endpoint_key": "POST /identity/api/v2/user/videos"
+      },
+      {
+        "resource": "video",
+        "kind": "read",
+        "endpoint_key": "GET /identity/api/v2/user/videos/{video_id}"
+      },
+      {
+        "resource": "video",
+        "kind": "update",
+        "endpoint_key": "PUT /identity/api/v2/user/videos/{video_id}"
+      },
+      {
+        "resource": "video",
+        "kind": "delete",
+        "endpoint_key": "DELETE /identity/api/v2/user/videos/{video_id}"
+      },
+      {
+        "resource": "video",
+        "kind": "action",
+        "endpoint_key": "GET /identity/api/v2/user/videos/convert_video"
+      },
+      {
+        "resource": "video",
+        "kind": "delete",
+        "endpoint_key": "DELETE /identity/api/v2/admin/videos/{video_id}"
+      },
+      {
+        "resource": "vehicle",
+        "kind": "read",
+        "endpoint_key": "GET /identity/api/v2/vehicle/vehicles"
+      },
+      {
+        "resource": "vehicle",
+        "kind": "action",
+        "endpoint_key": "POST /identity/api/v2/vehicle/add_vehicle"
+      },
+      {
+        "resource": "vehicle",
+        "kind": "read",
+        "endpoint_key": "GET /identity/api/v2/vehicle/{vehicleId}/location"
+      },
+      {
+        "resource": "vehicle",
+        "kind": "create",
+        "endpoint_key": "POST /identity/api/v2/vehicle/resend_email"
+      },
+      {
+        "resource": "post",
+        "kind": "read",
+        "endpoint_key": "GET /community/api/v2/community/posts/{postId}"
+      },
+      {
+        "resource": "post",
+        "kind": "create",
+        "endpoint_key": "POST /community/api/v2/community/posts"
+      },
+      {
+        "resource": "post",
+        "kind": "action",
+        "endpoint_key": "POST /community/api/v2/community/posts/{postId}/comment"
+      },
+      {
+        "resource": "post",
+        "kind": "read",
+        "endpoint_key": "GET /community/api/v2/community/posts/recent"
+      },
+      {
+        "resource": "new_coupon",
+        "kind": "action",
+        "endpoint_key": "POST /community/api/v2/coupon/new-coupon"
+      },
+      {
+        "resource": "validate_coupon",
+        "kind": "action",
+        "endpoint_key": "POST /community/api/v2/coupon/validate-coupon"
+      },
+      {
+        "resource": "product",
+        "kind": "read",
+        "endpoint_key": "GET /workshop/api/shop/products"
+      },
+      {
+        "resource": "product",
+        "kind": "action",
+        "endpoint_key": "POST /workshop/api/shop/products"
+      },
+      {
+        "resource": "order",
+        "kind": "create",
+        "endpoint_key": "POST /workshop/api/shop/orders"
+      },
+      {
+        "resource": "order",
+        "kind": "update",
+        "endpoint_key": "PUT /workshop/api/shop/orders/{order_id}"
+      },
+      {
+        "resource": "order",
+        "kind": "read",
+        "endpoint_key": "GET /workshop/api/shop/orders/{order_id}"
+      },
+      {
+        "resource": "order",
+        "kind": "read",
+        "endpoint_key": "GET /workshop/api/shop/orders/all"
+      },
+      {
+        "resource": "order",
+        "kind": "action",
+        "endpoint_key": "POST /workshop/api/shop/orders/return_order"
+      },
+      {
+        "resource": "apply_coupon",
+        "kind": "action",
+        "endpoint_key": "POST /workshop/api/shop/apply_coupon"
+      },
+      {
+        "resource": "return_qr_code",
+        "kind": "read",
+        "endpoint_key": "GET /workshop/api/shop/return_qr_code"
+      },
+      {
+        "resource": "all",
+        "kind": "read",
+        "endpoint_key": "GET /workshop/api/management/users/all"
+      },
+      {
+        "resource": "mechanic",
+        "kind": "read",
+        "endpoint_key": "GET /workshop/api/mechanic/"
+      },
+      {
+        "resource": "contact_mechanic",
+        "kind": "action",
+        "endpoint_key": "POST /workshop/api/merchant/contact_mechanic"
+      },
+      {
+        "resource": "receive_report",
+        "kind": "read",
+        "endpoint_key": "GET /workshop/api/mechanic/receive_report"
+      },
+      {
+        "resource": "mechanic_report",
+        "kind": "read",
+        "endpoint_key": "GET /workshop/api/mechanic/mechanic_report"
+      },
+      {
+        "resource": "service_request",
+        "kind": "read",
+        "endpoint_key": "GET /workshop/api/mechanic/service_requests"
+      },
+      {
+        "resource": "signup",
+        "kind": "action",
+        "endpoint_key": "POST /workshop/api/mechanic/signup"
+      }
+    ]
+  },
+  "invariants": [
+    {
+      "resource": "order",
+      "endpoint_keys": [
+        "GET /workshop/api/shop/orders/{order_id}",
+        "PUT /workshop/api/shop/orders/{order_id}"
+      ],
+      "kind": "ownership",
+      "statement": "Only the user who owns an order may view or modify it",
+      "rationale": "Order.objects.get(id=order_id) in workshop/crapi/shop/views.py has no ownership filter, so any authenticated user can fetch any order by id.",
+      "confidence": 0.4
+    }
+  ],
+  "hypotheses": [
+    {
+      "resource": "order",
+      "target_invariant_statement": "Only the user who owns an order may view or modify it",
+      "preconditions": [
+        "victim and attacker are both registered, authenticated crAPI users"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "actor": "victim",
+          "endpoint_key": "POST /workshop/api/shop/orders",
+          "description": "Victim places an order, receiving an order_id",
+          "captures": "order_id",
+          "uses": {}
+        },
+        {
+          "step": 2,
+          "actor": "attacker",
+          "endpoint_key": "GET /workshop/api/shop/orders/{order_id}",
+          "description": "Attacker fetches the victim's order with the captured id",
+          "captures": null,
+          "uses": {
+            "order_id": "step1.order_id"
+          }
+        }
+      ],
+      "expected_violation": "Attacker receives HTTP 200 with the victim's order details",
+      "confidence": 0.7
+    },
+    {
+      "resource": "order",
+      "target_invariant_statement": "Only the user who owns an order may view or modify it",
+      "preconditions": [
+        "victim and attacker are both registered, authenticated crAPI users"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "actor": "victim",
+          "endpoint_key": "POST /workshop/api/shop/orders",
+          "description": "Victim places an order, receiving an order_id",
+          "captures": "order_id",
+          "uses": {}
+        },
+        {
+          "step": 2,
+          "actor": "victim",
+          "endpoint_key": "GET /workshop/api/shop/orders/{order_id}",
+          "description": "Attacker fetches the victim's order with the captured id",
+          "captures": null,
+          "uses": {
+            "order_id": "step1.order_id"
+          }
+        }
+      ],
+      "expected_violation": "victim reads back their own order (control case)",
+      "confidence": 0.3
+    }
+  ],
+  "findings": [
+    {
+      "hypothesis_index": 0,
+      "invariant_statement": "Only the user who owns an order may view or modify it",
+      "verdict": "sat",
+      "reason": null,
+      "unsat_core": [],
+      "witness": {
+        "actors": {
+          "victim": 2,
+          "attacker": 3
+        },
+        "instances": [
+          {
+            "id": "step1.order_id",
+            "resource": "order",
+            "created_at_step": 1,
+            "owner": "victim"
+          }
+        ],
+        "violating_steps": [
+          2
+        ],
+        "narrative": [
+          "step 2: attacker GET /workshop/api/shop/orders/{order_id} on order step1.order_id, owned by victim (introduced at step 1)"
+        ]
+      },
+      "smtlib": "; actors_distinct: named actors (victim, attacker) are distinct principals\n; init: no chain-introduced instance exists before step 1\n; step1: step 1: victim creates order step1.order_id, owned by victim\n; pre2: step 2: step1.order_id must exist for attacker to read it\n; frame2: step 2: all other instances unchanged\n; violation: some governed access (step 2: attacker GET /workshop/api/shop/orders/{order_id} on step1.order_id) is made by someone other than the instance's owner\n; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun |actor:attacker| () Int)\n(declare-fun |actor:victim| () Int)\n(declare-fun |exists:step1.order_id@0| () Bool)\n(declare-fun |owner:step1.order_id@1| () Int)\n(declare-fun |exists:step1.order_id@1| () Bool)\n(declare-fun |exists:step1.order_id@2| () Bool)\n(declare-fun |owner:step1.order_id@2| () Int)\n(assert\n (and (distinct |actor:victim| |actor:attacker|) true))\n(assert\n (let (($x28 (not |exists:step1.order_id@0|)))\n (and $x28)))\n(assert\n (let (($x32 (= |owner:step1.order_id@1| |actor:victim|)))\n (and |exists:step1.order_id@1| $x32)))\n(assert\n |exists:step1.order_id@1|)\n(assert\n (let (($x37 (= |exists:step1.order_id@2| |exists:step1.order_id@1|)))\n (let (($x35 (= |owner:step1.order_id@2| |owner:step1.order_id@1|)))\n (and (and $x35 $x37)))))\n(assert\n (or (and (distinct |actor:attacker| |owner:step1.order_id@1|) true)))\n(check-sat)\n",
+      "solve_time_ms": 80.158,
+      "severity": "medium"
+    },
+    {
+      "hypothesis_index": 1,
+      "invariant_statement": "Only the user who owns an order may view or modify it",
+      "verdict": "unsat",
+      "reason": "no execution of this chain violates the invariant: step 1: victim creates order step1.order_id, owned by victim; some governed access (step 2: victim GET /workshop/api/shop/orders/{order_id} on step1.order_id) is made by someone other than the instance's owner",
+      "unsat_core": [
+        "step1",
+        "violation"
+      ],
+      "witness": null,
+      "smtlib": "; init: no chain-introduced instance exists before step 1\n; step1: step 1: victim creates order step1.order_id, owned by victim\n; pre2: step 2: step1.order_id must exist for victim to read it\n; frame2: step 2: all other instances unchanged\n; violation: some governed access (step 2: victim GET /workshop/api/shop/orders/{order_id} on step1.order_id) is made by someone other than the instance's owner\n; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun |exists:step1.order_id@0| () Bool)\n(declare-fun |actor:victim| () Int)\n(declare-fun |owner:step1.order_id@1| () Int)\n(declare-fun |exists:step1.order_id@1| () Bool)\n(declare-fun |exists:step1.order_id@2| () Bool)\n(declare-fun |owner:step1.order_id@2| () Int)\n(assert\n (let (($x6 (not |exists:step1.order_id@0|)))\n (and $x6)))\n(assert\n (let (($x28 (= |owner:step1.order_id@1| |actor:victim|)))\n (and |exists:step1.order_id@1| $x28)))\n(assert\n |exists:step1.order_id@1|)\n(assert\n (let (($x33 (= |exists:step1.order_id@2| |exists:step1.order_id@1|)))\n (let (($x31 (= |owner:step1.order_id@2| |owner:step1.order_id@1|)))\n (and (and $x31 $x33)))))\n(assert\n (or (and (distinct |actor:victim| |owner:step1.order_id@1|) true)))\n(check-sat)\n",
+      "solve_time_ms": 6.431,
+      "severity": "info"
+    }
+  ],
+  "tool": "ours",
+  "repeat": "db5",
+  "source": "dashboard run #5 (2026-09-03)",
+  "llm_env": "dev (GLM 5.2 free tier, archived)",
+  "seconds": -0.1,
+  "summary": {
+    "llm_cost_inr": 0.0
+  }
+}

@@ -1,3 +1,5 @@
 tool,target,runs,in_scope,recall_mean,recall_std,precision_mean,precision_std,claims_mean,fp_mean,novel_confirmed_mean,cost_inr_mean,seconds_mean,llm_env
+ours,crapi,2,4,0.25,0.25,0.143,0.143,4.0,3.0,0.0,0.0,13.9,"dev (GLM 5.2 free tier, archived)"
+ours,seeded-race,3,1,1.0,0.0,1.0,0.0,1.667,0.0,0.667,0.0,6.867,"dev (GLM 5.2 free tier, archived)"
 semgrep,crapi,1,4,0.0,0.0,,,0.0,0.0,0.0,0.0,222.8,
 semgrep,seeded-race,1,1,0.0,0.0,,,0.0,0.0,0.0,0.0,14.2,

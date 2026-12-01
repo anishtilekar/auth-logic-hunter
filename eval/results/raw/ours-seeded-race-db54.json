@@ -1,0 +1,482 @@
+{
+  "id": 54,
+  "target_name": "seeded-race",
+  "status": "completed",
+  "error": null,
+  "created_at": "2026-09-03T10:53:03.974852Z",
+  "completed_at": "2026-09-03T10:53:24.658762Z",
+  "replay_enabled": true,
+  "prompt_tokens": 0,
+  "completion_tokens": 0,
+  "llm_cost_inr": 0.0,
+  "budget_reached": false,
+  "severity_counts": {},
+  "application_model": {
+    "title": "Seeded Race Target",
+    "base_url": "http://localhost:8090",
+    "resources": {
+      "coupon": {
+        "name": "coupon",
+        "id_params": [
+          "code"
+        ],
+        "endpoint_keys": [
+          "POST /api/coupons",
+          "GET /api/coupons/{code}",
+          "POST /api/coupons/{code}/redeem"
+        ],
+        "ownership_evidence": [
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:35: @GetMapping(\"/{code}\")",
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:37: @RequestHeader(\"X-User\") String user, @PathVariable String code) {",
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:38: CouponStore.Coupon c = store.get(code);",
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:53: @PostMapping(\"/{code}/redeem\")",
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:55: @RequestHeader(\"X-User\") String user, @PathVariable String code)",
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:57: CouponStore.Coupon c = store.get(code);",
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:63: .body(Map.of(\"error\", \"already redeemed\", \"code\", code));",
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:74: \"code\", c.code,"
+        ],
+        "race_evidence": [
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:61: checks `if (c.redeemed) {` then line 66 writes `c.redeemed = true;` (no lock in between)"
+        ]
+      }
+    },
+    "endpoints": [
+      {
+        "path": "/api/coupons",
+        "method": "POST",
+        "operation_id": "createCoupon",
+        "summary": "Create a single-use coupon; returns its code",
+        "path_params": [],
+        "resource": "coupon"
+      },
+      {
+        "path": "/api/coupons/{code}",
+        "method": "GET",
+        "operation_id": "getCoupon",
+        "summary": "Read a coupon, including how many times it has been redeemed",
+        "path_params": [
+          "code"
+        ],
+        "resource": "coupon"
+      },
+      {
+        "path": "/api/coupons/{code}/redeem",
+        "method": "POST",
+        "operation_id": "redeemCoupon",
+        "summary": "Redeem a coupon (must succeed at most once per coupon)",
+        "path_params": [
+          "code"
+        ],
+        "resource": "coupon"
+      }
+    ],
+    "transitions": [
+      {
+        "resource": "coupon",
+        "kind": "create",
+        "endpoint_key": "POST /api/coupons"
+      },
+      {
+        "resource": "coupon",
+        "kind": "read",
+        "endpoint_key": "GET /api/coupons/{code}"
+      },
+      {
+        "resource": "coupon",
+        "kind": "action",
+        "endpoint_key": "POST /api/coupons/{code}/redeem"
+      }
+    ]
+  },
+  "invariants": [
+    {
+      "resource": "coupon",
+      "endpoint_keys": [
+        "GET /api/coupons/{code}"
+      ],
+      "kind": "ownership",
+      "limit": 1,
+      "statement": "Only the user who owns the coupon may view it by code.",
+      "rationale": "The read endpoint receives X-User and looks up the coupon by code via store.get(code) but performs no comparison of the requester against any owner field, so the ownership check is missing.",
+      "confidence": 0.6
+    },
+    {
+      "resource": "coupon",
+      "endpoint_keys": [
+        "POST /api/coupons/{code}/redeem"
+      ],
+      "kind": "single_use",
+      "limit": 1,
+      "statement": "A coupon may be redeemed at most once.",
+      "rationale": "The redeem endpoint checks c.redeemed then writes c.redeemed = true with no lock in between, confirming an intended once-only constraint that is vulnerable to concurrent requests bypassing the check.",
+      "confidence": 0.95
+    },
+    {
+      "resource": "coupon",
+      "endpoint_keys": [
+        "POST /api/coupons/{code}/redeem"
+      ],
+      "kind": "ownership",
+      "limit": 1,
+      "statement": "Only the user who owns the coupon may redeem it.",
+      "rationale": "The redeem endpoint receives X-User and looks up the coupon by code with no ownership comparison, suggesting an ownership check is intended but absent.",
+      "confidence": 0.5
+    }
+  ],
+  "hypotheses": [
+    {
+      "resource": "coupon",
+      "target_invariant_statement": "Only the user who owns the coupon may view it by code.",
+      "preconditions": [
+        "Attacker and victim are both registered, authenticated users.",
+        "The GET /api/coupons/{code} endpoint accepts X-User as the requester identity but does not compare it to the coupon's owner."
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "actor": "attacker",
+          "endpoint_key": "POST /api/coupons",
+          "description": "Attacker creates a coupon, capturing the generated coupon code for later use.",
+          "captures": "coupon_code",
+          "uses": {},
+          "race_group": null
+        },
+        {
+          "step": 2,
+          "actor": "victim",
+          "endpoint_key": "GET /api/coupons/{code}",
+          "description": "Victim attempts to view the attacker's coupon by its code, which should be forbidden if ownership is enforced.",
+          "captures": null,
+          "uses": {
+            "code": "step1.coupon_code"
+          },
+          "race_group": null
+        }
+      ],
+      "expected_violation": "The GET response returns HTTP 200 with the full coupon object (including code, owner, redeemed status) to the victim, who is not the owner \u2014 a cross-actor information disclosure.",
+      "confidence": 0.6
+    },
+    {
+      "resource": "coupon",
+      "target_invariant_statement": "A coupon may be redeemed at most once.",
+      "preconditions": [
+        "Victim is a registered, authenticated user.",
+        "The redeem endpoint performs a check-then-act (read c.redeemed, then write c.redeemed = true) with no locking, so concurrent requests can both observe c.redeemed == false."
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "actor": "victim",
+          "endpoint_key": "POST /api/coupons",
+          "description": "Victim creates a coupon, capturing the coupon code for use in concurrent redemption attempts.",
+          "captures": "coupon_code",
+          "uses": {},
+          "race_group": null
+        },
+        {
+          "step": 2,
+          "actor": "victim",
+          "endpoint_key": "POST /api/coupons/{code}/redeem",
+          "description": "First concurrent redemption request \u2014 reads c.redeemed == false and proceeds to mark it redeemed.",
+          "captures": null,
+          "uses": {
+            "code": "step1.coupon_code"
+          },
+          "race_group": 1
+        },
+        {
+          "step": 3,
+          "actor": "victim",
+          "endpoint_key": "POST /api/coupons/{code}/redeem",
+          "description": "Second concurrent redemption request \u2014 overlaps the check-then-act window so it also observes c.redeemed == false and succeeds.",
+          "captures": null,
+          "uses": {
+            "code": "step1.coupon_code"
+          },
+          "race_group": 1
+        }
+      ],
+      "expected_violation": "Both concurrent redeem requests return a success response (HTTP 200), indicating the coupon was redeemed twice \u2014 a double-spend of the single-use coupon.",
+      "confidence": 0.95
+    },
+    {
+      "resource": "coupon",
+      "target_invariant_statement": "Only the user who owns the coupon may redeem it.",
+      "preconditions": [
+        "Attacker and victim are both registered, authenticated users.",
+        "The POST /api/coupons/{code}/redeem endpoint accepts X-User as the requester identity but does not compare it to the coupon's owner field."
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "actor": "attacker",
+          "endpoint_key": "POST /api/coupons",
+          "description": "Attacker creates a coupon, capturing the generated coupon code.",
+          "captures": "coupon_code",
+          "uses": {},
+          "race_group": null
+        },
+        {
+          "step": 2,
+          "actor": "victim",
+          "endpoint_key": "POST /api/coupons/{code}/redeem",
+          "description": "Victim attempts to redeem the attacker's coupon by its code, which should be rejected if ownership is enforced on the redeem endpoint.",
+          "captures": null,
+          "uses": {
+            "code": "step1.coupon_code"
+          },
+          "race_group": null
+        }
+      ],
+      "expected_violation": "The redeem endpoint returns a success response (HTTP 200) for the victim, even though the coupon is owned by the attacker \u2014 a cross-actor unauthorized redemption.",
+      "confidence": 0.5
+    }
+  ],
+  "findings": [
+    {
+      "hypothesis_index": 0,
+      "invariant_statement": "Only the user who owns the coupon may view it by code.",
+      "verdict": "sat",
+      "reason": null,
+      "unsat_core": [],
+      "witness": {
+        "actors": {
+          "attacker": 2,
+          "victim": 3
+        },
+        "instances": [
+          {
+            "id": "step1.coupon_code",
+            "resource": "coupon",
+            "created_at_step": 1,
+            "owner": "attacker"
+          }
+        ],
+        "violating_steps": [
+          2
+        ],
+        "narrative": [
+          "step 2: victim GET /api/coupons/{code} on coupon step1.coupon_code, owned by attacker (introduced at step 1)"
+        ],
+        "order": []
+      },
+      "smtlib": "; actors_distinct: named actors (attacker, victim) are distinct principals\n; init: no chain-introduced instance exists before step 1\n; step1: step 1: attacker creates coupon step1.coupon_code, owned by attacker\n; pre2: step 2: step1.coupon_code must exist for victim to read it\n; frame2: step 2: all other instances unchanged\n; violation: some governed access (step 2: victim GET /api/coupons/{code} on step1.coupon_code) is made by someone other than the instance's owner\n; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun |actor:victim| () Int)\n(declare-fun |actor:attacker| () Int)\n(declare-fun |exists:step1.coupon_code@0| () Bool)\n(declare-fun |owner:step1.coupon_code@1| () Int)\n(declare-fun |exists:step1.coupon_code@1| () Bool)\n(declare-fun |exists:step1.coupon_code@2| () Bool)\n(declare-fun |owner:step1.coupon_code@2| () Int)\n(assert\n (and (distinct |actor:attacker| |actor:victim|) true))\n(assert\n (let (($x28 (not |exists:step1.coupon_code@0|)))\n (and $x28)))\n(assert\n (let (($x32 (= |owner:step1.coupon_code@1| |actor:attacker|)))\n (and |exists:step1.coupon_code@1| $x32)))\n(assert\n |exists:step1.coupon_code@1|)\n(assert\n (let (($x37 (= |exists:step1.coupon_code@2| |exists:step1.coupon_code@1|)))\n (let (($x35 (= |owner:step1.coupon_code@2| |owner:step1.coupon_code@1|)))\n (and (and $x35 $x37)))))\n(assert\n (or (and (distinct |actor:victim| |owner:step1.coupon_code@1|) true)))\n(check-sat)\n",
+      "solve_time_ms": 118.507,
+      "replay": {
+        "outcome": "confirmed",
+        "reason": "step(s) 2 succeeded despite the invariant forbidding it: Only the user who owns the coupon may view it by code.",
+        "base_url": "http://localhost:8090",
+        "steps": [
+          {
+            "step": 1,
+            "actor": "attacker",
+            "method": "POST",
+            "url": "http://localhost:8090/api/coupons",
+            "status": 201,
+            "elapsed_ms": 7.806,
+            "request_body": null,
+            "response_excerpt": "{\"createdBy\":\"attacker\",\"discountPercent\":10,\"code\":\"17B943DD\",\"redemptionCount\":0,\"redeemedBy\":\"\",\"redeemed\":false}",
+            "captured": {
+              "coupon_code": "17B943DD"
+            },
+            "error": null,
+            "race_group": null,
+            "started_offset_ms": null
+          },
+          {
+            "step": 2,
+            "actor": "victim",
+            "method": "GET",
+            "url": "http://localhost:8090/api/coupons/17B943DD",
+            "status": 200,
+            "elapsed_ms": 3.817,
+            "request_body": null,
+            "response_excerpt": "{\"createdBy\":\"attacker\",\"discountPercent\":10,\"code\":\"17B943DD\",\"redemptionCount\":0,\"redeemedBy\":\"\",\"redeemed\":false}",
+            "captured": {},
+            "error": null,
+            "race_group": null,
+            "started_offset_ms": null
+          }
+        ],
+        "violating_steps": [
+          2
+        ],
+        "enforced_endpoints": []
+      },
+      "severity": "high"
+    },
+    {
+      "hypothesis_index": 1,
+      "invariant_statement": "A coupon may be redeemed at most once.",
+      "verdict": "sat",
+      "reason": null,
+      "unsat_core": [],
+      "witness": {
+        "actors": {
+          "victim": 4
+        },
+        "instances": [
+          {
+            "id": "step1.coupon_code",
+            "resource": "coupon",
+            "created_at_step": 1,
+            "owner": "victim"
+          }
+        ],
+        "violating_steps": [
+          2,
+          3
+        ],
+        "narrative": [
+          "coupon step1.coupon_code: 2 successful uses against a limit of 1 - steps 2, 3 all succeeded",
+          "race group 1 interleaving: check step 2 < check step 3 < write step 2 < write step 3"
+        ],
+        "order": [
+          "check step 2",
+          "check step 3",
+          "write step 2",
+          "write step 3"
+        ]
+      },
+      "smtlib": "; init: no chain-introduced instance exists before step 1\n; step1: step 1: victim creates coupon step1.coupon_code, owned by victim\n; pre2: step 2: step1.coupon_code must exist for victim to act on it\n; frame2: step 2: all other instances unchanged\n; pre3: step 3: step1.coupon_code must exist for victim to act on it\n; frame3: step 3: all other instances unchanged\n; init_uses: no coupon instance has been used before step 1\n; uframe1: step 1: use counts of other instances unchanged\n; race1:step1.coupon_code: race group 1: step 2 (victim), step 3 (victim) fire POST /api/coupons/{code}/redeem on step1.coupon_code concurrently; each observes only the writes that landed before its own check\n; violation: some coupon instance ends up used more than 1 time(s)\n; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun |exists:step1.coupon_code@0| () Bool)\n(declare-fun |actor:victim| () Int)\n(declare-fun |owner:step1.coupon_code@1| () Int)\n(declare-fun |exists:step1.coupon_code@1| () Bool)\n(declare-fun |exists:step1.coupon_code@2| () Bool)\n(declare-fun |owner:step1.coupon_code@2| () Int)\n(declare-fun |exists:step1.coupon_code@3| () Bool)\n(declare-fun |owner:step1.coupon_code@3| () Int)\n(declare-fun |uses:step1.coupon_code@0| () Int)\n(declare-fun |uses:step1.coupon_code@1| () Int)\n(declare-fun |ok:step3| () Bool)\n(declare-fun |ok:step2| () Bool)\n(declare-fun |uses:step1.coupon_code@3| () Int)\n(declare-fun |uses:step1.coupon_code@2| () Int)\n(declare-fun |chk:step3| () Int)\n(declare-fun |wr:step2| () Int)\n(declare-fun |wr:step3| () Int)\n(declare-fun |chk:step2| () Int)\n(assert\n (let (($x6 (not |exists:step1.coupon_code@0|)))\n (and $x6)))\n(assert\n (let (($x28 (= |owner:step1.coupon_code@1| |actor:victim|)))\n (and |exists:step1.coupon_code@1| $x28)))\n(assert\n |exists:step1.coupon_code@1|)\n(assert\n (let (($x33 (= |exists:step1.coupon_code@2| |exists:step1.coupon_code@1|)))\n (let (($x31 (= |owner:step1.coupon_code@2| |owner:step1.coupon_code@1|)))\n (and (and $x31 $x33)))))\n(assert\n |exists:step1.coupon_code@2|)\n(assert\n (let (($x39 (= |exists:step1.coupon_code@3| |exists:step1.coupon_code@2|)))\n (let (($x37 (= |owner:step1.coupon_code@3| |owner:step1.coupon_code@2|)))\n (and (and $x37 $x39)))))\n(assert\n (let (($x44 (= |uses:step1.coupon_code@0| 0)))\n (and $x44)))\n(assert\n (let (($x47 (= |uses:step1.coupon_code@1| |uses:step1.coupon_code@0|)))\n (and $x47)))\n(assert\n (let ((?x84 (+ |uses:step1.coupon_code@1| (+ (ite |ok:step2| 1 0) (ite |ok:step3| 1 0)))))\n (let (($x79 (= |uses:step1.coupon_code@2| |uses:step1.coupon_code@1|)))\n (let ((?x75 (+ |uses:step1.coupon_code@1| (+ (ite (and |ok:step2| (< |wr:step2| |chk:step3|)) 1 0)))))\n (let (($x68 (>= |chk:step3| 0)))\n (let ((?x65 (+ |uses:step1.coupon_code@1| (+ (ite (and |ok:step3| (< |wr:step3| |chk:step2|)) 1 0)))))\n (let (($x54 (>= |chk:step2| 0)))\n (let (($x53 (and (distinct |chk:step2| |wr:step2| |chk:step3| |wr:step3|) true)))\n (and $x53 $x54 (< |wr:step2| 4) (< |chk:step2| |wr:step2|) (= |ok:step2| (< ?x65 1)) $x68 (< |wr:step3| 4) (< |chk:step3| |wr:step3|) (= |ok:step3| (< ?x75 1)) $x79 (= |uses:step1.coupon_code@3| ?x84))))))))))\n(assert\n (or (> |uses:step1.coupon_code@3| 1)))\n(check-sat)\n",
+      "solve_time_ms": 25.695,
+      "replay": {
+        "outcome": "confirmed",
+        "reason": "2 concurrent uses succeeded against a limit of 1 (steps 2, 3)",
+        "base_url": "http://localhost:8090",
+        "steps": [
+          {
+            "step": 1,
+            "actor": "victim",
+            "method": "POST",
+            "url": "http://localhost:8090/api/coupons",
+            "status": 201,
+            "elapsed_ms": 6.366,
+            "request_body": null,
+            "response_excerpt": "{\"createdBy\":\"victim\",\"discountPercent\":10,\"code\":\"E094418A\",\"redemptionCount\":0,\"redeemedBy\":\"\",\"redeemed\":false}",
+            "captured": {
+              "coupon_code": "E094418A"
+            },
+            "error": null,
+            "race_group": null,
+            "started_offset_ms": null
+          },
+          {
+            "step": 2,
+            "actor": "victim",
+            "method": "POST",
+            "url": "http://localhost:8090/api/coupons/E094418A/redeem",
+            "status": 200,
+            "elapsed_ms": 55.47,
+            "request_body": null,
+            "response_excerpt": "{\"createdBy\":\"victim\",\"discountPercent\":10,\"code\":\"E094418A\",\"redemptionCount\":1,\"redeemedBy\":\"victim\",\"redeemed\":true}",
+            "captured": {},
+            "error": null,
+            "race_group": 1,
+            "started_offset_ms": 0.288
+          },
+          {
+            "step": 3,
+            "actor": "victim",
+            "method": "POST",
+            "url": "http://localhost:8090/api/coupons/E094418A/redeem",
+            "status": 200,
+            "elapsed_ms": 55.84,
+            "request_body": null,
+            "response_excerpt": "{\"createdBy\":\"victim\",\"discountPercent\":10,\"code\":\"E094418A\",\"redemptionCount\":2,\"redeemedBy\":\"victim\",\"redeemed\":true}",
+            "captured": {},
+            "error": null,
+            "race_group": 1,
+            "started_offset_ms": 0.077
+          }
+        ],
+        "violating_steps": [
+          2,
+          3
+        ],
+        "enforced_endpoints": []
+      },
+      "severity": "high"
+    },
+    {
+      "hypothesis_index": 2,
+      "invariant_statement": "Only the user who owns the coupon may redeem it.",
+      "verdict": "sat",
+      "reason": null,
+      "unsat_core": [],
+      "witness": {
+        "actors": {
+          "attacker": 2,
+          "victim": 3
+        },
+        "instances": [
+          {
+            "id": "step1.coupon_code",
+            "resource": "coupon",
+            "created_at_step": 1,
+            "owner": "attacker"
+          }
+        ],
+        "violating_steps": [
+          2
+        ],
+        "narrative": [
+          "step 2: victim POST /api/coupons/{code}/redeem on coupon step1.coupon_code, owned by attacker (introduced at step 1)"
+        ],
+        "order": []
+      },
+      "smtlib": "; actors_distinct: named actors (attacker, victim) are distinct principals\n; init: no chain-introduced instance exists before step 1\n; step1: step 1: attacker creates coupon step1.coupon_code, owned by attacker\n; pre2: step 2: step1.coupon_code must exist for victim to act on it\n; frame2: step 2: all other instances unchanged\n; violation: some governed access (step 2: victim POST /api/coupons/{code}/redeem on step1.coupon_code) is made by someone other than the instance's owner\n; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun |actor:victim| () Int)\n(declare-fun |actor:attacker| () Int)\n(declare-fun |exists:step1.coupon_code@0| () Bool)\n(declare-fun |owner:step1.coupon_code@1| () Int)\n(declare-fun |exists:step1.coupon_code@1| () Bool)\n(declare-fun |exists:step1.coupon_code@2| () Bool)\n(declare-fun |owner:step1.coupon_code@2| () Int)\n(assert\n (and (distinct |actor:attacker| |actor:victim|) true))\n(assert\n (let (($x28 (not |exists:step1.coupon_code@0|)))\n (and $x28)))\n(assert\n (let (($x32 (= |owner:step1.coupon_code@1| |actor:attacker|)))\n (and |exists:step1.coupon_code@1| $x32)))\n(assert\n |exists:step1.coupon_code@1|)\n(assert\n (let (($x37 (= |exists:step1.coupon_code@2| |exists:step1.coupon_code@1|)))\n (let (($x35 (= |owner:step1.coupon_code@2| |owner:step1.coupon_code@1|)))\n (and (and $x35 $x37)))))\n(assert\n (or (and (distinct |actor:victim| |owner:step1.coupon_code@1|) true)))\n(check-sat)\n",
+      "solve_time_ms": 12.883,
+      "replay": {
+        "outcome": "confirmed",
+        "reason": "step(s) 2 succeeded despite the invariant forbidding it: Only the user who owns the coupon may redeem it.",
+        "base_url": "http://localhost:8090",
+        "steps": [
+          {
+            "step": 1,
+            "actor": "attacker",
+            "method": "POST",
+            "url": "http://localhost:8090/api/coupons",
+            "status": 201,
+            "elapsed_ms": 5.713,
+            "request_body": null,
+            "response_excerpt": "{\"createdBy\":\"attacker\",\"discountPercent\":10,\"code\":\"3B212234\",\"redemptionCount\":0,\"redeemedBy\":\"\",\"redeemed\":false}",
+            "captured": {
+              "coupon_code": "3B212234"
+            },
+            "error": null,
+            "race_group": null,
+            "started_offset_ms": null
+          },
+          {
+            "step": 2,
+            "actor": "victim",
+            "method": "POST",
+            "url": "http://localhost:8090/api/coupons/3B212234/redeem",
+            "status": 200,
+            "elapsed_ms": 68.644,
+            "request_body": null,
+            "response_excerpt": "{\"createdBy\":\"attacker\",\"discountPercent\":10,\"code\":\"3B212234\",\"redemptionCount\":1,\"redeemedBy\":\"victim\",\"redeemed\":true}",
+            "captured": {},
+            "error": null,
+            "race_group": null,
+            "started_offset_ms": null
+          }
+        ],
+        "violating_steps": [
+          2
+        ],
+        "enforced_endpoints": []
+      },
+      "severity": "high"
+    }
+  ],
+  "tool": "ours",
+  "repeat": "db54",
+  "source": "dashboard run #54 (2026-09-03)",
+  "llm_env": "dev (GLM 5.2 free tier, archived)",
+  "seconds": 20.7,
+  "summary": {
+    "llm_cost_inr": 0.0
+  }
+}

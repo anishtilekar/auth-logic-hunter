@@ -61,6 +61,8 @@ def collect() -> dict[str, dict[str, list[dict[str, Any]]]]:
                 "cost_inr": cost,
                 "seconds": data.get("seconds"),
                 "llm_env": data.get("llm_env"),
+                "source": data.get("source") or "fresh scan",
+                "replay": data.get("replay_enabled", tool == "ours"),
                 "file": path.name,
             }
         rows[tool][target].append(s)
@@ -125,10 +127,27 @@ def write_markdown(agg: list[dict[str, Any]], rows: dict[str, Any]) -> None:
         lines.append(
             f"| {TOOLS[a['tool']]} | {a['target']} | {a['runs']} | "
             f"{_pct(a['recall_mean'], a['recall_std'])} | "
-            f"{_pct(a['precision_mean'], a['precision_std'])} | {a['claims_mean']} | "
-            f"{a['fp_mean']} | {len(a['confirmed_any'])} | "
+            f"{_pct(a['precision_mean'], a['precision_std'])} | {a['claims_mean']:.1f} | "
+            f"{a['fp_mean']:.1f} | {len(a['confirmed_any'])} | "
             f"{a['cost_inr_mean']:.2f} | {a['seconds_mean']:.0f} |"
         )
+    if "llm" not in rows:
+        lines += [
+            "",
+            "The LLM-only baseline has no rows: it needs a paid LLM key (both free tiers "
+            "were withdrawn in September 2026) and was not run. Its script is "
+            "`eval/baselines/llm_only.py`.",
+        ]
+    lines += ["", "## Provenance of each run", ""]
+    lines += ["| File | Tool | Target | Source | LLM | Replay |", "|---|---|---|---|---|---|"]
+    for tool, by_target in rows.items():
+        for target, runs in sorted(by_target.items()):
+            for r in runs:
+                lines.append(
+                    f"| `{r['file']}` | {tool} | {target} | {r.get('source', 'fresh scan')} | "
+                    f"{r.get('llm_env') or 'none'} | "
+                    f"{'on' if r.get('replay') else 'off' if tool != 'semgrep' else 'n/a'} |"
+                )
     lines += ["", "## Ground-truth bugs found", ""]
     header = "| Bug | Multi-step | " + " | ".join(TOOLS[t].split(" (")[0] for t in TOOLS) + " |"
     lines += [header, "|---|---|" + "---|" * len(TOOLS)]
@@ -191,6 +210,24 @@ def write_markdown(agg: list[dict[str, Any]], rows: dict[str, Any]) -> None:
     ]
     if neo_note.exists():
         lines += ["## NEO", "", neo_note.read_text(encoding="utf-8").strip(), ""]
+    lines += [
+        "## Reproducing with a paid model",
+        "",
+        "With `TOGETHER_API_KEY` in `.env` and both targets running (crAPI on :8888, "
+        "seeded-race on :8090), each run is capped at ₹50:",
+        "",
+        "```powershell",
+        "cd backend",
+        "$env:LLM_ENV = 'prod'",
+        "python -m uv run python ../eval/run_ours.py seeded-race --repeats 3",
+        "python -m uv run python ../eval/run_ours.py crapi --repeats 3",
+        "python -m uv run python ../eval/baselines/llm_only.py seeded-race --repeats 3",
+        "python -m uv run python ../eval/baselines/llm_only.py crapi --repeats 3",
+        "cd ..",
+        "python -m uv run --project backend --with matplotlib python eval/score.py",
+        "```",
+        "",
+    ]
     (EVAL / "RESULTS.md").write_text("\n".join(lines), encoding="utf-8")
 
 

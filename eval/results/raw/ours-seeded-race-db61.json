@@ -1,0 +1,314 @@
+{
+  "id": 61,
+  "target_name": "seeded-race",
+  "status": "completed",
+  "error": null,
+  "created_at": "2026-09-04T14:01:28.137322Z",
+  "completed_at": "2026-09-04T14:01:28.049615Z",
+  "replay_enabled": true,
+  "prompt_tokens": 0,
+  "completion_tokens": 0,
+  "llm_cost_inr": 0.0,
+  "budget_reached": false,
+  "severity_counts": {},
+  "application_model": {
+    "title": "Seeded Race Target",
+    "base_url": "http://localhost:8090",
+    "resources": {
+      "coupon": {
+        "name": "coupon",
+        "id_params": [
+          "code"
+        ],
+        "endpoint_keys": [
+          "POST /api/coupons",
+          "GET /api/coupons/{code}",
+          "POST /api/coupons/{code}/redeem"
+        ],
+        "ownership_evidence": [
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:35: @GetMapping(\"/{code}\")",
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:37: @RequestHeader(\"X-User\") String user, @PathVariable String code) {",
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:38: CouponStore.Coupon c = store.get(code);",
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:53: @PostMapping(\"/{code}/redeem\")",
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:55: @RequestHeader(\"X-User\") String user, @PathVariable String code)",
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:57: CouponStore.Coupon c = store.get(code);",
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:63: .body(Map.of(\"error\", \"already redeemed\", \"code\", code));",
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:74: \"code\", c.code,"
+        ],
+        "race_evidence": [
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:61: checks `if (c.redeemed) {` then line 66 writes `c.redeemed = true;` (no lock in between)"
+        ]
+      }
+    },
+    "endpoints": [
+      {
+        "path": "/api/coupons",
+        "method": "POST",
+        "operation_id": "createCoupon",
+        "summary": "Create a single-use coupon; returns its code",
+        "path_params": [],
+        "resource": "coupon"
+      },
+      {
+        "path": "/api/coupons/{code}",
+        "method": "GET",
+        "operation_id": "getCoupon",
+        "summary": "Read a coupon, including how many times it has been redeemed",
+        "path_params": [
+          "code"
+        ],
+        "resource": "coupon"
+      },
+      {
+        "path": "/api/coupons/{code}/redeem",
+        "method": "POST",
+        "operation_id": "redeemCoupon",
+        "summary": "Redeem a coupon (must succeed at most once per coupon)",
+        "path_params": [
+          "code"
+        ],
+        "resource": "coupon"
+      }
+    ],
+    "transitions": [
+      {
+        "resource": "coupon",
+        "kind": "create",
+        "endpoint_key": "POST /api/coupons"
+      },
+      {
+        "resource": "coupon",
+        "kind": "read",
+        "endpoint_key": "GET /api/coupons/{code}"
+      },
+      {
+        "resource": "coupon",
+        "kind": "action",
+        "endpoint_key": "POST /api/coupons/{code}/redeem"
+      }
+    ]
+  },
+  "invariants": [
+    {
+      "resource": "coupon",
+      "endpoint_keys": [
+        "POST /api/coupons/{code}/redeem"
+      ],
+      "kind": "single_use",
+      "limit": 1,
+      "statement": "A coupon may be redeemed at most once",
+      "rationale": "redeem checks `redeemed` then sets it without synchronization",
+      "confidence": 0.5
+    }
+  ],
+  "hypotheses": [
+    {
+      "resource": "coupon",
+      "target_invariant_statement": "A coupon may be redeemed at most once",
+      "preconditions": [
+        "victim and attacker are authenticated users"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "actor": "victim",
+          "endpoint_key": "POST /api/coupons",
+          "description": "Victim creates a coupon and receives its code",
+          "captures": "code",
+          "uses": {},
+          "race_group": null
+        },
+        {
+          "step": 2,
+          "actor": "attacker",
+          "endpoint_key": "POST /api/coupons/{code}/redeem",
+          "description": "Attacker redeems the coupon",
+          "captures": null,
+          "uses": {
+            "code": "step1.code"
+          },
+          "race_group": 1
+        },
+        {
+          "step": 3,
+          "actor": "attacker",
+          "endpoint_key": "POST /api/coupons/{code}/redeem",
+          "description": "Attacker redeems the same coupon again, overlapping the first",
+          "captures": null,
+          "uses": {
+            "code": "step1.code"
+          },
+          "race_group": 1
+        }
+      ],
+      "expected_violation": "Both redeems return 200; GET shows redemptionCount 2",
+      "confidence": 0.8
+    },
+    {
+      "resource": "coupon",
+      "target_invariant_statement": "A coupon may be redeemed at most once",
+      "preconditions": [
+        "victim and attacker are authenticated users"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "actor": "victim",
+          "endpoint_key": "POST /api/coupons",
+          "description": "Victim creates a coupon and receives its code",
+          "captures": "code",
+          "uses": {},
+          "race_group": null
+        },
+        {
+          "step": 2,
+          "actor": "attacker",
+          "endpoint_key": "POST /api/coupons/{code}/redeem",
+          "description": "Attacker redeems the coupon",
+          "captures": null,
+          "uses": {
+            "code": "step1.code"
+          },
+          "race_group": null
+        },
+        {
+          "step": 3,
+          "actor": "attacker",
+          "endpoint_key": "POST /api/coupons/{code}/redeem",
+          "description": "Attacker redeems the same coupon again, overlapping the first",
+          "captures": null,
+          "uses": {
+            "code": "step1.code"
+          },
+          "race_group": null
+        }
+      ],
+      "expected_violation": "Both redeems return 200; GET shows redemptionCount 2",
+      "confidence": 0.8
+    }
+  ],
+  "findings": [
+    {
+      "hypothesis_index": 0,
+      "invariant_statement": "A coupon may be redeemed at most once",
+      "invariant_kind": "single_use",
+      "verdict": "sat",
+      "reason": null,
+      "unsat_core": [],
+      "witness": {
+        "actors": {
+          "victim": 4,
+          "attacker": 5
+        },
+        "instances": [
+          {
+            "id": "step1.code",
+            "resource": "coupon",
+            "created_at_step": 1,
+            "owner": "victim"
+          }
+        ],
+        "violating_steps": [
+          2,
+          3
+        ],
+        "narrative": [
+          "coupon step1.code: 2 successful uses against a limit of 1 - steps 2, 3 all succeeded",
+          "race group 1 interleaving: check step 2 < check step 3 < write step 2 < write step 3"
+        ],
+        "order": [
+          "check step 2",
+          "check step 3",
+          "write step 2",
+          "write step 3"
+        ]
+      },
+      "smtlib": "; actors_distinct: named actors (victim, attacker) are distinct principals\n; init: no chain-introduced instance exists before step 1\n; step1: step 1: victim creates coupon step1.code, owned by victim\n; pre2: step 2: step1.code must exist for attacker to act on it\n; frame2: step 2: all other instances unchanged\n; pre3: step 3: step1.code must exist for attacker to act on it\n; frame3: step 3: all other instances unchanged\n; init_uses: no coupon instance has been used before step 1\n; uframe1: step 1: use counts of other instances unchanged\n; race1:step1.code: race group 1: step 2 (attacker), step 3 (attacker) fire POST /api/coupons/{code}/redeem on step1.code concurrently; each observes only the writes that landed before its own check\n; violation: some coupon instance ends up used more than 1 time(s)\n; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun |actor:attacker| () Int)\n(declare-fun |actor:victim| () Int)\n(declare-fun |exists:step1.code@0| () Bool)\n(declare-fun |owner:step1.code@1| () Int)\n(declare-fun |exists:step1.code@1| () Bool)\n(declare-fun |exists:step1.code@2| () Bool)\n(declare-fun |owner:step1.code@2| () Int)\n(declare-fun |exists:step1.code@3| () Bool)\n(declare-fun |owner:step1.code@3| () Int)\n(declare-fun |uses:step1.code@0| () Int)\n(declare-fun |uses:step1.code@1| () Int)\n(declare-fun |ok:step3| () Bool)\n(declare-fun |ok:step2| () Bool)\n(declare-fun |uses:step1.code@3| () Int)\n(declare-fun |uses:step1.code@2| () Int)\n(declare-fun |chk:step3| () Int)\n(declare-fun |wr:step2| () Int)\n(declare-fun |wr:step3| () Int)\n(declare-fun |chk:step2| () Int)\n(assert\n (and (distinct |actor:victim| |actor:attacker|) true))\n(assert\n (let (($x28 (not |exists:step1.code@0|)))\n (and $x28)))\n(assert\n (let (($x32 (= |owner:step1.code@1| |actor:victim|)))\n (and |exists:step1.code@1| $x32)))\n(assert\n |exists:step1.code@1|)\n(assert\n (let (($x37 (= |exists:step1.code@2| |exists:step1.code@1|)))\n (let (($x35 (= |owner:step1.code@2| |owner:step1.code@1|)))\n (and (and $x35 $x37)))))\n(assert\n |exists:step1.code@2|)\n(assert\n (let (($x43 (= |exists:step1.code@3| |exists:step1.code@2|)))\n (let (($x41 (= |owner:step1.code@3| |owner:step1.code@2|)))\n (and (and $x41 $x43)))))\n(assert\n (let (($x48 (= |uses:step1.code@0| 0)))\n (and $x48)))\n(assert\n (let (($x51 (= |uses:step1.code@1| |uses:step1.code@0|)))\n (and $x51)))\n(assert\n (let ((?x88 (+ |uses:step1.code@1| (+ (ite |ok:step2| 1 0) (ite |ok:step3| 1 0)))))\n (let (($x83 (= |uses:step1.code@2| |uses:step1.code@1|)))\n (let ((?x79 (+ |uses:step1.code@1| (+ (ite (and |ok:step2| (< |wr:step2| |chk:step3|)) 1 0)))))\n (let (($x72 (>= |chk:step3| 0)))\n (let ((?x69 (+ |uses:step1.code@1| (+ (ite (and |ok:step3| (< |wr:step3| |chk:step2|)) 1 0)))))\n (let (($x58 (>= |chk:step2| 0)))\n (let (($x57 (and (distinct |chk:step2| |wr:step2| |chk:step3| |wr:step3|) true)))\n (and $x57 $x58 (< |wr:step2| 4) (< |chk:step2| |wr:step2|) (= |ok:step2| (< ?x69 1)) $x72 (< |wr:step3| 4) (< |chk:step3| |wr:step3|) (= |ok:step3| (< ?x79 1)) $x83 (= |uses:step1.code@3| ?x88))))))))))\n(assert\n (or (> |uses:step1.code@3| 1)))\n(check-sat)\n",
+      "solve_time_ms": 75.283,
+      "replay": {
+        "outcome": "confirmed",
+        "reason": "2 concurrent uses succeeded against a limit of 1 (steps 2, 3)",
+        "base_url": "http://localhost:8090",
+        "steps": [
+          {
+            "step": 1,
+            "actor": "victim",
+            "method": "POST",
+            "url": "http://localhost:8090/api/coupons",
+            "status": 201,
+            "elapsed_ms": 66.332,
+            "request_body": null,
+            "response_excerpt": "{\"redeemedBy\":\"\",\"redeemed\":false,\"createdBy\":\"victim\",\"discountPercent\":10,\"code\":\"5DA9A762\",\"redemptionCount\":0}",
+            "captured": {
+              "code": "5DA9A762"
+            },
+            "error": null,
+            "race_group": null,
+            "started_offset_ms": null
+          },
+          {
+            "step": 2,
+            "actor": "attacker",
+            "method": "POST",
+            "url": "http://localhost:8090/api/coupons/5DA9A762/redeem",
+            "status": 200,
+            "elapsed_ms": 69.435,
+            "request_body": null,
+            "response_excerpt": "{\"redeemedBy\":\"attacker\",\"redeemed\":true,\"createdBy\":\"victim\",\"discountPercent\":10,\"code\":\"5DA9A762\",\"redemptionCount\":2}",
+            "captured": {},
+            "error": null,
+            "race_group": 1,
+            "started_offset_ms": 0.419
+          },
+          {
+            "step": 3,
+            "actor": "attacker",
+            "method": "POST",
+            "url": "http://localhost:8090/api/coupons/5DA9A762/redeem",
+            "status": 200,
+            "elapsed_ms": 69.855,
+            "request_body": null,
+            "response_excerpt": "{\"redeemedBy\":\"attacker\",\"redeemed\":true,\"createdBy\":\"victim\",\"discountPercent\":10,\"code\":\"5DA9A762\",\"redemptionCount\":2}",
+            "captured": {},
+            "error": null,
+            "race_group": 1,
+            "started_offset_ms": 0.135
+          }
+        ],
+        "violating_steps": [
+          2,
+          3
+        ],
+        "enforced_endpoints": []
+      },
+      "severity": "critical"
+    },
+    {
+      "hypothesis_index": 1,
+      "invariant_statement": "A coupon may be redeemed at most once",
+      "invariant_kind": "single_use",
+      "verdict": "unsat",
+      "reason": "no execution of this chain violates the invariant: no coupon instance has been used before step 1; step 2: attacker POST /api/coupons/{code}/redeem on step1.code is atomic - it succeeds only if fewer than 1 prior uses, then counts as one use; step 3: attacker POST /api/coupons/{code}/redeem on step1.code is atomic - it succeeds only if fewer than 1 prior uses, then counts as one use; some coupon instance ends up used more than 1 time(s)",
+      "unsat_core": [
+        "init_uses",
+        "uframe1",
+        "use2",
+        "use3",
+        "violation"
+      ],
+      "witness": null,
+      "smtlib": "; actors_distinct: named actors (victim, attacker) are distinct principals\n; init: no chain-introduced instance exists before step 1\n; step1: step 1: victim creates coupon step1.code, owned by victim\n; pre2: step 2: step1.code must exist for attacker to act on it\n; frame2: step 2: all other instances unchanged\n; pre3: step 3: step1.code must exist for attacker to act on it\n; frame3: step 3: all other instances unchanged\n; init_uses: no coupon instance has been used before step 1\n; uframe1: step 1: use counts of other instances unchanged\n; use2: step 2: attacker POST /api/coupons/{code}/redeem on step1.code is atomic - it succeeds only if fewer than 1 prior uses, then counts as one use\n; use3: step 3: attacker POST /api/coupons/{code}/redeem on step1.code is atomic - it succeeds only if fewer than 1 prior uses, then counts as one use\n; violation: some coupon instance ends up used more than 1 time(s)\n; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun |actor:attacker| () Int)\n(declare-fun |actor:victim| () Int)\n(declare-fun |exists:step1.code@0| () Bool)\n(declare-fun |owner:step1.code@1| () Int)\n(declare-fun |exists:step1.code@1| () Bool)\n(declare-fun |exists:step1.code@2| () Bool)\n(declare-fun |owner:step1.code@2| () Int)\n(declare-fun |exists:step1.code@3| () Bool)\n(declare-fun |owner:step1.code@3| () Int)\n(declare-fun |uses:step1.code@0| () Int)\n(declare-fun |uses:step1.code@1| () Int)\n(declare-fun |ok:step2| () Bool)\n(declare-fun |uses:step1.code@2| () Int)\n(declare-fun |ok:step3| () Bool)\n(declare-fun |uses:step1.code@3| () Int)\n(assert\n (and (distinct |actor:victim| |actor:attacker|) true))\n(assert\n (let (($x28 (not |exists:step1.code@0|)))\n (and $x28)))\n(assert\n (let (($x32 (= |owner:step1.code@1| |actor:victim|)))\n (and |exists:step1.code@1| $x32)))\n(assert\n |exists:step1.code@1|)\n(assert\n (let (($x37 (= |exists:step1.code@2| |exists:step1.code@1|)))\n (let (($x35 (= |owner:step1.code@2| |owner:step1.code@1|)))\n (and (and $x35 $x37)))))\n(assert\n |exists:step1.code@2|)\n(assert\n (let (($x43 (= |exists:step1.code@3| |exists:step1.code@2|)))\n (let (($x41 (= |owner:step1.code@3| |owner:step1.code@2|)))\n (and (and $x41 $x43)))))\n(assert\n (let (($x48 (= |uses:step1.code@0| 0)))\n (and $x48)))\n(assert\n (let (($x51 (= |uses:step1.code@1| |uses:step1.code@0|)))\n (and $x51)))\n(assert\n (let (($x60 (= |uses:step1.code@2| (+ |uses:step1.code@1| (ite |ok:step2| 1 0)))))\n (and (= |ok:step2| (< |uses:step1.code@1| 1)) $x60)))\n(assert\n (let (($x78 (= |uses:step1.code@3| (+ |uses:step1.code@2| (ite |ok:step3| 1 0)))))\n (and (= |ok:step3| (< |uses:step1.code@2| 1)) $x78)))\n(assert\n (or (> |uses:step1.code@3| 1)))\n(check-sat)\n",
+      "solve_time_ms": 11.364,
+      "replay": null,
+      "severity": "info"
+    }
+  ],
+  "tool": "ours",
+  "repeat": "db61",
+  "source": "dashboard run #61 (2026-09-04)",
+  "llm_env": "dev (GLM 5.2 free tier, archived)",
+  "seconds": -0.1,
+  "summary": {
+    "llm_cost_inr": 0.0
+  }
+}

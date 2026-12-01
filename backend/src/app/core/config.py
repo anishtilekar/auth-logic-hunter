@@ -22,14 +22,20 @@ class Settings(BaseSettings):
     # (unsat/invalid) chains to feed back, so this bounds LLM calls, not forces them.
     hypothesis_rounds: int = 2
 
-    # Dev: OpenRouter's free-tier GLM 5.2 — $0 cost, for pipeline iteration.
+    # Dev: OpenRouter's GLM 5.2, for pipeline iteration (was free until 2026-09).
     # Confirmed: supports tools/tool_choice and JSON-schema structured output,
     # 256K context. Free tier is rate-limited by OpenRouter. Kept as the default
     # specifically because tool-calling is confirmed here — "nvidia" below is not
     # yet confirmed, so this stays the safe fallback until that's verified.
     openrouter_api_key: str = ""
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
-    openrouter_model: str = "z-ai/glm-5.2:free"
+    # The ":free" variant was withdrawn in September 2026 ("unavailable for
+    # free"), so dev now defaults to the paid slug on the same OpenRouter key.
+    openrouter_model: str = "z-ai/glm-5.2"
+    # Conservative (high) estimates so the budget cap errs on the safe side;
+    # set to your OpenRouter price for exact cost reporting.
+    openrouter_price_in_per_m_usd: float = 1.0
+    openrouter_price_out_per_m_usd: float = 3.2
 
     # Nvidia: build.nvidia.com's free "prototyping" endpoint for DeepSeek V4
     # Pro — the SAME model as the "prod" tier below, so dev-testing here is
@@ -41,6 +47,8 @@ class Settings(BaseSettings):
     # Phase 11 evaluation numbers even if it works, for reproducibility.
     nvidia_api_key: str = ""
     nvidia_base_url: str = "https://integrate.api.nvidia.com/v1"
+    # NVIDIA retired this endpoint on 2026-09-14 (HTTP 410). Kept configurable in
+    # case a successor model id appears; set NVIDIA_MODEL to use it.
     nvidia_model: str = "deepseek-ai/deepseek-v4-pro-0813"
 
     # Prod: Together.ai's DeepSeek V4 Pro — the real model for actual runs and
@@ -68,9 +76,11 @@ class Settings(BaseSettings):
     llm_cache_dir: str = ""
 
     def llm_prices_per_m_usd(self) -> tuple[float, float]:
-        """(input, output) USD per 1M tokens for the active tier. Free tiers are 0."""
+        """(input, output) USD per 1M tokens for the active tier (0 for the free nvidia tier)."""
         if self.llm_env == "prod":
             return self.together_price_in_per_m_usd, self.together_price_out_per_m_usd
+        if self.llm_env == "dev":
+            return self.openrouter_price_in_per_m_usd, self.openrouter_price_out_per_m_usd
         return 0.0, 0.0
 
 

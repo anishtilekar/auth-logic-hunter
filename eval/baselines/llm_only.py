@@ -15,13 +15,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 
+from pydantic import BaseModel, Field
+
 from app.core.config import settings
 from app.core.paths import resolve_target
 from app.pipeline.cost import CostMeter, metered
 from app.pipeline.llm_client import call_structured
 from app.pipeline.stage1_state_model.builder import build_application_model
 from app.pipeline.stage2_invariants.prompt import build_user_prompt
-from pydantic import BaseModel, Field
 
 RAW = Path(__file__).resolve().parents[1] / "results" / "raw"
 

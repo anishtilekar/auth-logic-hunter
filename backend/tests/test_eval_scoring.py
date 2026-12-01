@@ -104,3 +104,18 @@ def test_semgrep_scores_by_handler_span_and_cwe() -> None:
     s = scoring.score_semgrep(results, GT)
     assert (s["claims"], s["tp"], s["fp"], s["other_class_results"]) == (2, 1, 1, 2)
     assert s["found"] == ["bola"]
+
+
+def test_missing_kind_is_recovered_from_run_invariants() -> None:
+    run = {
+        "invariants": [{"statement": "Only owners see location.", "kind": "ownership"}],
+        "hypotheses": [{"steps": [{"step": 1, "endpoint_key": "GET /v/{id}/location"}]}],
+        "findings": [
+            {
+                "hypothesis_index": 0,
+                "severity": "medium",
+                "invariant_statement": "Only owners see location.",
+            }
+        ],
+    }
+    assert scoring.score_claims(scoring.claims_from_ours(run), GT).found == ["bola"]
