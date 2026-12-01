@@ -7,6 +7,7 @@ non-zero when a finding at or above --fail-on is found, so CI can gate on it.
 
 import asyncio
 import json
+import sys
 from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
@@ -17,11 +18,24 @@ import typer
 from app.api.report import render_markdown, render_report
 from app.core.config import settings
 from app.core.paths import resolve_target
+from app.pipeline.cost import CostMeter, estimate_tokens
 from app.pipeline.orchestrator import PipelineHooks, PipelineResult, run_pipeline
 from app.pipeline.severity import sort_key, with_severity
 from app.pipeline.stage1_state_model.builder import build_application_model
+from app.pipeline.stage2_invariants.prompt import SYSTEM_PROMPT, build_user_prompt
 
 app = typer.Typer(help="Find multi-step and race-condition authorization bugs, proven with Z3.")
+
+
+@app.callback()
+def _use_utf8_output() -> None:
+    """The Windows console defaults to cp1252, which cannot print the rupee sign
+    used in cost lines; without this a scan crashes while printing its summary."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(encoding="utf-8", errors="replace")
+
 
 EXIT_FINDINGS = 1
 EXIT_ERROR = 2
@@ -58,6 +72,36 @@ def build_model(
         f"Wrote {out} — {len(model.resources)} resources, "
         f"{len(model.endpoints)} endpoints, {len(model.transitions)} transitions"
     )
+
+
+# Output is the uncertain half of the bill: a reasoning model may think for many
+# tokens before answering. These bracket what we've seen, not a guarantee.
+_OUT_TOKENS_LOW = 8_000
+_OUT_TOKENS_HIGH = 40_000
+_LLM_CALLS = 3  # invariants, hypotheses, one refinement round
+
+
+def _dry_run(target_dir: Path, name: str, budget_inr: float | None) -> None:
+    """Build the model and price the scan without calling the LLM."""
+    model = build_application_model(target_dir)
+    stage2 = build_user_prompt(model)
+    prompt_tokens = estimate_tokens(SYSTEM_PROMPT, stage2)
+    # Stage 3 re-sends the model plus the invariants (~10, a few hundred chars
+    # each); the refinement round adds the refuted chains on top of that.
+    stage3 = prompt_tokens + estimate_tokens("x" * 3_000)
+    total_in = prompt_tokens + stage3 * (_LLM_CALLS - 1)
+    meter = CostMeter.from_settings(budget_inr)
+    low = meter.inr_for(total_in, _OUT_TOKENS_LOW)
+    high = meter.inr_for(total_in, _OUT_TOKENS_HIGH)
+    typer.echo(
+        f"{name}: {len(model.resources)} resources, {len(model.endpoints)} endpoints\n"
+        f"  first prompt  ~{prompt_tokens:,} tokens\n"
+        f"  whole scan    ~{total_in:,} input tokens over {_LLM_CALLS} calls\n"
+        f"  estimated cost  ₹{low:.2f} to ₹{high:.2f} on '{settings.llm_env}' "
+        f"(cap ₹{meter.budget_inr:.0f})"
+    )
+    if low > meter.budget_inr:
+        typer.secho("  likely to hit the cap before finishing", fg=typer.colors.YELLOW)
 
 
 class _ConsoleHooks(PipelineHooks):
@@ -149,6 +193,7 @@ def scan(
     json_out: Path | None = typer.Option(None, "--json", help="Write the full results JSON here"),
     fail_on: FailOn = typer.Option(FailOn.HIGH, help="Exit 1 if a finding is at least this severe"),
     quiet: bool = typer.Option(False, "--quiet", "-q", help="No progress output"),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Estimate the LLM cost; no LLM calls"),
 ) -> None:
     """Run the full pipeline headlessly against one target."""
     if llm_env is not None:
@@ -161,6 +206,10 @@ def scan(
     except (FileNotFoundError, ValueError) as exc:
         typer.secho(f"error: {exc}", fg=typer.colors.RED, err=True)
         raise typer.Exit(EXIT_ERROR) from exc
+
+    if dry_run:
+        _dry_run(target_dir, name, budget_inr)
+        return
 
     started = datetime.now(UTC)
     if not quiet:

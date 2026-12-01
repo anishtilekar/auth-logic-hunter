@@ -9,6 +9,7 @@ import pytest
 from typer.testing import CliRunner
 
 from app.api.report import render_markdown
+from app.cli import main as cli_main
 from app.cli.main import EXIT_ERROR, EXIT_FINDINGS, app
 from app.pipeline import orchestrator
 from tests.pipeline.solver_fixtures import BOLA, INVARIANTS, MODEL, SAME_ACTOR
@@ -86,3 +87,16 @@ def test_markdown_escapes_model_text() -> None:
     out = render_markdown(run)
     assert "<script>" not in out and "<b>" not in out
     assert "\\|" in out and "\\`" in out
+
+
+def test_dry_run_estimates_cost_without_any_llm_call(
+    stubbed: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def boom(*_a: Any, **_k: Any) -> Any:
+        raise AssertionError("dry run must not call the LLM")
+
+    monkeypatch.setattr(orchestrator, "extract_invariants", boom)
+    monkeypatch.setattr(cli_main, "build_application_model", lambda _dir: MODEL)
+    result = runner.invoke(app, ["scan", "--target", str(stubbed), "--dry-run"])
+    assert result.exit_code == 0, result.output
+    assert "estimated cost" in result.output and "₹" in result.output
