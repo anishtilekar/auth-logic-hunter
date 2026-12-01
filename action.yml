@@ -1,0 +1,91 @@
+name: Auth-Logic Hunter
+description: >
+  Find multi-step and race-condition authorization bugs in a web API, each proven
+  with Z3 (and optionally replayed against a running instance). Writes an HTML
+  report artifact and a job summary, and fails the job at a chosen severity.
+author: P43 Auth-Logic Hunter team
+
+inputs:
+  target:
+    description: Path to the app root (must contain openapi-spec/ and the service sources)
+    required: true
+  llm-env:
+    description: LLM tier (dev, nvidia or prod). The matching API key must be set in env.
+    default: prod
+  fail-on:
+    description: Fail the job when a finding is at least this severe (critical, high, medium, none)
+    default: high
+  replay:
+    description: Replay proven chains against a running instance at base-url
+    default: "false"
+  base-url:
+    description: Where the running app is reachable, when replay is on
+    default: ""
+  budget-inr:
+    description: Hard LLM spend cap for the scan, in rupees
+    default: "50"
+  rounds:
+    description: Maximum hypothesis rounds
+    default: "2"
+
+outputs:
+  report-dir:
+    description: Directory holding report.html, report.md and results.json
+    value: ${{ steps.scan.outputs.report-dir }}
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@v4
+      with:
+        python-version: "3.12"
+
+    - name: Install Auth-Logic Hunter
+      shell: bash
+      working-directory: ${{ github.action_path }}/backend
+      run: uv sync --no-dev --frozen
+
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        INPUT_TARGET: ${{ inputs.target }}
+        INPUT_LLM_ENV: ${{ inputs.llm-env }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_REPLAY: ${{ inputs.replay }}
+        INPUT_BASE_URL: ${{ inputs.base-url }}
+        INPUT_BUDGET: ${{ inputs.budget-inr }}
+        INPUT_ROUNDS: ${{ inputs.rounds }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        out="$RUNNER_TEMP/authhunter"
+        mkdir -p "$out"
+        echo "report-dir=$out" >> "$GITHUB_OUTPUT"
+        args=(scan --target "$GITHUB_WORKSPACE/$INPUT_TARGET"
+              --llm-env "$INPUT_LLM_ENV" --fail-on "$INPUT_FAIL_ON"
+              --budget-inr "$INPUT_BUDGET" --rounds "$INPUT_ROUNDS"
+              --html "$out/report.html" --md "$out/report.md" --json "$out/results.json")
+        if [ "$INPUT_REPLAY" = "true" ]; then args+=(--replay); fi
+        if [ -n "$INPUT_BASE_URL" ]; then args+=(--base-url "$INPUT_BASE_URL"); fi
+        set +e
+        uv run --project "$ACTION_PATH/backend" --no-dev authhunter "${args[@]}"
+        code=$?
+        set -e
+        if [ -f "$out/report.md" ]; then cat "$out/report.md" >> "$GITHUB_STEP_SUMMARY"; fi
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+
+    - name: Upload report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: authhunter-report
+        path: ${{ steps.scan.outputs.report-dir }}
+        if-no-files-found: ignore
+
+    - name: Apply severity gate
+      shell: bash
+      env:
+        CODE: ${{ steps.scan.outputs.exit-code }}
+      run: |
+        if [ "$CODE" = "1" ]; then echo "::error::Auth-Logic Hunter found a finding at or above the fail-on severity"; exit 1; fi
+        if [ "$CODE" != "0" ]; then echo "::error::Auth-Logic Hunter scan failed (exit $CODE)"; exit "$CODE"; fi

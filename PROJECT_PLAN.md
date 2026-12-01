@@ -6,8 +6,8 @@ AI-powered tool that finds multi-step and race-condition authorization/business-
 
 ## STATUS
 
-**Current phase:** Phase 10 — CLI + GitHub Action Wrapper
-**Last updated:** 2026-09-04
+**Current phase:** Phase 11 — Evaluation vs. Baselines
+**Last updated:** 2026-12-02
 **Repo:** [anishtilekar/auth-logic-hunter](https://github.com/anishtilekar/auth-logic-hunter) (private)
 **Resolved 2026-09-02 — closes the gap open since Phase 4:** a real live run against crAPI with `LLM_ENV=dev` (OpenRouter's free GLM 5.2) completed in ~11 seconds with 8 invariants and 6 hypotheses, both inspected in full and genuinely high quality — see "First successful live run" after Phase 5 for the details, including a hypothesis structurally identical to the hand-crafted BOLA example from Phase 5 that the model generated independently. Stage 2 and Stage 3's real output quality is no longer a leap of faith. **Still open, lower urgency now:** Together.ai's paid `prod` tier itself hasn't been tested with a real key yet — needed before an actual Phase 11 evaluation run. Note also that OpenRouter's free `dev` pool returns upstream `429`s in bursts: run #54 landed on the 15th attempt over ~30 minutes. Fine for iteration, not something to depend on for a timed demo.
 
@@ -23,7 +23,7 @@ AI-powered tool that finds multi-step and race-condition authorization/business-
 | 7 | Race-condition extension | ✅ Done (LLM-generated race confirmed live end to end) |
 | 8 | Replay/PoC Engine (Stage 6) | ✅ Done (crAPI auth automation deferred — see note) |
 | 9 | Frontend polish & full dashboard | ✅ Done |
-| 10 | CLI + GitHub Action wrapper | ⬜ Not started |
+| 10 | CLI + GitHub Action wrapper | ✅ Done |
 | 11 | Evaluation vs. baselines | ⬜ Not started |
 | 12 | Writeup, demo, final polish | ⬜ Not started |
 
@@ -434,12 +434,17 @@ Dashboard: quick stats (runs, findings, confirmed-exploitable, refuted), a Recha
 **Owner:** Anish/Harshada.
 
 Tasks:
-- [ ] Typer CLI: `authhunter scan --target <repo>` runs the full pipeline headlessly
-- [ ] Plain-language Markdown/HTML report generator (CLI-only path, no dashboard needed)
-- [ ] Package a GitHub Action wrapping the CLI for PR-triggered scans
-- [ ] Commit, push
+- [x] Typer CLI: `authhunter scan --target <repo>` runs the full pipeline headlessly
+- [x] Plain-language Markdown/HTML report generator (CLI-only path, no dashboard needed)
+- [x] Package a GitHub Action wrapping the CLI for PR-triggered scans
+- [x] Commit, push
 
-**What's actually built:** *(fill in when done)*
+**What's actually built:**
+- **One pipeline, two front ends.** `pipeline/orchestrator.py::run_pipeline` holds the stage order, the counterexample rounds and replay. The API's background task is now a thin adapter that persists through `PipelineHooks`; the CLI prints through the same hooks. Severity derivation moved to `pipeline/severity.py::with_severity`.
+- **`authhunter scan`** takes `--target <name|path>`, `--replay`, `--base-url`, `--llm-env`, `--rounds`, `--budget-inr`, `--html/--md/--json` and `--fail-on critical|high|medium|none`. Exit codes: 0 clean, 1 a finding at or above the gate, 2 scan error. The HTML is the same `render_report` the API serves; `render_markdown` is new for CI summaries (model text escaped, tested).
+- **GitHub Action.** `action.yml` (composite) installs the backend with uv, runs the scan, appends the Markdown to the job summary, uploads the reports as an artifact, then applies the gate. `.github/workflows/authhunter-scan.yml` is an opt-in example (manual run, or a PR labelled `authhunter`), so credits aren't spent on every push.
+- **Per-run spend cap** (`pipeline/cost.py`). Every LLM call's worst case (estimated prompt + `max_tokens`) is checked against `LLM_BUDGET_INR` (default ₹50) before it is sent, and real token usage is recorded. A refinement round that would cross the cap is skipped and the run completes with `budget_reached`. Tokens and ₹ cost are stored per run (migration `b7c1e2d4f901`). 429/5xx/connection errors retry with capped exponential backoff, and the SDK's own retries are off.
+- **crAPI replay login** (`stage6_replay/auth.py`). Each actor gets a fresh crAPI account per run and its JWT fills the replay tokens. Explicit tokens win, and a failed login falls back to unauthenticated replay with a stage event.
 
 ---
 

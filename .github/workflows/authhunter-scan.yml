@@ -1,0 +1,28 @@
+# Example use of the Auth-Logic Hunter action on this repo's own seeded target.
+# Opt-in on purpose (manual run, or a PR labelled "authhunter") so LLM credits
+# aren't spent on every push. Needs the TOGETHER_API_KEY repository secret.
+name: Auth-Logic Hunter scan
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: App root to scan
+        default: targets/seeded-race
+  pull_request:
+    types: [labeled]
+
+jobs:
+  scan:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'authhunter'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        env:
+          TOGETHER_API_KEY: ${{ secrets.TOGETHER_API_KEY }}
+        with:
+          target: ${{ inputs.target || 'targets/seeded-race' }}
+          llm-env: prod
+          fail-on: high
+          budget-inr: "50"

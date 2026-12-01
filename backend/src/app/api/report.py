@@ -166,6 +166,8 @@ def render_report(run: dict[str, Any]) -> str:
         ("Hypotheses", len(hypotheses)),
         ("Findings", len(findings)),
     ] + [(severity.title(), counts[severity]) for severity in sorted(counts, key=sort_key)]
+    if run.get("llm_cost_inr") is not None:
+        stats.append(("LLM cost", f"₹{float(run['llm_cost_inr']):.2f}"))  # type: ignore[arg-type]
     stats_html = "".join(
         f"<li><b>{value}</b><span>{escape(label)}</span></li>" for label, value in stats
     )
@@ -190,3 +192,66 @@ def render_report(run: dict[str, Any]) -> str:
         "than guessing.</footer>"
         "</main></body></html>"
     )
+
+
+def _md(text: object) -> str:
+    """Inline-safe Markdown: no table breaks, no raw HTML, no stray code spans."""
+    return (
+        str(text)
+        .replace("\\", "\\\\")
+        .replace("|", "\\|")
+        .replace("`", "\\`")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace("\r", " ")
+        .replace("\n", " ")
+    )
+
+
+def render_markdown(run: dict[str, Any]) -> str:
+    """Compact Markdown summary for a CI job summary or PR comment. Lists proven
+    findings in full and counts refuted ones; the HTML report has everything."""
+    findings: list[dict[str, Any]] = list(run.get("findings") or [])
+    hypotheses: list[dict[str, Any]] = list(run.get("hypotheses") or [])
+    counts: dict[str, int] = {}
+    for finding in findings:
+        severity = _severity_of(finding)
+        counts[severity] = counts.get(severity, 0) + 1
+
+    cost = (
+        f", LLM cost ₹{float(run['llm_cost_inr']):.2f}"
+        if run.get("llm_cost_inr") is not None
+        else ""
+    )
+    lines = [
+        f"## Auth-Logic Hunter: {_md(run.get('target_name', ''))}",
+        "",
+        "| Severity | Count |",
+        "|---|---|",
+        *(f"| {sev} | {counts[sev]} |" for sev in sorted(counts, key=sort_key)),
+        "",
+        f"{len(run.get('invariants') or [])} invariants, {len(hypotheses)} hypotheses, "
+        f"{len(findings)} findings{cost}.",
+    ]
+    reported = sorted(
+        (f for f in findings if _severity_of(f) not in (Severity.INFO.value, Severity.LOW.value)),
+        key=lambda f: (sort_key(_severity_of(f)), f.get("hypothesis_index", 0)),
+    )
+    if reported:
+        lines += ["", "### Proven findings", ""]
+    else:
+        lines += ["", "No proven violations: every hypothesis was refuted by Z3 or by replay."]
+    for finding in reported:
+        idx = finding.get("hypothesis_index")
+        hyp = hypotheses[idx] if isinstance(idx, int) and idx < len(hypotheses) else {}
+        outcome = (finding.get("replay") or {}).get("outcome", "not replayed")
+        lines.append(
+            f"- **{_severity_of(finding).upper()}** "
+            f"{_md(finding.get('invariant_statement') or '')} "
+            f"(Z3: {_md(finding.get('verdict'))}, replay: {_md(outcome)})"
+        )
+        for step in hyp.get("steps") or []:
+            lines.append(
+                f"  {step.get('step')}. {_md(step.get('actor'))}: {_md(step.get('endpoint_key'))}"
+            )
+    return "\n".join(lines) + "\n"
