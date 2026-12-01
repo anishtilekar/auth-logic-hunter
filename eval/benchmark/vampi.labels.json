@@ -1,0 +1,68 @@
+{
+  "_comment": "Frozen ground truth for VAmPI (erev0s/VAmPI, MIT). Derived from the app's own source: every `if vuln:` branch in api_views/ marks a deliberately planted bug, and the build with vulnerable=0 repairs them. Committed before any scan of this target. Third-party code: the labels come from reading it, not from the authors of this tool.",
+  "target": "vampi",
+  "upstream": "https://github.com/erev0s/VAmPI",
+  "bugs": [
+    {
+      "id": "V1",
+      "class": "ownership",
+      "endpoint": "GET /books/v1/{book_title}",
+      "pattern": "BOLA: any logged-in user reads any user's book secret",
+      "source": [
+        "vampi/services/VAmPI/api_views/books.py",
+        45,
+        71
+      ],
+      "evidence": "books.py: `if vuln:  # Broken Object Level Authorization`"
+    },
+    {
+      "id": "V2",
+      "class": "ownership",
+      "endpoint": "PUT /users/v1/{username}/password",
+      "pattern": "unauthorized password change of another user",
+      "source": [
+        "vampi/services/VAmPI/api_views/users.py",
+        179,
+        203
+      ],
+      "evidence": "users.py: `if vuln:  # Unauthorized update of password of another user`"
+    }
+  ],
+  "controls": [
+    {
+      "id": "VC1",
+      "class": "role_required",
+      "endpoint": "DELETE /users/v1/{username}",
+      "note": "admin check is enforced in both builds; a report here is a false positive"
+    },
+    {
+      "id": "VC2",
+      "class": "ownership",
+      "endpoint": "PUT /users/v1/{username}/email",
+      "note": "hard control: always edits the caller's own email whatever {username} says and returns 2xx, so a status-based replay can be fooled; any report is a false positive"
+    }
+  ],
+  "out_of_scope": [
+    {
+      "what": "mass assignment of `admin` on POST /users/v1/register",
+      "reason": "field-level privilege escalation on the caller's own object; no invariant kind covers it"
+    },
+    {
+      "what": "SQL injection in GET /users/v1/{username}",
+      "reason": "injection class"
+    },
+    {
+      "what": "user and password enumeration in login",
+      "reason": "authentication behaviour, not an authorization invariant"
+    },
+    {
+      "what": "ReDoS in PUT /users/v1/{username}/email",
+      "reason": "availability"
+    },
+    {
+      "what": "data exposure on GET /users/v1/_debug",
+      "reason": "response-field exposure"
+    }
+  ],
+  "known_tool_limitations": []
+}
