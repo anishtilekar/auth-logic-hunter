@@ -36,6 +36,21 @@ def _singularize(word: str) -> str:
     return word
 
 
+def _service_prefixes(paths: Any) -> set[str]:
+    """Gateway-style service names such as crAPI's /identity/api/..., /workshop/api/....
+
+    A first segment is a service prefix only when "api" follows it. Treating every
+    first segment as one (the original rule) erased resource names in specs whose
+    top-level segments ARE the resources, e.g. /users/v1/{username}, /books/v1/{title}.
+    """
+    prefixes = set()
+    for path in paths:
+        parts = [s for s in path.strip("/").split("/") if s]
+        if len(parts) > 1 and parts[1] in _SKIP_SEGMENTS:
+            prefixes.add(parts[0])
+    return prefixes
+
+
 def _clean_segments(path: str, service_prefixes: set[str]) -> list[str]:
     segments = [s for s in path.strip("/").split("/") if s]
     out = []
@@ -100,7 +115,7 @@ def build_from_openapi(spec_path: Path) -> ApplicationModel:
     servers = spec.get("servers", [])
     base_url = servers[0]["url"] if servers else ""
 
-    service_prefixes = {p.strip("/").split("/")[0] for p in spec["paths"]}
+    service_prefixes = _service_prefixes(spec["paths"])
 
     raw_endpoints: list[tuple[str, HTTPMethod, dict[str, Any]]] = []
     for path, methods in spec["paths"].items():

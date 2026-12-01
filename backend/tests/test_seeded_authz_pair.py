@@ -1,8 +1,8 @@
-"""Paired evaluation on seeded-authz, checked against the frozen labels.
+"""Paired evaluation on seeded-authz, checked against the labels file.
 
 No LLM: hand-written chains go through Z3 and a live replay against the
 vulnerable build and the fixed build of the same service. The assertions come
-from eval/benchmark/labels.json, not from what the tool happened to output.
+from eval/benchmark/seeded-authz.labels.json, not from what the tool happened to output.
 """
 
 import asyncio
@@ -22,7 +22,8 @@ paired = importlib.util.module_from_spec(_spec)
 sys.modules["eval_paired"] = paired
 _spec.loader.exec_module(paired)
 
-LABELS: dict[str, Any] = json.loads((ROOT / "eval/benchmark/labels.json").read_text("utf-8"))
+_LABELS_FILE = ROOT / "eval" / "benchmark" / "seeded-authz.labels.json"
+LABELS: dict[str, Any] = json.loads(_LABELS_FILE.read_text("utf-8"))
 BUGS = {b["id"] for b in LABELS["bugs"]}
 CONTROLS = {c["id"] for c in LABELS["controls"]}
 LIMITED = {k["id"] for k in LABELS["known_tool_limitations"]}

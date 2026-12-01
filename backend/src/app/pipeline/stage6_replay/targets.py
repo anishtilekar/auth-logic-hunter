@@ -45,6 +45,7 @@ TARGETS: dict[str, ReplayTarget] = {
         base_url="http://localhost:8091",
         auth=ActorAuth(headers={"X-User": "{actor}"}),
     ),
+    "vampi": ReplayTarget(base_url="http://localhost:5000", auth=ActorAuth(headers={})),
     "crapi": ReplayTarget(
         base_url="http://localhost:8888",
         # Real JWTs come from stage6_replay/auth.py (fresh accounts per run).

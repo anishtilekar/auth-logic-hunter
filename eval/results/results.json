@@ -68,6 +68,25 @@
     },
     {
       "tool": "semgrep",
+      "target": "seeded-authz",
+      "runs": 1,
+      "in_scope": 4,
+      "recall_mean": 0.0,
+      "recall_std": 0.0,
+      "precision_mean": null,
+      "precision_std": null,
+      "claims_mean": 0.0,
+      "fp_mean": 0.0,
+      "novel_confirmed_mean": 0.0,
+      "found_any": [],
+      "found_every": [],
+      "confirmed_any": [],
+      "cost_inr_mean": 0.0,
+      "seconds_mean": 7.9,
+      "llm_env": null
+    },
+    {
+      "tool": "semgrep",
       "target": "seeded-race",
       "runs": 1,
       "in_scope": 1,
@@ -83,6 +102,25 @@
       "confirmed_any": [],
       "cost_inr_mean": 0.0,
       "seconds_mean": 14.2,
+      "llm_env": null
+    },
+    {
+      "tool": "semgrep",
+      "target": "vampi",
+      "runs": 1,
+      "in_scope": 2,
+      "recall_mean": 0.0,
+      "recall_std": 0.0,
+      "precision_mean": null,
+      "precision_std": null,
+      "claims_mean": 0.0,
+      "fp_mean": 0.0,
+      "novel_confirmed_mean": 0.0,
+      "found_any": [],
+      "found_every": [],
+      "confirmed_any": [],
+      "cost_inr_mean": 0.0,
+      "seconds_mean": 12.7,
       "llm_env": null
     }
   ],
@@ -205,6 +243,22 @@
           "file": "semgrep-crapi.json"
         }
       ],
+      "seeded-authz": [
+        {
+          "claims": 0,
+          "tp": 0,
+          "novel_confirmed": 0,
+          "fp": 0,
+          "found": [],
+          "confirmed_found": [],
+          "recall": 0.0,
+          "precision": null,
+          "other_class_results": 0,
+          "cost_inr": 0.0,
+          "seconds": 7.9,
+          "file": "semgrep-seeded-authz.json"
+        }
+      ],
       "seeded-race": [
         {
           "claims": 0,
@@ -219,6 +273,22 @@
           "cost_inr": 0.0,
           "seconds": 14.2,
           "file": "semgrep-seeded-race.json"
+        }
+      ],
+      "vampi": [
+        {
+          "claims": 0,
+          "tp": 0,
+          "novel_confirmed": 0,
+          "fp": 0,
+          "found": [],
+          "confirmed_found": [],
+          "recall": 0.0,
+          "precision": null,
+          "other_class_results": 1,
+          "cost_inr": 0.0,
+          "seconds": 12.7,
+          "file": "semgrep-vampi.json"
         }
       ]
     }

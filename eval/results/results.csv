@@ -2,4 +2,6 @@ tool,target,runs,in_scope,recall_mean,recall_std,precision_mean,precision_std,cl
 ours,crapi,2,4,0.25,0.25,0.143,0.143,4.0,3.0,0.0,0.0,13.9,"dev (GLM 5.2 free tier, archived)"
 ours,seeded-race,3,1,1.0,0.0,1.0,0.0,1.667,0.0,0.667,0.0,6.867,"dev (GLM 5.2 free tier, archived)"
 semgrep,crapi,1,4,0.0,0.0,,,0.0,0.0,0.0,0.0,222.8,
+semgrep,seeded-authz,1,4,0.0,0.0,,,0.0,0.0,0.0,0.0,7.9,
 semgrep,seeded-race,1,1,0.0,0.0,,,0.0,0.0,0.0,0.0,14.2,
+semgrep,vampi,1,2,0.0,0.0,,,0.0,0.0,0.0,0.0,12.7,

@@ -93,3 +93,43 @@ def test_login_failure_is_explicit(identity: tuple[str, _Identity]) -> None:
     url, _ = identity
     with pytest.raises(AuthSetupError, match="login for victim failed"):
         asyncio.run(crapi_tokens(url, ("victim",)))
+
+
+def test_vampi_registers_and_logs_in_each_actor() -> None:
+    from app.pipeline.stage6_replay.auth import vampi_tokens
+
+    state: dict[str, str] = {}
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args: Any) -> None:
+            pass
+
+        def _send(self, code: int, payload: dict[str, Any]) -> None:
+            body = json.dumps(payload).encode()
+            self.send_response(code)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self) -> None:
+            self._send(200, {"message": "Database populated."})
+
+        def do_POST(self) -> None:
+            data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            if self.path == "/users/v1/register":
+                state[data["username"]] = data["password"]
+                return self._send(200, {"status": "success"})
+            ok = state.get(data["username"]) == data["password"]
+            self._send(200 if ok else 401, {"auth_token": f"jwt-{data['username']}"} if ok else {})
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        tokens = asyncio.run(
+            vampi_tokens(f"http://127.0.0.1:{server.server_address[1]}", ("victim", "attacker"))
+        )
+    finally:
+        server.shutdown()
+    assert set(tokens) == {"victim", "attacker"}
+    assert all(t.startswith("Bearer jwt-alh-") for t in tokens.values())
+    assert len(state) == 2

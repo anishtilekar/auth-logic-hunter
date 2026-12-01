@@ -1,0 +1,93 @@
+{
+ "version": "1.186.0",
+ "results": [],
+ "errors": [],
+ "paths": {
+  "scanned": [
+   "/src/seeded-authz/services/authz-service/app.py"
+  ]
+ },
+ "time": {
+  "rules": [],
+  "rules_parse_time": 0.6314070224761963,
+  "profiling_times": {
+   "config_time": 2.1514246463775635,
+   "core_time": 1.6019165515899658,
+   "ignores_time": 0.0016427040100097656,
+   "total_time": 3.7801709175109863
+  },
+  "parsing_time": {
+   "total_time": 0.029060840606689453,
+   "per_file_time": {
+    "mean": 0.0020757743290492473,
+    "std_dev": 5.594959994753908e-05
+   },
+   "very_slow_stats": {
+    "time_ratio": 0.0,
+    "count_ratio": 0.0
+   },
+   "very_slow_files": []
+  },
+  "scanning_time": {
+   "total_time": 0.13634419441223145,
+   "per_file_time": {
+    "mean": 0.04544806480407715,
+    "std_dev": 0.0014357946596419424
+   },
+   "very_slow_stats": {
+    "time_ratio": 0.0,
+    "count_ratio": 0.0
+   },
+   "very_slow_files": []
+  },
+  "matching_time": {
+   "total_time": 0.027408361434936523,
+   "per_file_and_rule_time": {
+    "mean": 0.001957740102495466,
+    "std_dev": 7.016840605299933e-06
+   },
+   "very_slow_stats": {
+    "time_ratio": 0.0,
+    "count_ratio": 0.0
+   },
+   "very_slow_rules_on_files": []
+  },
+  "tainting_time": {
+   "total_time": 0.021464109420776367,
+   "per_def_and_rule_time": {
+    "mean": 0.0001375904450049767,
+    "std_dev": 8.286887340263632e-08
+   },
+   "very_slow_stats": {
+    "time_ratio": 0.0,
+    "count_ratio": 0.0
+   },
+   "very_slow_rules_on_defs": []
+  },
+  "fixpoint_timeouts": [],
+  "prefiltering": {
+   "project_level_time": 0.0,
+   "file_level_time": 0.0,
+   "rules_with_project_prefilters_ratio": 0.0,
+   "rules_with_file_prefilters_ratio": 0.9906832298136646,
+   "rules_selected_ratio": 0.046583850931677016,
+   "rules_matched_ratio": 0.046583850931677016
+  },
+  "targets": [],
+  "total_bytes": 0,
+  "max_memory_bytes": 840568768
+ },
+ "engine_requested": "OSS",
+ "skipped_rules": [],
+ "profiling_results": [],
+ "_meta": {
+  "tool": "semgrep",
+  "target": "seeded-authz",
+  "configs": [
+   "p/default",
+   "p/owasp-top-ten"
+  ],
+  "seconds": 7.9,
+  "version": "1.186.0"
+ }
+}

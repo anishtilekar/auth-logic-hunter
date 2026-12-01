@@ -46,3 +46,24 @@ def test_every_endpoint_key_is_well_formed(model: ApplicationModel) -> None:
     for ep in model.endpoints:
         assert ep.key == f"{ep.method} {ep.path}"
         assert ep.method in HTTPMethod
+
+
+def test_top_level_resources_are_not_mistaken_for_service_prefixes(tmp_path: Path) -> None:
+    # Specs like VAmPI's have no gateway prefix: /users/v1/{username} is the user
+    # resource. Stripping "users" as a prefix left everything as "unknown".
+    import json
+
+    spec = {
+        "openapi": "3.0.0",
+        "info": {"title": "t"},
+        "paths": {
+            "/users/v1/{username}": {"get": {}, "delete": {}},
+            "/users/v1/{username}/password": {"put": {}},
+            "/books/v1/{book_title}": {"get": {}},
+        },
+    }
+    path = tmp_path / "spec.json"
+    path.write_text(json.dumps(spec), encoding="utf-8")
+    model = build_from_openapi(path)
+    assert set(model.resources) == {"user", "book"}
+    assert "unknown" not in model.resources

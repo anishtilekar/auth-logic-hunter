@@ -13,8 +13,9 @@ build and the fixed build.
                     model has no idea the server checks, and replay must refute them
 
 The chains are written from the API's documented intent (openapi-spec summaries),
-not from the tool's output, and the expected outcomes are frozen in
-benchmark/labels.json before this is run.
+not from the tool's output. The bug design is in the service's docstring and
+restated in benchmark/seeded-authz.labels.json (see the protocol for how strong
+that ordering is).
 
 Usage (from backend/): uv run python ../eval/paired_replay.py
 """

@@ -22,6 +22,12 @@ class RequestStep(BaseModel):
         description="Path/body param name -> reference to an earlier step's captured value, "
         "e.g. {'order_id': 'step1.order_id'}",
     )
+    body: dict[str, str] = Field(
+        default_factory=dict,
+        description="Literal request-body fields for this step when the endpoint needs them "
+        "to do anything (e.g. {'password': 'new-secret'} for a password change). "
+        "Leave empty otherwise.",
+    )
     race_group: int | None = Field(
         default=None,
         description="Steps sharing the same race_group integer are fired *concurrently* "

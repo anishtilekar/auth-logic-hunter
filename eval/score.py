@@ -106,6 +106,43 @@ def _pct(x: float | None, sd: float | None = None) -> str:
     return f"{x * 100:.0f}%" + (f" ± {sd * 100:.0f}" if sd else "")
 
 
+def _paired_section() -> list[str]:
+    """Vulnerable/fixed pair results (no LLM), if they have been run."""
+    out: list[str] = []
+    sources = [
+        ("seeded-authz (our planted bugs, own build)", "paired.json"),
+        ("VAmPI (third-party app, its own vulnerable/fixed switch)", "paired-vampi.json"),
+    ]
+    for title, name in sources:
+        path = EVAL / "results" / name
+        if not path.exists():
+            continue
+        rows = json.loads(path.read_text(encoding="utf-8"))
+        cases = list(dict.fromkeys(r["case"] for r in rows))
+        by = {(r["case"], r["build"]): r for r in rows}
+
+        def cell(r: dict[str, Any] | None) -> str:
+            if r is None:
+                return "n/a"
+            return f"{r['z3']} / {r['replay'] or '-'}" + (" **reported**" if r["reported"] else "")
+
+        out += [
+            "",
+            f"## Paired run, no LLM: {title}",
+            "",
+            "Same hand-written chains through Z3 then live replay, against both builds.",
+            "",
+            "| Case | Class | Vulnerable build (Z3 / replay) | Fixed build (Z3 / replay) |",
+            "|---|---|---|---|",
+        ]
+        for c in cases:
+            v, f = by.get((c, "vulnerable")), by.get((c, "fixed"))
+            out.append(f"| {c} | {(v or f)['kind']} | {cell(v)} | {cell(f)} |")
+        reported_fixed = sum(r["reported"] for r in rows if r["build"] == "fixed")
+        out += ["", f"Findings reported on the fixed build: **{reported_fixed}**."]
+    return out
+
+
 def write_markdown(agg: list[dict[str, Any]], rows: dict[str, Any]) -> None:
     gt = scoring.load_ground_truth()
     neo_note = EVAL / "results" / "neo.md"
@@ -148,6 +185,7 @@ def write_markdown(agg: list[dict[str, Any]], rows: dict[str, Any]) -> None:
                     f"{r.get('llm_env') or 'none'} | "
                     f"{'on' if r.get('replay') else 'off' if tool != 'semgrep' else 'n/a'} |"
                 )
+    lines += _paired_section()
     lines += ["", "## Ground-truth bugs found", ""]
     header = "| Bug | Multi-step | " + " | ".join(TOOLS[t].split(" (")[0] for t in TOOLS) + " |"
     lines += [header, "|---|---|" + "---|" * len(TOOLS)]

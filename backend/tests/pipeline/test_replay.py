@@ -222,3 +222,16 @@ async def test_a_governed_step_being_denied_is_a_verdict_not_a_failed_setup(
     result = await replay(MODEL, _bola_chain(), ORDER_OWNERSHIP, _target(hardened))
     assert result.outcome == ReplayOutcome.REFUTED
     assert result.enforced_endpoints == [ORDER_GET]
+
+
+async def test_literal_step_body_is_sent_with_a_post(vulnerable: str) -> None:
+    # Real exploits often need a literal field (a new password, a role); a step's
+    # `body` carries it, and it is recorded as evidence on that step.
+    chain = _race_chain()
+    chain.steps[1].body = {"note": "hello"}
+    result = await replay(
+        MODEL, chain, COUPON_SINGLE_USE, _target(vulnerable), violating_steps=[2, 3]
+    )
+    assert result.steps[1].request_body == {"note": "hello"}
+    assert result.steps[2].request_body is None
+    assert result.outcome == ReplayOutcome.CONFIRMED

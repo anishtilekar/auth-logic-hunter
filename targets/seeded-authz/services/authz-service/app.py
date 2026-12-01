@@ -9,7 +9,7 @@ Standard library only, so it starts anywhere Python does.
 Four bugs are planted, one per class the tool reasons about, each modelled on a
 common real-world pattern. `--fixed` repairs exactly those four. The other
 endpoints are CORRECT in both builds: they are the controls that measure false
-positives. The labels for all of this are frozen in eval/benchmark/labels.json.
+positives. The labels for all of this are restated in eval/benchmark/seeded-authz.labels.json.
 
   B1  GET    /api/invoices/{invoice_id}         BOLA: any user can read any invoice
   B2  DELETE /api/admin/invoices/{invoice_id}   BFLA: no admin check on the admin route

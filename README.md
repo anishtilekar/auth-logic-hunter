@@ -120,8 +120,9 @@ See [targets/README.md](targets/README.md) for more, including how to reproduce 
 
 ## Evaluation
 
-Ground truth, scoring rules, baselines and results are in [`eval/`](eval/); the tables are in **[eval/RESULTS.md](eval/RESULTS.md)**. In summary:
+No public benchmark has the inputs our pipeline needs, so the evaluation uses a defined benchmark: crAPI and VAmPI (third-party, labels from their own docs and code), plus two small targets we built with vulnerable and fixed builds. The protocol, its limits and every change made to the tool after seeing a target are in **[eval/benchmark/README.md](eval/benchmark/README.md)**. Ground truth, scoring rules, baselines and results are in [`eval/`](eval/); the tables are in **[eval/RESULTS.md](eval/RESULTS.md)**. In summary:
 
+- **Vulnerable/fixed pairs (no LLM):** on seeded-authz and VAmPI the same chains are proven by Z3 and replayed live against both builds. Every provable bug is confirmed on the vulnerable build, and nothing is reported on the fixed builds or the controls. Two bugs are not found (an unpaid order shipping; changing another user's password on VAmPI), and the protocol says why.
 - **Seeded race:** the double-redeem race is proven and replay-confirmed in every run (100% recall and precision).
 - **Semgrep:** its default and OWASP rulesets make no access-control-class findings on either target.
 - **crAPI:** two of the four in-scope crAPI bugs were found in archived free-tier runs.

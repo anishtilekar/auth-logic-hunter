@@ -163,7 +163,10 @@ async def replay(
                 f"step {step.step} ({step.actor} {step.endpoint_key}): path param(s) "
                 f"{', '.join(missing)} could not be resolved - an earlier step captured nothing"
             )
-        body = {k: v for k, v in values.items() if k not in ep.path_params} or None
+        body = {
+            **step.body,
+            **{k: v for k, v in values.items() if k not in ep.path_params},
+        } or None
         if ep.method.value in {"GET", "DELETE"}:
             body = None
         return _Prepared(

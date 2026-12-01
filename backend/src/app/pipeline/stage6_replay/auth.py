@@ -60,6 +60,49 @@ async def crapi_tokens(
     return tokens
 
 
+async def vampi_tokens(
+    base_url: str, actors: tuple[str, ...] = DEFAULT_ACTORS, *, timeout_s: float = 15.0
+) -> dict[str, str]:
+    """VAmPI needs its database populated once (/createdb, which resets it), then
+    each actor registers and logs in; the login returns a raw JWT."""
+    tokens: dict[str, str] = {}
+    run_tag = secrets.token_hex(4)
+    async with httpx.AsyncClient(base_url=base_url, timeout=timeout_s) as client:
+        await client.get("/createdb")
+        for actor in actors:
+            username = f"alh-{actor}-{run_tag}"
+            password = f"Alh-{secrets.token_urlsafe(9)}1!"
+            reg = await client.post(
+                "/users/v1/register",
+                json={
+                    "username": username,
+                    "password": password,
+                    "email": f"{username}@example.com",
+                },
+            )
+            if reg.status_code >= 400:
+                raise AuthSetupError(
+                    f"VAmPI register for {actor} failed: HTTP {reg.status_code} {reg.text[:200]}"
+                )
+            login = await client.post(
+                "/users/v1/login", json={"username": username, "password": password}
+            )
+            token = login.json().get("auth_token") if login.status_code == 200 else None
+            if not token:
+                raise AuthSetupError(
+                    f"VAmPI login for {actor} failed: HTTP {login.status_code} {login.text[:200]}"
+                )
+            tokens[actor] = f"Bearer {token}"
+    return tokens
+
+
+async def _vampi(target: ReplayTarget) -> ReplayTarget:
+    if target.auth.tokens:
+        return target
+    tokens = await vampi_tokens(target.base_url, timeout_s=target.timeout_s)
+    return target.model_copy(update={"auth": target.auth.model_copy(update={"tokens": tokens})})
+
+
 async def _crapi(target: ReplayTarget) -> ReplayTarget:
     if target.auth.tokens:  # tokens supplied explicitly win over automation
         return target
@@ -71,6 +114,7 @@ async def _crapi(target: ReplayTarget) -> ReplayTarget:
 
 AUTH_PROVIDERS: dict[str, Callable[[ReplayTarget], Awaitable[ReplayTarget]]] = {
     "crapi": _crapi,
+    "vampi": _vampi,
 }
 
 

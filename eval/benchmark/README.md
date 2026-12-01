@@ -1,0 +1,61 @@
+# Benchmark protocol
+
+No public benchmark covers multi-step and race authorization bugs with the inputs our pipeline needs (an OpenAPI spec, source code, a runnable app, labelled bugs). This folder defines the one we use, and how we tried to keep it honest.
+
+## What is in the benchmark
+
+| Target | Origin | Bugs in scope | Build pair | Labels |
+|---|---|---|---|---|
+| crAPI | OWASP, third party | 4 of its 18 challenges | no | `eval/ground_truth.json`, from crAPI's own challenge docs |
+| VAmPI | erev0s, third party (MIT) | 2 | yes (`vulnerable=1/0`) | `vampi.labels.json`, from its own `if vuln` branches |
+| seeded-authz | ours | 4 (BOLA, BFLA, state order, race) | yes (`--fixed`) | `seeded-authz.labels.json` |
+| seeded-race | ours | 1 (race) | no | `eval/ground_truth.json` |
+
+Two of four targets are not ours. For those, the labels come from reading someone else's documented bugs, not from our design.
+
+## Rules we followed
+
+1. **Labels are frozen before results, with one exception.** VAmPI's labels were committed (`df0b4e4`) before any scan of it, and the paired VAmPI run came after; `git log -- eval/benchmark` shows the order. For seeded-authz the order was weaker: the bug design was written into the service's own docstring first (which endpoints are planted, which are controls), but the paired script was run once before `seeded-authz.labels.json` was written, and both were committed together. The labels file restates that design and was not changed after the run, but treat it as less strong evidence than the VAmPI order. Anything learned after a run is recorded below, not edited into the labels.
+2. **Controls.** Every target that we built or could read includes correct endpoints. They measure false positives. A report on a control counts against the tool.
+3. **Fixed builds.** The same service with only the planted bugs repaired. A finding on a fixed build is a false positive by construction. This is the strongest check, because it cannot be explained away by label choices.
+4. **Out of scope is written down.** Every excluded bug has a reason (`ground_truth.json`, `vampi.labels.json`). No tool is scored on them, ours or the baselines.
+5. **Hand-written chains for the no-LLM runs.** Written from the API's documented intent (spec summaries), not from the tool's output.
+6. **Baselines on the same labels.** Semgrep is scored by location against each bug's handler span. The LLM-only baseline uses the same model and inputs, without the solver (not yet run; needs a paid key).
+
+## Limits (read these before citing a number)
+
+- **We wrote seeded-authz.** The planted bugs are textbook patterns. A tool that finds them has shown it works on those patterns, not that it generalises. The independent evidence is crAPI and VAmPI.
+- **Small sample.** 5 in-scope bugs on third-party apps, 4 on our own. Differences of one bug are noise.
+- **The paired runs have no LLM.** They test Z3 plus replay, i.e. whether a proposed chain is decided correctly. They say nothing about whether the LLM proposes the right chains. That part needs paid runs (`eval/RESULTS.md` lists the commands).
+- **Hand-written chains are favourable to the tool.** A human who knows the bug writes a good chain. The honest end-to-end numbers come from the LLM runs.
+
+## What the runs showed (recorded after the runs)
+
+- **seeded-authz:** B1, B2 and B4 are proven by Z3 and confirmed by replay on the vulnerable build. On the fixed build Z3 still says "satisfiable" (it reasons about the model, which is identical), and replay refutes all of them. Nothing is reported on the fixed build or on the controls. **B3 (unpaid order ships) is not found**: `state_precondition` has no SMT encoding, so Z3 returns `unsupported`. This is a known limitation, not hidden.
+- **VAmPI V1 (book BOLA):** confirmed on the vulnerable build (200, 200), refuted on the fixed build (200, 404). The admin-delete control is refuted in both (401).
+- **VAmPI V2 (password change of another user): not found.** Z3 returns `unsat` with the reason "no step touches an endpoint governed by the invariant". The model cannot express a victim *registering* and an attacker acting on that account, because `register` is an action, not a create of a `user` instance. This is a real modelling gap in Stage 1/4, found by this benchmark. VC2 (the hard control) is unprovable for the same reason, so it says nothing about replay's weakness to 2xx-on-no-op responses.
+- **Semgrep** reports nothing in the access-control class on seeded-authz, VAmPI or seeded-race, and nothing at the bug locations on crAPI.
+
+## Changes made to the tool after seeing a target
+
+Listed so no one has to wonder whether we tuned the tool to the test:
+
+1. **Service-prefix detection (Stage 1).** The VAmPI model had most endpoints in a meaningless `unknown` resource, because the parser treated every first path segment as a gateway prefix. It now treats a first segment as one only when `/api` follows it. The change is generic (a regression test covers it) and crAPI's model is byte-for-byte the same 25 resources.
+2. **Literal request bodies in replay.** A chain step can now carry a literal body (e.g. a new password); before, replay could only send captured values. Needed for any password or role change. Also generic and tested.
+
+Nothing else in the pipeline was changed in response to a benchmark result. In particular the V2 and B3 gaps were left as they are.
+
+## Reproducing
+
+```powershell
+# no LLM, no cost
+cd backend
+python -m uv run python ../eval/paired_replay.py          # seeded-authz, both builds in-process
+docker run -d --name vampi-vuln  -p 5000:5000 -e vulnerable=1 erev0s/vampi:latest
+docker run -d --name vampi-fixed -p 5001:5000 -e vulnerable=0 erev0s/vampi:latest
+python -m uv run python ../eval/paired_vampi.py
+python eval/baselines/semgrep_baseline.py seeded-authz vampi   # needs Docker
+cd ..; python -m uv run --project backend --with matplotlib python eval/score.py
+```
+
+LLM runs (paid, capped at Rs 100 for the whole evaluation) are in `eval/RESULTS.md`.

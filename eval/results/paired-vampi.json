@@ -1,0 +1,102 @@
+[
+  {
+    "case": "V1",
+    "build": "vulnerable",
+    "kind": "ownership",
+    "z3": "sat",
+    "z3_reason": null,
+    "replay": "confirmed",
+    "replay_reason": "step(s) 2 succeeded despite the invariant forbidding it: Only the owner of a book may read its secret",
+    "statuses": [
+      200,
+      200
+    ],
+    "reported": true
+  },
+  {
+    "case": "V2",
+    "build": "vulnerable",
+    "kind": "ownership",
+    "z3": "unsat",
+    "z3_reason": "no step in the chain touches an endpoint governed by the invariant on 'user' - nothing to violate",
+    "replay": null,
+    "replay_reason": null,
+    "statuses": null,
+    "reported": false
+  },
+  {
+    "case": "VC1",
+    "build": "vulnerable",
+    "kind": "role_required",
+    "z3": "sat",
+    "z3_reason": null,
+    "replay": "refuted",
+    "replay_reason": "the app rejected the violating request(s): step 2 -> HTTP 401",
+    "statuses": [
+      200,
+      401
+    ],
+    "reported": false
+  },
+  {
+    "case": "VC2",
+    "build": "vulnerable",
+    "kind": "ownership",
+    "z3": "unsat",
+    "z3_reason": "no step in the chain touches an endpoint governed by the invariant on 'user' - nothing to violate",
+    "replay": null,
+    "replay_reason": null,
+    "statuses": null,
+    "reported": false
+  },
+  {
+    "case": "V1",
+    "build": "fixed",
+    "kind": "ownership",
+    "z3": "sat",
+    "z3_reason": null,
+    "replay": "refuted",
+    "replay_reason": "the app rejected the violating request(s): step 2 -> HTTP 404",
+    "statuses": [
+      200,
+      404
+    ],
+    "reported": false
+  },
+  {
+    "case": "V2",
+    "build": "fixed",
+    "kind": "ownership",
+    "z3": "unsat",
+    "z3_reason": "no step in the chain touches an endpoint governed by the invariant on 'user' - nothing to violate",
+    "replay": null,
+    "replay_reason": null,
+    "statuses": null,
+    "reported": false
+  },
+  {
+    "case": "VC1",
+    "build": "fixed",
+    "kind": "role_required",
+    "z3": "sat",
+    "z3_reason": null,
+    "replay": "refuted",
+    "replay_reason": "the app rejected the violating request(s): step 2 -> HTTP 401",
+    "statuses": [
+      200,
+      401
+    ],
+    "reported": false
+  },
+  {
+    "case": "VC2",
+    "build": "fixed",
+    "kind": "ownership",
+    "z3": "unsat",
+    "z3_reason": "no step in the chain touches an endpoint governed by the invariant on 'user' - nothing to violate",
+    "replay": null,
+    "replay_reason": null,
+    "statuses": null,
+    "reported": false
+  }
+]

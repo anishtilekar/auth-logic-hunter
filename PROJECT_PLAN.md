@@ -503,3 +503,9 @@ Tasks:
 - **Writeup.**
   - The IEEE paper is a literature survey, so its text was left unchanged; our own results live in `eval/RESULTS.md` and the end-term deck.
   - The deck (`P43_Endterm_Final_Presentation.pptx`) gains a "Results – Evaluation vs. Baselines" slide. The test count is updated to 123, and Future Aspects now lists the remaining paid evaluation.
+
+---
+
+## Benchmark hardening (post-v1.0.0)
+
+Because no public study provides the inputs the pipeline needs, a defined benchmark was built (`eval/benchmark/`). Frozen labels, controls, vulnerable and fixed builds, and a log of every tool change made after seeing a target. Added: the `seeded-authz` target (4 planted bugs plus controls, `--fixed` build), VAmPI as a third-party target with Docker pair, no-LLM paired runs (`eval/paired_replay.py`, `eval/paired_vampi.py`), `authhunter scan --dry-run`, and two generic tool fixes (service-prefix detection, literal replay bodies). Open: paid LLM runs on the new targets, dvws-node (JavaScript, which the source scanner does not read), and the two gaps found (`state_precondition` has no SMT encoding; "register then act on that account" is not expressible).

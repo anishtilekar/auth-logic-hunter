@@ -245,6 +245,68 @@
         }
       ],
       "out_of_scope": []
+    },
+    "vampi": {
+      "in_scope": [
+        {
+          "id": "vampi-V1",
+          "challenge": "V1 book BOLA",
+          "endpoints": [
+            "GET /books/v1/{book_title}"
+          ],
+          "classes": [
+            "ownership"
+          ],
+          "multi_step": true,
+          "handler_spans": [
+            [
+              "vampi/services/VAmPI/api_views/books.py",
+              45,
+              71
+            ]
+          ]
+        },
+        {
+          "id": "vampi-V2",
+          "challenge": "V2 password change of another user",
+          "endpoints": [
+            "PUT /users/v1/{username}/password"
+          ],
+          "classes": [
+            "ownership"
+          ],
+          "multi_step": true,
+          "handler_spans": [
+            [
+              "vampi/services/VAmPI/api_views/users.py",
+              179,
+              203
+            ]
+          ]
+        }
+      ],
+      "out_of_scope": [
+        {
+          "challenge": "mass assignment of `admin` on POST /users/v1/register",
+          "reason": "field-level privilege escalation on the caller's own object; no invariant kind covers it"
+        },
+        {
+          "challenge": "SQL injection in GET /users/v1/{username}",
+          "reason": "injection class"
+        },
+        {
+          "challenge": "user and password enumeration in login",
+          "reason": "authentication behaviour, not an authorization invariant"
+        },
+        {
+          "challenge": "ReDoS in PUT /users/v1/{username}/email",
+          "reason": "availability"
+        },
+        {
+          "challenge": "data exposure on GET /users/v1/_debug",
+          "reason": "response-field exposure"
+        }
+      ]
     }
   }
 }

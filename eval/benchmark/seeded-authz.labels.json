@@ -1,5 +1,5 @@
 {
-  "_comment": "Frozen ground truth for the seeded-authz benchmark target. Written from the API's documented intent (openapi-spec summaries) and the planted-bug design in app.py, and committed before any scan of this target. See eval/benchmark/README.md for the protocol and its limits.",
+  "_comment": "Ground truth for the seeded-authz benchmark target. Written from the API's documented intent (openapi-spec summaries) and the planted-bug design in app.py. Committed together with the first paired run, so weaker evidence than the VAmPI labels. See eval/benchmark/README.md for the protocol and its limits.",
   "target": "seeded-authz",
   "bugs": [
     {
