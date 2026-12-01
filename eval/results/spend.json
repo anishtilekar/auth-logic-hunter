@@ -35,6 +35,26 @@
       "run": "llm-vampi-1",
       "cost_inr": 0.3365,
       "ok": true
+    },
+    {
+      "run": "ours-seeded-authz-fixed-1",
+      "cost_inr": 1.0255,
+      "ok": true
+    },
+    {
+      "run": "ours-vampi-fixed-1",
+      "cost_inr": 0.7755,
+      "ok": true
+    },
+    {
+      "run": "llm-seeded-authz-fixed-1",
+      "cost_inr": 0.2636,
+      "ok": true
+    },
+    {
+      "run": "llm-vampi-fixed-1",
+      "cost_inr": 0.2274,
+      "ok": true
     }
   ]
 }

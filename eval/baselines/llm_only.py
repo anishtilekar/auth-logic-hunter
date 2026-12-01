@@ -54,7 +54,7 @@ class Audit(BaseModel):
     vulnerabilities: list[Vulnerability]
 
 
-def run_once(target: str, repeat: int) -> Path:
+def run_once(target: str, repeat: int, build: str = "vulnerable") -> Path:
     model = build_application_model(resolve_target(target))
     meter = CostMeter.from_settings(budget_inr=budget.allowance())
     started = time.monotonic()
@@ -66,8 +66,9 @@ def run_once(target: str, repeat: int) -> Path:
             tool_name="report_vulnerabilities",
             tool_description="Report the vulnerabilities found in this API",
         )
-    budget.record(f"llm-{target}-{repeat}", meter.spent_inr)
-    out = RAW / f"llm-{target}-{repeat}.json"
+    tag = f"{target}-fixed" if build == "fixed" else target
+    budget.record(f"llm-{tag}-{repeat}", meter.spent_inr)
+    out = RAW / f"llm-{tag}-{repeat}.json"
     RAW.mkdir(parents=True, exist_ok=True)
     out.write_text(
         json.dumps(
@@ -75,6 +76,9 @@ def run_once(target: str, repeat: int) -> Path:
                 "tool": "llm-only",
                 "target": target,
                 "repeat": repeat,
+                # The baseline never contacts the app, so a "fixed" run sees exactly
+                # the same input as the vulnerable one; it is labelled for scoring only.
+                "build": build,
                 "llm_env": settings.llm_env,
                 "created_at": datetime.now(UTC).isoformat(),
                 "seconds": round(time.monotonic() - started, 1),
@@ -96,6 +100,7 @@ if __name__ == "__main__":
     parser.add_argument("target")
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--start", type=int, default=1)
+    parser.add_argument("--build", choices=["vulnerable", "fixed"], default="vulnerable")
     args = parser.parse_args()
     for n in range(args.start, args.start + args.repeats):
-        run_once(args.target, n)
+        run_once(args.target, n, args.build)

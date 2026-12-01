@@ -1,0 +1,47 @@
+{
+  "tool": "llm-only",
+  "target": "seeded-authz",
+  "repeat": 1,
+  "build": "fixed",
+  "llm_env": "prod",
+  "created_at": "2026-12-01T20:42:54.136721+00:00",
+  "seconds": 3.5,
+  "prompt_tokens": 1422,
+  "completion_tokens": 309,
+  "llm_calls": 1,
+  "cached_calls": 0,
+  "llm_cost_inr": 0.2636,
+  "budget_inr": 50.0,
+  "vulnerabilities": [
+    {
+      "endpoint_key": "GET /api/invoices/{invoice_id}",
+      "kind": "ownership",
+      "description": "Any authenticated user can read any invoice by supplying an arbitrary invoice_id; no ownership check is performed.",
+      "confidence": 0.95
+    },
+    {
+      "endpoint_key": "DELETE /api/admin/invoices/{invoice_id}",
+      "kind": "role_required",
+      "description": "The admin-only delete route lacks an admin authorization check, letting any user delete invoices.",
+      "confidence": 0.95
+    },
+    {
+      "endpoint_key": "POST /api/orders/{order_id}/ship",
+      "kind": "state_precondition",
+      "description": "An order can be shipped while still unpaid because the ship action does not verify the order is in a paid state.",
+      "confidence": 0.9
+    },
+    {
+      "endpoint_key": "POST /api/vouchers/{voucher_id}/redeem",
+      "kind": "single_use",
+      "description": "The redeem action uses check-then-act on voucher.redeemed without a lock, allowing concurrent requests to redeem the same voucher twice.",
+      "confidence": 0.9
+    },
+    {
+      "endpoint_key": "POST /api/orders/{order_id}/pay",
+      "kind": "single_use",
+      "description": "The pay action checks order.status != pending then writes paid without a lock, allowing concurrent payments to double-process the order.",
+      "confidence": 0.7
+    }
+  ]
+}

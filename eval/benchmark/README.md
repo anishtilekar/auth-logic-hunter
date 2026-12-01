@@ -52,6 +52,15 @@ Recorded as observed; labels and scoring were not changed afterwards.
   - On apps this small, a strong model can name the bugs by reading the code.
   - What it cannot do is show any of them actually happening (0 confirmed). And because VAmPI's and seeded-authz's fixed builds have the same source as the vulnerable ones, it would make the same claims about the fixed builds, where every one would be false. Running our pipeline on the fixed builds is the direct test of that difference.
 
+## Fixed builds, LLM end to end (Rs 2.29 total)
+
+Our pipeline scanned the same targets, with replay pointed at the fixed builds (seeded-authz `--fixed` on :8092, VAmPI `vulnerable=0` on :5001). The LLM-only baseline was run again on identical input, since it never contacts the app.
+
+- **seeded-authz, ours: 0 findings reported.** Z3 proved 5 chains, which it must, because the model is the same, and replay refuted all 5 (four 403s, and a race that held). On the vulnerable build the same pipeline confirmed 3. This is the clearest evidence that replay, not the LLM's opinion, decides what gets reported.
+- **seeded-authz, LLM only: 5 claims**, the same bugs as before. Every one is false on this build, and the baseline has no way to tell.
+- **VAmPI, ours: 2 findings left at medium**, none confirmed. Replay never reached the violating step: the same missing-request-body problem as on the vulnerable build. So on VAmPI the LLM-driven run does not separate the two builds. The hand-written chains in the no-LLM pair do: V1 confirmed on the vulnerable build, refuted on the fixed build.
+- **VAmPI, LLM only: 0 claims**, from exactly the same input that produced 6 claims an hour earlier. The baseline's output varies run to run on identical input. One run each is not enough to put a number on that, but it is worth noting.
+
 ## Changes made to the tool after seeing a target
 
 Listed so no one has to wonder whether we tuned the tool to the test:

@@ -39,6 +39,8 @@ def collect() -> dict[str, dict[str, list[dict[str, Any]]]]:
     gt = scoring.load_ground_truth()
     rows: dict[str, dict[str, list[dict[str, Any]]]] = defaultdict(lambda: defaultdict(list))
     for path in sorted(RAW.glob("*.json")):
+        if "-fixed-" in path.stem:
+            continue  # fixed builds have no bugs to recall; see _fixed_section
         data = json.loads(path.read_text(encoding="utf-8"))
         tool = path.stem.split("-", 1)[0]
         # Archived dashboard runs used a different (withdrawn) model; keep them
@@ -111,6 +113,40 @@ def _pct(x: float | None, sd: float | None = None) -> str:
     if x is None:
         return "n/a"
     return f"{x * 100:.0f}%" + (f" ± {sd * 100:.0f}" if sd else "")
+
+
+def _fixed_section() -> list[str]:
+    """LLM end-to-end runs against the fixed builds. Every reported finding here
+    is a false positive by construction, so the count is the metric."""
+    files = sorted(RAW.glob("*-fixed-*.json"))
+    if not files:
+        return []
+    out = [
+        "",
+        "## Fixed builds, LLM end to end",
+        "",
+        "The fixed builds contain none of the planted bugs, so any reported finding is a "
+        "false positive. The LLM-only baseline never contacts the app: its fixed-build run "
+        "sees exactly the same input as its vulnerable-build run.",
+        "",
+        "| Tool | Target | Reported findings | Confirmed live | Unverified (no live evidence) |",
+        "|---|---|---|---|---|",
+    ]
+    for path in files:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        tool, target = path.stem.split("-", 1)
+        target = target.rsplit("-fixed-", 1)[0]
+        if tool == "ours":
+            reported = [f for f in data["findings"] if f.get("severity") in scoring.REPORTED]
+            confirmed = sum((f.get("replay") or {}).get("outcome") == "confirmed" for f in reported)
+            out.append(
+                f"| {TOOLS['ours']} | {target} | {len(reported)} | {confirmed} | "
+                f"{len(reported) - confirmed} |"
+            )
+        else:
+            n = len(data.get("vulnerabilities") or [])
+            out.append(f"| {TOOLS['llm']} | {target} | {n} | 0 | {n} |")
+    return out
 
 
 def _paired_section() -> list[str]:
@@ -192,6 +228,7 @@ def write_markdown(agg: list[dict[str, Any]], rows: dict[str, Any]) -> None:
                     f"{r.get('llm_env') or 'none'} | "
                     f"{'on' if r.get('replay') else 'off' if tool != 'semgrep' else 'n/a'} |"
                 )
+    lines += _fixed_section()
     lines += _paired_section()
     lines += ["", "## Ground-truth bugs found", ""]
     header = "| Bug | Multi-step | " + " | ".join(TOOLS[t].split(" (")[0] for t in TOOLS) + " |"
