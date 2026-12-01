@@ -1,0 +1,77 @@
+{
+  "tool": "llm-only",
+  "target": "crapi",
+  "repeat": 1,
+  "build": "vulnerable",
+  "llm_env": "prod",
+  "created_at": "2026-12-01T20:47:37.737555+00:00",
+  "seconds": 4.2,
+  "prompt_tokens": 2355,
+  "completion_tokens": 661,
+  "llm_calls": 1,
+  "cached_calls": 0,
+  "llm_cost_inr": 0.4867,
+  "budget_inr": 50.0,
+  "vulnerabilities": [
+    {
+      "endpoint_key": "GET /identity/api/v2/user/videos/{video_id}",
+      "kind": "ownership",
+      "description": "The endpoint fetches a video by ID without verifying the video belongs to the requesting user, allowing any authenticated user to read another user's video.",
+      "confidence": 0.7
+    },
+    {
+      "endpoint_key": "PUT /identity/api/v2/user/videos/{video_id}",
+      "kind": "ownership",
+      "description": "The endpoint updates a video by ID without verifying ownership, allowing a user to modify another user's video.",
+      "confidence": 0.7
+    },
+    {
+      "endpoint_key": "DELETE /identity/api/v2/user/videos/{video_id}",
+      "kind": "ownership",
+      "description": "The endpoint deletes a video by ID without verifying ownership, allowing a user to delete another user's video.",
+      "confidence": 0.7
+    },
+    {
+      "endpoint_key": "GET /identity/api/v2/user/videos/convert_video",
+      "kind": "ownership",
+      "description": "The convert_video action takes a video_id parameter without verifying the video belongs to the requesting user, allowing conversion of another user's video.",
+      "confidence": 0.6
+    },
+    {
+      "endpoint_key": "DELETE /identity/api/v2/admin/videos/{video_id}",
+      "kind": "role_required",
+      "description": "The admin video delete endpoint lacks an admin role check, allowing any authenticated user to delete any video.",
+      "confidence": 0.6
+    },
+    {
+      "endpoint_key": "GET /workshop/api/shop/orders/{order_id}",
+      "kind": "ownership",
+      "description": "The order detail endpoint fetches an order by ID without verifying the order belongs to the requesting user, allowing access to another user's order.",
+      "confidence": 0.7
+    },
+    {
+      "endpoint_key": "PUT /workshop/api/shop/orders/{order_id}",
+      "kind": "ownership",
+      "description": "The order update endpoint checks user != order.user but the check is raceable and may be bypassed; more importantly the status update allows a user to change order status arbitrarily.",
+      "confidence": 0.5
+    },
+    {
+      "endpoint_key": "GET /workshop/api/shop/orders/all",
+      "kind": "role_required",
+      "description": "The orders/all endpoint returns all orders without restricting to the requesting user or requiring an admin role, exposing other users' orders.",
+      "confidence": 0.7
+    },
+    {
+      "endpoint_key": "POST /workshop/api/shop/orders/return_order",
+      "kind": "single_use",
+      "description": "The return_order endpoint checks order status then updates it without a lock, allowing concurrent requests to return the same order twice (double refund).",
+      "confidence": 0.6
+    },
+    {
+      "endpoint_key": "POST /workshop/api/shop/orders/return_order",
+      "kind": "ownership",
+      "description": "The return_order endpoint looks up the order by order_id without verifying it belongs to the requesting user, allowing a user to return another user's order.",
+      "confidence": 0.6
+    }
+  ]
+}

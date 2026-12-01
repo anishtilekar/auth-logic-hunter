@@ -61,6 +61,17 @@ Our pipeline scanned the same targets, with replay pointed at the fixed builds (
 - **VAmPI, ours: 2 findings left at medium**, none confirmed. Replay never reached the violating step: the same missing-request-body problem as on the vulnerable build. So on VAmPI the LLM-driven run does not separate the two builds. The hand-written chains in the no-LLM pair do: V1 confirmed on the vulnerable build, refuted on the fixed build.
 - **VAmPI, LLM only: 0 claims**, from exactly the same input that produced 6 claims an hour earlier. The baseline's output varies run to run on identical input. One run each is not enough to put a number on that, but it is worth noting.
 
+## crAPI, LLM end to end (Rs 2.13 total, after restarting Docker's VM for memory)
+
+- **Ours: 2 of 4 bugs found** (c1 vehicle-location BOLA, c8 order PUT). Precision 29%. **0 confirmed live.**
+  - 7 of the 8 findings were proven by Z3, and every replay was *inconclusive*.
+  - The victim's setup request (create an order, post or vehicle; upload a video) was sent without the body it needs. It got a 400, or a 500 for the video upload, so the attack step never ran.
+  - This is the same request-body gap as on VAmPI, and it is now the main thing limiting the pipeline on third-party apps.
+  - Replay reported it as inconclusive, never as confirmed or refuted, which is the correct behaviour for evidence it could not collect.
+- **LLM only: 2 of 4 found** (c7, c8), 10 claims, precision 20%, nothing confirmed.
+- **Semgrep: 0.**
+- The archived free-tier crAPI runs (25% recall) stay in their own row and are not merged with this one.
+
 ## Changes made to the tool after seeing a target
 
 Listed so no one has to wonder whether we tuned the tool to the test:

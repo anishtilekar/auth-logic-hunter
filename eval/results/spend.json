@@ -55,6 +55,16 @@
       "run": "llm-vampi-fixed-1",
       "cost_inr": 0.2274,
       "ok": true
+    },
+    {
+      "run": "ours-crapi-1",
+      "cost_inr": 1.6382,
+      "ok": true
+    },
+    {
+      "run": "llm-crapi-1",
+      "cost_inr": 0.4867,
+      "ok": true
     }
   ]
 }
