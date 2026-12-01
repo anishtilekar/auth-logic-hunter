@@ -1,0 +1,264 @@
+{
+  "id": "cli",
+  "target_name": "seeded-race",
+  "status": "completed",
+  "created_at": "2026-12-01T20:36:09.879056+00:00",
+  "completed_at": "2026-12-01T20:36:23.064210+00:00",
+  "llm_env": "prod",
+  "llm_cost_inr": 0.4806,
+  "prompt_tokens": 3059,
+  "completion_tokens": 408,
+  "budget_reached": false,
+  "summary": {
+    "resources": 1,
+    "endpoints": 3,
+    "transitions": 3,
+    "invariants": 1,
+    "hypotheses": 1,
+    "findings": 1,
+    "proven": 1,
+    "confirmed": 1,
+    "prompt_tokens": 3059,
+    "completion_tokens": 408,
+    "llm_calls": 2,
+    "cached_calls": 0,
+    "llm_cost_inr": 0.4806,
+    "budget_inr": 12.0,
+    "budget_reached": false
+  },
+  "application_model": {
+    "title": "Seeded Race Target",
+    "base_url": "http://localhost:8090",
+    "resources": {
+      "coupon": {
+        "name": "coupon",
+        "id_params": [
+          "code"
+        ],
+        "endpoint_keys": [
+          "POST /api/coupons",
+          "GET /api/coupons/{code}",
+          "POST /api/coupons/{code}/redeem"
+        ],
+        "ownership_evidence": [
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:35: @GetMapping(\"/{code}\")",
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:37: @RequestHeader(\"X-User\") String user, @PathVariable String code) {",
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:38: CouponStore.Coupon c = store.get(code);",
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:53: @PostMapping(\"/{code}/redeem\")",
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:55: @RequestHeader(\"X-User\") String user, @PathVariable String code)",
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:57: CouponStore.Coupon c = store.get(code);",
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:63: .body(Map.of(\"error\", \"already redeemed\", \"code\", code));",
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:74: \"code\", c.code,"
+        ],
+        "race_evidence": [
+          "coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java:61: checks `if (c.redeemed) {` then line 66 writes `c.redeemed = true;` (no lock in between)"
+        ]
+      }
+    },
+    "endpoints": [
+      {
+        "path": "/api/coupons",
+        "method": "POST",
+        "operation_id": "createCoupon",
+        "summary": "Create a single-use coupon; returns its code",
+        "path_params": [],
+        "resource": "coupon"
+      },
+      {
+        "path": "/api/coupons/{code}",
+        "method": "GET",
+        "operation_id": "getCoupon",
+        "summary": "Read a coupon, including how many times it has been redeemed",
+        "path_params": [
+          "code"
+        ],
+        "resource": "coupon"
+      },
+      {
+        "path": "/api/coupons/{code}/redeem",
+        "method": "POST",
+        "operation_id": "redeemCoupon",
+        "summary": "Redeem a coupon (must succeed at most once per coupon)",
+        "path_params": [
+          "code"
+        ],
+        "resource": "coupon"
+      }
+    ],
+    "transitions": [
+      {
+        "resource": "coupon",
+        "kind": "create",
+        "endpoint_key": "POST /api/coupons"
+      },
+      {
+        "resource": "coupon",
+        "kind": "read",
+        "endpoint_key": "GET /api/coupons/{code}"
+      },
+      {
+        "resource": "coupon",
+        "kind": "action",
+        "endpoint_key": "POST /api/coupons/{code}/redeem"
+      }
+    ]
+  },
+  "invariants": [
+    {
+      "resource": "coupon",
+      "endpoint_keys": [
+        "POST /api/coupons/{code}/redeem"
+      ],
+      "kind": "single_use",
+      "limit": 1,
+      "statement": "A coupon may be redeemed at most once in total.",
+      "rationale": "The redeem endpoint checks `c.redeemed` and then sets `c.redeemed = true` with no lock between, indicating a consume-once rule that is not enforced atomically.",
+      "confidence": 0.9
+    }
+  ],
+  "hypotheses": [
+    {
+      "resource": "coupon",
+      "target_invariant_statement": "A coupon may be redeemed at most once in total.",
+      "preconditions": [
+        "victim and attacker are both registered, authenticated users",
+        "a coupon exists with a known code"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "actor": "victim",
+          "endpoint_key": "POST /api/coupons",
+          "description": "Create a coupon to obtain a redeemable code",
+          "captures": "coupon_code",
+          "uses": {},
+          "body": {},
+          "race_group": null
+        },
+        {
+          "step": 2,
+          "actor": "attacker",
+          "endpoint_key": "POST /api/coupons/{code}/redeem",
+          "description": "Redeem the coupon concurrently (first race attempt)",
+          "captures": null,
+          "uses": {
+            "code": "step1.coupon_code"
+          },
+          "body": {},
+          "race_group": 1
+        },
+        {
+          "step": 3,
+          "actor": "attacker",
+          "endpoint_key": "POST /api/coupons/{code}/redeem",
+          "description": "Redeem the same coupon concurrently (second race attempt)",
+          "captures": null,
+          "uses": {
+            "code": "step1.coupon_code"
+          },
+          "body": {},
+          "race_group": 1
+        }
+      ],
+      "expected_violation": "Both concurrent redeem requests succeed, so the coupon is redeemed twice despite the single-use invariant.",
+      "confidence": 0.7
+    }
+  ],
+  "findings": [
+    {
+      "hypothesis_index": 0,
+      "invariant_statement": "A coupon may be redeemed at most once in total.",
+      "invariant_kind": "single_use",
+      "verdict": "sat",
+      "reason": null,
+      "unsat_core": [],
+      "witness": {
+        "actors": {
+          "victim": 4,
+          "attacker": 5
+        },
+        "instances": [
+          {
+            "id": "step1.coupon_code",
+            "resource": "coupon",
+            "created_at_step": 1,
+            "owner": "victim"
+          }
+        ],
+        "violating_steps": [
+          2,
+          3
+        ],
+        "narrative": [
+          "coupon step1.coupon_code: 2 successful uses against a limit of 1 - steps 2, 3 all succeeded",
+          "race group 1 interleaving: check step 2 < check step 3 < write step 2 < write step 3"
+        ],
+        "order": [
+          "check step 2",
+          "check step 3",
+          "write step 2",
+          "write step 3"
+        ]
+      },
+      "smtlib": "; actors_distinct: named actors (victim, attacker) are distinct principals\n; init: no chain-introduced instance exists before step 1\n; step1: step 1: victim creates coupon step1.coupon_code, owned by victim\n; pre2: step 2: step1.coupon_code must exist for attacker to act on it\n; frame2: step 2: all other instances unchanged\n; pre3: step 3: step1.coupon_code must exist for attacker to act on it\n; frame3: step 3: all other instances unchanged\n; init_uses: no coupon instance has been used before step 1\n; uframe1: step 1: use counts of other instances unchanged\n; race1:step1.coupon_code: race group 1: step 2 (attacker), step 3 (attacker) fire POST /api/coupons/{code}/redeem on step1.coupon_code concurrently; each observes only the writes that landed before its own check\n; violation: some coupon instance ends up used more than 1 time(s)\n; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun |actor:attacker| () Int)\n(declare-fun |actor:victim| () Int)\n(declare-fun |exists:step1.coupon_code@0| () Bool)\n(declare-fun |owner:step1.coupon_code@1| () Int)\n(declare-fun |exists:step1.coupon_code@1| () Bool)\n(declare-fun |exists:step1.coupon_code@2| () Bool)\n(declare-fun |owner:step1.coupon_code@2| () Int)\n(declare-fun |exists:step1.coupon_code@3| () Bool)\n(declare-fun |owner:step1.coupon_code@3| () Int)\n(declare-fun |uses:step1.coupon_code@0| () Int)\n(declare-fun |uses:step1.coupon_code@1| () Int)\n(declare-fun |ok:step3| () Bool)\n(declare-fun |ok:step2| () Bool)\n(declare-fun |uses:step1.coupon_code@3| () Int)\n(declare-fun |uses:step1.coupon_code@2| () Int)\n(declare-fun |chk:step3| () Int)\n(declare-fun |wr:step2| () Int)\n(declare-fun |wr:step3| () Int)\n(declare-fun |chk:step2| () Int)\n(assert\n (and (distinct |actor:victim| |actor:attacker|) true))\n(assert\n (let (($x28 (not |exists:step1.coupon_code@0|)))\n (and $x28)))\n(assert\n (let (($x32 (= |owner:step1.coupon_code@1| |actor:victim|)))\n (and |exists:step1.coupon_code@1| $x32)))\n(assert\n |exists:step1.coupon_code@1|)\n(assert\n (let (($x37 (= |exists:step1.coupon_code@2| |exists:step1.coupon_code@1|)))\n (let (($x35 (= |owner:step1.coupon_code@2| |owner:step1.coupon_code@1|)))\n (and (and $x35 $x37)))))\n(assert\n |exists:step1.coupon_code@2|)\n(assert\n (let (($x43 (= |exists:step1.coupon_code@3| |exists:step1.coupon_code@2|)))\n (let (($x41 (= |owner:step1.coupon_code@3| |owner:step1.coupon_code@2|)))\n (and (and $x41 $x43)))))\n(assert\n (let (($x48 (= |uses:step1.coupon_code@0| 0)))\n (and $x48)))\n(assert\n (let (($x51 (= |uses:step1.coupon_code@1| |uses:step1.coupon_code@0|)))\n (and $x51)))\n(assert\n (let ((?x88 (+ |uses:step1.coupon_code@1| (+ (ite |ok:step2| 1 0) (ite |ok:step3| 1 0)))))\n (let (($x83 (= |uses:step1.coupon_code@2| |uses:step1.coupon_code@1|)))\n (let ((?x79 (+ |uses:step1.coupon_code@1| (+ (ite (and |ok:step2| (< |wr:step2| |chk:step3|)) 1 0)))))\n (let (($x72 (>= |chk:step3| 0)))\n (let ((?x69 (+ |uses:step1.coupon_code@1| (+ (ite (and |ok:step3| (< |wr:step3| |chk:step2|)) 1 0)))))\n (let (($x58 (>= |chk:step2| 0)))\n (let (($x57 (and (distinct |chk:step2| |wr:step2| |chk:step3| |wr:step3|) true)))\n (and $x57 $x58 (< |wr:step2| 4) (< |chk:step2| |wr:step2|) (= |ok:step2| (< ?x69 1)) $x72 (< |wr:step3| 4) (< |chk:step3| |wr:step3|) (= |ok:step3| (< ?x79 1)) $x83 (= |uses:step1.coupon_code@3| ?x88))))))))))\n(assert\n (or (> |uses:step1.coupon_code@3| 1)))\n(check-sat)\n",
+      "solve_time_ms": 174.775,
+      "replay": {
+        "outcome": "confirmed",
+        "reason": "2 concurrent uses succeeded against a limit of 1 (steps 2, 3)",
+        "base_url": "http://localhost:8090",
+        "steps": [
+          {
+            "step": 1,
+            "actor": "victim",
+            "method": "POST",
+            "url": "http://localhost:8090/api/coupons",
+            "status": 201,
+            "elapsed_ms": 45.999,
+            "request_body": null,
+            "response_excerpt": "{\"redeemed\":false,\"redeemedBy\":\"\",\"redemptionCount\":0,\"code\":\"218EF0CD\",\"discountPercent\":10,\"createdBy\":\"victim\"}",
+            "captured": {
+              "coupon_code": "218EF0CD"
+            },
+            "error": null,
+            "race_group": null,
+            "started_offset_ms": null
+          },
+          {
+            "step": 2,
+            "actor": "attacker",
+            "method": "POST",
+            "url": "http://localhost:8090/api/coupons/218EF0CD/redeem",
+            "status": 200,
+            "elapsed_ms": 76.32,
+            "request_body": null,
+            "response_excerpt": "{\"redeemed\":true,\"redeemedBy\":\"attacker\",\"redemptionCount\":2,\"code\":\"218EF0CD\",\"discountPercent\":10,\"createdBy\":\"victim\"}",
+            "captured": {},
+            "error": null,
+            "race_group": 1,
+            "started_offset_ms": 0.658
+          },
+          {
+            "step": 3,
+            "actor": "attacker",
+            "method": "POST",
+            "url": "http://localhost:8090/api/coupons/218EF0CD/redeem",
+            "status": 200,
+            "elapsed_ms": 77.415,
+            "request_body": null,
+            "response_excerpt": "{\"redeemed\":true,\"redeemedBy\":\"attacker\",\"redemptionCount\":2,\"code\":\"218EF0CD\",\"discountPercent\":10,\"createdBy\":\"victim\"}",
+            "captured": {},
+            "error": null,
+            "race_group": 1,
+            "started_offset_ms": 0.174
+          }
+        ],
+        "violating_steps": [
+          2,
+          3
+        ],
+        "enforced_endpoints": []
+      },
+      "severity": "critical"
+    }
+  ]
+}

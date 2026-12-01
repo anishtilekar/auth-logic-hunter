@@ -10,7 +10,14 @@ dashboard imports cost nothing and are not.
 
 import json
 import os
+import sys
 from pathlib import Path
+
+# Every evaluation script imports this module and prints rupee amounts; the
+# Windows console defaults to cp1252, which cannot encode the rupee sign.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
 
 LEDGER = Path(__file__).resolve().parent / "results" / "spend.json"
 LIMIT_INR = float(os.environ.get("EVAL_BUDGET_INR", "100"))

@@ -1,0 +1,10 @@
+{
+  "limit_inr": 100.0,
+  "runs": [
+    {
+      "run": "smoke-seeded-race",
+      "cost_inr": 0.4806,
+      "ok": true
+    }
+  ]
+}
