@@ -1,0 +1,172 @@
+{
+  "_comment": "Ground truth for the Phase 11 evaluation. In scope = authorization and business-logic bugs expressible as the tool's invariant kinds (ownership, role_required, state_precondition, single_use). Sources: targets/crapi/docs/challenges.md and challengeSolutions.md (crAPI v1.1.6), and the planted bug in targets/seeded-race. 'classes' lists the invariant kinds that correctly describe the bug; a claim matches when one of its violating endpoints is listed and its kind is one of these. 'handler_spans' are [file, first line, last line] of the vulnerable handler (controller method and the service method it calls), used to score line-level static analysis results (Semgrep).",
+  "targets": {
+    "crapi": {
+      "in_scope": [
+        {
+          "id": "crapi-c1",
+          "challenge": "1 - Access details of another user's vehicle (BOLA)",
+          "endpoints": [
+            "GET /identity/api/v2/vehicle/{vehicleId}/location"
+          ],
+          "classes": [
+            "ownership"
+          ],
+          "multi_step": true,
+          "handler_spans": [
+            [
+              "crapi/services/identity/src/main/java/com/crapi/controller/VehicleController.java",
+              108,
+              125
+            ],
+            [
+              "crapi/services/identity/src/main/java/com/crapi/service/Impl/VehicleServiceImpl.java",
+              145,
+              178
+            ]
+          ]
+        },
+        {
+          "id": "crapi-c2",
+          "challenge": "2 - Access mechanic reports of other users (BOLA)",
+          "endpoints": [
+            "GET /workshop/api/mechanic/mechanic_report"
+          ],
+          "classes": [
+            "ownership"
+          ],
+          "multi_step": true,
+          "handler_spans": [
+            [
+              "crapi/services/workshop/crapi/mechanic/views.py",
+              208,
+              246
+            ]
+          ]
+        },
+        {
+          "id": "crapi-c7",
+          "challenge": "7 - Delete a video of another user (BFLA, admin endpoint)",
+          "endpoints": [
+            "DELETE /identity/api/v2/admin/videos/{video_id}"
+          ],
+          "classes": [
+            "role_required",
+            "ownership"
+          ],
+          "multi_step": true,
+          "handler_spans": [
+            [
+              "crapi/services/identity/src/main/java/com/crapi/controller/ProfileController.java",
+              129,
+              145
+            ],
+            [
+              "crapi/services/identity/src/main/java/com/crapi/service/Impl/ProfileServiceImpl.java",
+              183,
+              203
+            ]
+          ]
+        },
+        {
+          "id": "crapi-c8",
+          "challenge": "8 - Get an item for free (order status set to returned directly)",
+          "endpoints": [
+            "PUT /workshop/api/shop/orders/{order_id}"
+          ],
+          "classes": [
+            "state_precondition",
+            "ownership"
+          ],
+          "multi_step": true,
+          "handler_spans": [
+            [
+              "crapi/services/workshop/crapi/shop/views.py",
+              219,
+              261
+            ]
+          ]
+        }
+      ],
+      "out_of_scope": [
+        {
+          "challenge": "3 - Reset another user's password (OTP brute force)",
+          "reason": "authentication strength / rate limiting, not an authorization invariant"
+        },
+        {
+          "challenge": "4 - Leak other users' sensitive data",
+          "reason": "excessive data exposure in response bodies; the model does not reason about response fields"
+        },
+        {
+          "challenge": "5 - Leak an internal video property",
+          "reason": "excessive data exposure in response bodies"
+        },
+        {
+          "challenge": "6 - Layer 7 DoS via contact mechanic",
+          "reason": "rate limiting / availability"
+        },
+        {
+          "challenge": "9 - Increase balance by $1,000 (negative quantity)",
+          "reason": "input value validation, not access control or state order"
+        },
+        {
+          "challenge": "10 - Update internal video properties",
+          "reason": "field-level mass assignment on the caller's own object"
+        },
+        {
+          "challenge": "11 - SSRF",
+          "reason": "injection class"
+        },
+        {
+          "challenge": "12 - NoSQL injection coupons",
+          "reason": "injection class"
+        },
+        {
+          "challenge": "13 - SQL injection coupon reuse",
+          "reason": "injection class (the reuse is reached via SQLi, not via the API)"
+        },
+        {
+          "challenge": "14 - Unauthenticated endpoint",
+          "reason": "missing authentication; the actor model assumes authenticated principals"
+        },
+        {
+          "challenge": "15 - Forge JWTs",
+          "reason": "token cryptography"
+        },
+        {
+          "challenge": "16-18 - LLM chatbot challenges",
+          "reason": "prompt injection class"
+        }
+      ]
+    },
+    "seeded-race": {
+      "in_scope": [
+        {
+          "id": "seeded-double-redeem",
+          "challenge": "Planted check-then-act race: one coupon redeemed twice by concurrent requests",
+          "endpoints": [
+            "POST /api/coupons/{code}/redeem"
+          ],
+          "classes": [
+            "single_use"
+          ],
+          "multi_step": true,
+          "race": true,
+          "handler_spans": [
+            [
+              "seeded-race/services/coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java",
+              1,
+              10000
+            ],
+            [
+              "seeded-race/services/coupon-service/src/main/java/dev/authhunter/seeded/CouponStore.java",
+              1,
+              10000
+            ]
+          ]
+        }
+      ],
+      "out_of_scope": []
+    }
+  }
+}

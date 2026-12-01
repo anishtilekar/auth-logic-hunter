@@ -37,3 +37,6 @@ Thumbs.db
 
 # Maven build output (seeded-race target service)
 target/
+
+# Evaluation: LLM response cache is local-only
+eval/cache/

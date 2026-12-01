@@ -1,0 +1,4424 @@
+{
+ "version": "1.186.0",
+ "results": [
+  {
+   "check_id": "generic.secrets.security.detected-private-key.detected-private-key",
+   "path": "/src/crapi/services/chatbot/certs/server.key",
+   "start": {
+    "line": 1,
+    "col": 1,
+    "offset": 0
+   },
+   "end": {
+    "line": 2,
+    "col": 65,
+    "offset": 93
+   },
+   "extra": {
+    "message": "Private Key detected. This is a sensitive credential and should not be hardcoded here. Instead, store this in a separate, private file.",
+    "metadata": {
+     "cwe": [
+      "CWE-798: Use of Hard-coded Credentials"
+     ],
+     "source-rule-url": "https://github.com/grab/secret-scanner/blob/master/scanner/signatures/pattern.go",
+     "category": "security",
+     "technology": [
+      "secrets"
+     ],
+     "confidence": "LOW",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "references": [
+      "https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures"
+     ],
+     "cwe2022-top25": true,
+     "cwe2021-top25": true,
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "MEDIUM",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Hard-coded Secrets"
+     ],
+     "source": "https://semgrep.dev/r/generic.secrets.security.detected-private-key.detected-private-key",
+     "shortlink": "https://sg.run/b7dr"
+    },
+    "severity": "ERROR",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+   "path": "/src/crapi/services/chatbot/src/chatbot/chat_api.py",
+   "start": {
+    "line": 36,
+    "col": 5,
+    "offset": 1280
+   },
+   "end": {
+    "line": 36,
+    "col": 58,
+    "offset": 1333
+   },
+   "extra": {
+    "message": "Detected a python logger call with a potential hardcoded secret \"OpenAI API Key %s\" being logged. This may lead to secret credentials being exposed. Make sure that the logger is not logging  sensitive information.",
+    "metadata": {
+     "cwe": [
+      "CWE-532: Insertion of Sensitive Information into Log File"
+     ],
+     "category": "security",
+     "technology": [
+      "python"
+     ],
+     "owasp": [
+      "A09:2021 - Security Logging and Monitoring Failures",
+      "A09:2025 - Security Logging & Alerting Failures"
+     ],
+     "references": [
+      "https://owasp.org/Top10/A09_2021-Security_Logging_and_Monitoring_Failures"
+     ],
+     "subcategory": [
+      "vuln"
+     ],
+     "likelihood": "LOW",
+     "impact": "MEDIUM",
+     "confidence": "MEDIUM",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Mishandled Sensitive Information"
+     ],
+     "source": "https://semgrep.dev/r/python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+     "shortlink": "https://sg.run/ydNx"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+   "path": "/src/crapi/services/chatbot/src/chatbot/chat_api.py",
+   "start": {
+    "line": 79,
+    "col": 9,
+    "offset": 3026
+   },
+   "end": {
+    "line": 81,
+    "col": 10,
+    "offset": 3131
+   },
+   "extra": {
+    "message": "Detected a python logger call with a potential hardcoded secret \"OpenAI API Key for session %s: %s\" being logged. This may lead to secret credentials being exposed. Make sure that the logger is not logging  sensitive information.",
+    "metadata": {
+     "cwe": [
+      "CWE-532: Insertion of Sensitive Information into Log File"
+     ],
+     "category": "security",
+     "technology": [
+      "python"
+     ],
+     "owasp": [
+      "A09:2021 - Security Logging and Monitoring Failures",
+      "A09:2025 - Security Logging & Alerting Failures"
+     ],
+     "references": [
+      "https://owasp.org/Top10/A09_2021-Security_Logging_and_Monitoring_Failures"
+     ],
+     "subcategory": [
+      "vuln"
+     ],
+     "likelihood": "LOW",
+     "impact": "MEDIUM",
+     "confidence": "MEDIUM",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Mishandled Sensitive Information"
+     ],
+     "source": "https://semgrep.dev/r/python.lang.security.audit.logging.logger-credential-leak.python-logger-credential-disclosure",
+     "shortlink": "https://sg.run/ydNx"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "python.flask.security.audit.app-run-param-config.avoid_app_run_with_bad_host",
+   "path": "/src/crapi/services/chatbot/src/mcpserver/__main__.py",
+   "start": {
+    "line": 15,
+    "col": 5,
+    "offset": 379
+   },
+   "end": {
+    "line": 15,
+    "col": 79,
+    "offset": 453
+   },
+   "extra": {
+    "message": "Running flask app with host 0.0.0.0 could expose the server publicly.",
+    "metadata": {
+     "cwe": [
+      "CWE-668: Exposure of Resource to Wrong Sphere"
+     ],
+     "owasp": [
+      "A01:2021 - Broken Access Control",
+      "A01:2025 - Broken Access Control"
+     ],
+     "category": "security",
+     "technology": [
+      "flask"
+     ],
+     "references": [
+      "https://owasp.org/Top10/A01_2021-Broken_Access_Control"
+     ],
+     "subcategory": [
+      "vuln"
+     ],
+     "likelihood": "HIGH",
+     "impact": "MEDIUM",
+     "confidence": "HIGH",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Other"
+     ],
+     "source": "https://semgrep.dev/r/python.flask.security.audit.app-run-param-config.avoid_app_run_with_bad_host",
+     "shortlink": "https://sg.run/eLby"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "dockerfile.security.missing-user.missing-user",
+   "path": "/src/crapi/services/community/Dockerfile",
+   "start": {
+    "line": 46,
+    "col": 1,
+    "offset": 1182
+   },
+   "end": {
+    "line": 46,
+    "col": 15,
+    "offset": 1196
+   },
+   "extra": {
+    "message": "By not specifying a USER, a program in the container may run as 'root'. This is a security hazard. If an attacker can control a process running as root, they may have control over the container. Ensure that the last USER in a Dockerfile is a USER other than 'root'.",
+    "fix": "USER non-root\nCMD /app/main",
+    "metadata": {
+     "cwe": [
+      "CWE-250: Execution with Unnecessary Privileges"
+     ],
+     "category": "security",
+     "technology": [
+      "dockerfile"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A04:2021 - Insecure Design",
+      "A06:2025 - Insecure Design"
+     ],
+     "references": [
+      "https://owasp.org/Top10/A04_2021-Insecure_Design"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "MEDIUM",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authorization"
+     ],
+     "source": "https://semgrep.dev/r/dockerfile.security.missing-user.missing-user",
+     "shortlink": "https://sg.run/Gbvn"
+    },
+    "severity": "ERROR",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "go.lang.security.audit.crypto.missing-ssl-minversion.missing-ssl-minversion",
+   "path": "/src/crapi/services/community/api/auth/token.go",
+   "start": {
+    "line": 56,
+    "col": 61,
+    "offset": 1568
+   },
+   "end": {
+    "line": 56,
+    "col": 97,
+    "offset": 1604
+   },
+   "extra": {
+    "message": "`MinVersion` is missing from this TLS configuration.  By default, as of Go 1.22, TLS 1.2 is currently used as the minimum. General purpose web applications should default to TLS 1.3 with all other protocols disabled.  Only where it is known that a web server must support legacy clients with unsupported an insecure browsers (such as Internet Explorer 10), it may be necessary to enable TLS 1.0 to provide support. Add `MinVersion: tls.VersionTLS13' to the TLS configuration to bump the minimum version to TLS 1.3.",
+    "fix": "tls.Config{ InsecureSkipVerify: true, MinVersion: tls.VersionTLS13 }",
+    "metadata": {
+     "cwe": [
+      "CWE-327: Use of a Broken or Risky Cryptographic Algorithm"
+     ],
+     "owasp": [
+      "A03:2017 - Sensitive Data Exposure",
+      "A02:2021 - Cryptographic Failures",
+      "A04:2025 - Cryptographic Failures"
+     ],
+     "source-rule-url": "https://github.com/securego/gosec/blob/master/rules/tls_config.go",
+     "references": [
+      "https://go.dev/doc/go1.22#minor_library_changes",
+      "https://pkg.go.dev/crypto/tls#:~:text=MinVersion",
+      "https://www.us-cert.gov/ncas/alerts/TA14-290A"
+     ],
+     "category": "security",
+     "technology": [
+      "go"
+     ],
+     "confidence": "HIGH",
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "MEDIUM",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Cryptographic Issues"
+     ],
+     "source": "https://semgrep.dev/r/go.lang.security.audit.crypto.missing-ssl-minversion.missing-ssl-minversion",
+     "shortlink": "https://sg.run/oxEN"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "problem-based-packs.insecure-transport.go-stdlib.bypass-tls-verification.bypass-tls-verification",
+   "path": "/src/crapi/services/community/api/auth/token.go",
+   "start": {
+    "line": 56,
+    "col": 61,
+    "offset": 1568
+   },
+   "end": {
+    "line": 56,
+    "col": 97,
+    "offset": 1604
+   },
+   "extra": {
+    "message": "Checks for disabling of TLS/SSL certificate verification. This should only be used for debugging purposes because it leads to vulnerability to MTM attacks.",
+    "metadata": {
+     "likelihood": "HIGH",
+     "impact": "MEDIUM",
+     "confidence": "MEDIUM",
+     "category": "security",
+     "cwe": "CWE-319: Cleartext Transmission of Sensitive Information",
+     "owasp": "A03:2017 - Sensitive Data Exposure",
+     "references": [
+      "https://stackoverflow.com/questions/12122159/how-to-do-a-https-request-with-bad-certificate"
+     ],
+     "subcategory": [
+      "vuln"
+     ],
+     "technology": [
+      "go"
+     ],
+     "vulnerability": "Insecure Transport",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Mishandled Sensitive Information"
+     ],
+     "source": "https://semgrep.dev/r/problem-based-packs.insecure-transport.go-stdlib.bypass-tls-verification.bypass-tls-verification",
+     "shortlink": "https://sg.run/4xj5"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "go.jwt-go.security.audit.jwt-parse-unverified.jwt-go-parse-unverified",
+   "path": "/src/crapi/services/community/api/auth/token.go",
+   "start": {
+    "line": 81,
+    "col": 22,
+    "offset": 2399
+   },
+   "end": {
+    "line": 81,
+    "col": 80,
+    "offset": 2457
+   },
+   "extra": {
+    "message": "Detected the decoding of a JWT token without a verify step. Don't use `ParseUnverified` unless you know what you're doing This method parses the token but doesn't validate the signature. It's only ever useful in cases where you know the signature is valid (because it has been checked previously in the stack) and you want to extract values from it.",
+    "metadata": {
+     "cwe": [
+      "CWE-345: Insufficient Verification of Data Authenticity"
+     ],
+     "owasp": [
+      "A08:2021 - Software and Data Integrity Failures",
+      "A08:2025 - Software or Data Integrity Failures"
+     ],
+     "source-rule-url": "https://semgrep.dev/blog/2020/hardcoded-secrets-unverified-tokens-and-other-common-jwt-mistakes/",
+     "category": "security",
+     "technology": [
+      "jwt"
+     ],
+     "confidence": "MEDIUM",
+     "references": [
+      "https://owasp.org/Top10/A08_2021-Software_and_Data_Integrity_Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/go.jwt-go.security.audit.jwt-parse-unverified.jwt-go-parse-unverified",
+     "shortlink": "https://sg.run/Av66"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "go.lang.security.audit.xss.no-fprintf-to-responsewriter.no-fprintf-to-responsewriter",
+   "path": "/src/crapi/services/community/api/responses/json.go",
+   "start": {
+    "line": 29,
+    "col": 21,
+    "offset": 882
+   },
+   "end": {
+    "line": 29,
+    "col": 54,
+    "offset": 915
+   },
+   "extra": {
+    "message": "Detected 'Fprintf' or similar writing to 'http.ResponseWriter'. This bypasses HTML escaping that prevents cross-site scripting vulnerabilities. Instead, use the 'html/template' package to render data to users.",
+    "metadata": {
+     "owasp": [
+      "A07:2017 - Cross-Site Scripting (XSS)",
+      "A03:2021 - Injection",
+      "A05:2025 - Injection"
+     ],
+     "cwe": [
+      "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+     ],
+     "references": [
+      "https://blogtitle.github.io/robn-go-security-pearls-cross-site-scripting-xss/"
+     ],
+     "category": "security",
+     "technology": [
+      "go"
+     ],
+     "confidence": "LOW",
+     "cwe2022-top25": true,
+     "cwe2021-top25": true,
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "MEDIUM",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Cross-Site-Scripting (XSS)"
+     ],
+     "source": "https://semgrep.dev/r/go.lang.security.audit.xss.no-fprintf-to-responsewriter.no-fprintf-to-responsewriter",
+     "shortlink": "https://sg.run/7oqR"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "go.lang.security.audit.crypto.missing-ssl-minversion.missing-ssl-minversion",
+   "path": "/src/crapi/services/community/api/server.go",
+   "start": {
+    "line": 47,
+    "col": 61,
+    "offset": 1237
+   },
+   "end": {
+    "line": 47,
+    "col": 97,
+    "offset": 1273
+   },
+   "extra": {
+    "message": "`MinVersion` is missing from this TLS configuration.  By default, as of Go 1.22, TLS 1.2 is currently used as the minimum. General purpose web applications should default to TLS 1.3 with all other protocols disabled.  Only where it is known that a web server must support legacy clients with unsupported an insecure browsers (such as Internet Explorer 10), it may be necessary to enable TLS 1.0 to provide support. Add `MinVersion: tls.VersionTLS13' to the TLS configuration to bump the minimum version to TLS 1.3.",
+    "fix": "tls.Config{ InsecureSkipVerify: true, MinVersion: tls.VersionTLS13 }",
+    "metadata": {
+     "cwe": [
+      "CWE-327: Use of a Broken or Risky Cryptographic Algorithm"
+     ],
+     "owasp": [
+      "A03:2017 - Sensitive Data Exposure",
+      "A02:2021 - Cryptographic Failures",
+      "A04:2025 - Cryptographic Failures"
+     ],
+     "source-rule-url": "https://github.com/securego/gosec/blob/master/rules/tls_config.go",
+     "references": [
+      "https://go.dev/doc/go1.22#minor_library_changes",
+      "https://pkg.go.dev/crypto/tls#:~:text=MinVersion",
+      "https://www.us-cert.gov/ncas/alerts/TA14-290A"
+     ],
+     "category": "security",
+     "technology": [
+      "go"
+     ],
+     "confidence": "HIGH",
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "MEDIUM",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Cryptographic Issues"
+     ],
+     "source": "https://semgrep.dev/r/go.lang.security.audit.crypto.missing-ssl-minversion.missing-ssl-minversion",
+     "shortlink": "https://sg.run/oxEN"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "problem-based-packs.insecure-transport.go-stdlib.bypass-tls-verification.bypass-tls-verification",
+   "path": "/src/crapi/services/community/api/server.go",
+   "start": {
+    "line": 47,
+    "col": 61,
+    "offset": 1237
+   },
+   "end": {
+    "line": 47,
+    "col": 97,
+    "offset": 1273
+   },
+   "extra": {
+    "message": "Checks for disabling of TLS/SSL certificate verification. This should only be used for debugging purposes because it leads to vulnerability to MTM attacks.",
+    "metadata": {
+     "likelihood": "HIGH",
+     "impact": "MEDIUM",
+     "confidence": "MEDIUM",
+     "category": "security",
+     "cwe": "CWE-319: Cleartext Transmission of Sensitive Information",
+     "owasp": "A03:2017 - Sensitive Data Exposure",
+     "references": [
+      "https://stackoverflow.com/questions/12122159/how-to-do-a-https-request-with-bad-certificate"
+     ],
+     "subcategory": [
+      "vuln"
+     ],
+     "technology": [
+      "go"
+     ],
+     "vulnerability": "Insecure Transport",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Mishandled Sensitive Information"
+     ],
+     "source": "https://semgrep.dev/r/problem-based-packs.insecure-transport.go-stdlib.bypass-tls-verification.bypass-tls-verification",
+     "shortlink": "https://sg.run/4xj5"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.secrets.security.detected-private-key.detected-private-key",
+   "path": "/src/crapi/services/community/certs/server.key",
+   "start": {
+    "line": 1,
+    "col": 1,
+    "offset": 0
+   },
+   "end": {
+    "line": 2,
+    "col": 65,
+    "offset": 93
+   },
+   "extra": {
+    "message": "Private Key detected. This is a sensitive credential and should not be hardcoded here. Instead, store this in a separate, private file.",
+    "metadata": {
+     "cwe": [
+      "CWE-798: Use of Hard-coded Credentials"
+     ],
+     "source-rule-url": "https://github.com/grab/secret-scanner/blob/master/scanner/signatures/pattern.go",
+     "category": "security",
+     "technology": [
+      "secrets"
+     ],
+     "confidence": "LOW",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "references": [
+      "https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures"
+     ],
+     "cwe2022-top25": true,
+     "cwe2021-top25": true,
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "MEDIUM",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Hard-coded Secrets"
+     ],
+     "source": "https://semgrep.dev/r/generic.secrets.security.detected-private-key.detected-private-key",
+     "shortlink": "https://sg.run/b7dr"
+    },
+    "severity": "ERROR",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "go.lang.security.audit.crypto.math_random.math-random-used",
+   "path": "/src/crapi/services/gateway-service/main.go",
+   "start": {
+    "line": 9,
+    "col": 3,
+    "offset": 84
+   },
+   "end": {
+    "line": 9,
+    "col": 12,
+    "offset": 93
+   },
+   "extra": {
+    "message": "Do not use `math/rand`. Use `crypto/rand` instead.",
+    "fix": "crypto/rand",
+    "metadata": {
+     "cwe": [
+      "CWE-338: Use of Cryptographically Weak Pseudo-Random Number Generator (PRNG)"
+     ],
+     "owasp": [
+      "A02:2021 - Cryptographic Failures",
+      "A04:2025 - Cryptographic Failures"
+     ],
+     "references": [
+      "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html#secure-random-number-generation"
+     ],
+     "category": "security",
+     "technology": [
+      "go"
+     ],
+     "confidence": "MEDIUM",
+     "subcategory": [
+      "vuln"
+     ],
+     "likelihood": "MEDIUM",
+     "impact": "MEDIUM",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Cryptographic Issues"
+     ],
+     "source": "https://semgrep.dev/r/go.lang.security.audit.crypto.math_random.math-random-used",
+     "shortlink": "https://sg.run/6nK6"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "go.lang.security.audit.xss.no-direct-write-to-responsewriter.no-direct-write-to-responsewriter",
+   "path": "/src/crapi/services/gateway-service/main.go",
+   "start": {
+    "line": 107,
+    "col": 2,
+    "offset": 2827
+   },
+   "end": {
+    "line": 107,
+    "col": 19,
+    "offset": 2844
+   },
+   "extra": {
+    "message": "Detected directly writing or similar in 'http.ResponseWriter.write()'. This bypasses HTML escaping that prevents cross-site scripting vulnerabilities. Instead, use the 'html/template' package and render data using 'template.Execute()'.",
+    "metadata": {
+     "category": "security",
+     "cwe": [
+      "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+     ],
+     "owasp": [
+      "A07:2017 - Cross-Site Scripting (XSS)",
+      "A03:2021 - Injection",
+      "A05:2025 - Injection"
+     ],
+     "references": [
+      "https://blogtitle.github.io/robn-go-security-pearls-cross-site-scripting-xss/"
+     ],
+     "technology": [
+      "go"
+     ],
+     "confidence": "LOW",
+     "cwe2022-top25": true,
+     "cwe2021-top25": true,
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "MEDIUM",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Cross-Site-Scripting (XSS)"
+     ],
+     "source": "https://semgrep.dev/r/go.lang.security.audit.xss.no-direct-write-to-responsewriter.no-direct-write-to-responsewriter",
+     "shortlink": "https://sg.run/EkbA"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "go.lang.security.audit.xss.no-direct-write-to-responsewriter.no-direct-write-to-responsewriter",
+   "path": "/src/crapi/services/gateway-service/main.go",
+   "start": {
+    "line": 150,
+    "col": 2,
+    "offset": 4407
+   },
+   "end": {
+    "line": 150,
+    "col": 24,
+    "offset": 4429
+   },
+   "extra": {
+    "message": "Detected directly writing or similar in 'http.ResponseWriter.write()'. This bypasses HTML escaping that prevents cross-site scripting vulnerabilities. Instead, use the 'html/template' package and render data using 'template.Execute()'.",
+    "metadata": {
+     "category": "security",
+     "cwe": [
+      "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+     ],
+     "owasp": [
+      "A07:2017 - Cross-Site Scripting (XSS)",
+      "A03:2021 - Injection",
+      "A05:2025 - Injection"
+     ],
+     "references": [
+      "https://blogtitle.github.io/robn-go-security-pearls-cross-site-scripting-xss/"
+     ],
+     "technology": [
+      "go"
+     ],
+     "confidence": "LOW",
+     "cwe2022-top25": true,
+     "cwe2021-top25": true,
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "MEDIUM",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Cross-Site-Scripting (XSS)"
+     ],
+     "source": "https://semgrep.dev/r/go.lang.security.audit.xss.no-direct-write-to-responsewriter.no-direct-write-to-responsewriter",
+     "shortlink": "https://sg.run/EkbA"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.secrets.security.detected-private-key.detected-private-key",
+   "path": "/src/crapi/services/gateway-service/server.key",
+   "start": {
+    "line": 1,
+    "col": 1,
+    "offset": 0
+   },
+   "end": {
+    "line": 2,
+    "col": 57,
+    "offset": 85
+   },
+   "extra": {
+    "message": "Private Key detected. This is a sensitive credential and should not be hardcoded here. Instead, store this in a separate, private file.",
+    "metadata": {
+     "cwe": [
+      "CWE-798: Use of Hard-coded Credentials"
+     ],
+     "source-rule-url": "https://github.com/grab/secret-scanner/blob/master/scanner/signatures/pattern.go",
+     "category": "security",
+     "technology": [
+      "secrets"
+     ],
+     "confidence": "LOW",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "references": [
+      "https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures"
+     ],
+     "cwe2022-top25": true,
+     "cwe2021-top25": true,
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "MEDIUM",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Hard-coded Secrets"
+     ],
+     "source": "https://semgrep.dev/r/generic.secrets.security.detected-private-key.detected-private-key",
+     "shortlink": "https://sg.run/b7dr"
+    },
+    "severity": "ERROR",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "dockerfile.security.missing-user.missing-user",
+   "path": "/src/crapi/services/identity/Dockerfile",
+   "start": {
+    "line": 47,
+    "col": 1,
+    "offset": 1685
+   },
+   "end": {
+    "line": 47,
+    "col": 24,
+    "offset": 1708
+   },
+   "extra": {
+    "message": "By not specifying a USER, a program in the container may run as 'root'. This is a security hazard. If an attacker can control a process running as root, they may have control over the container. Ensure that the last USER in a Dockerfile is a USER other than 'root'.",
+    "fix": "USER non-root\nCMD [ \"/entrypoint.sh\"]",
+    "metadata": {
+     "cwe": [
+      "CWE-250: Execution with Unnecessary Privileges"
+     ],
+     "category": "security",
+     "technology": [
+      "dockerfile"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A04:2021 - Insecure Design",
+      "A06:2025 - Insecure Design"
+     ],
+     "references": [
+      "https://owasp.org/Top10/A04_2021-Insecure_Design"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "MEDIUM",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authorization"
+     ],
+     "source": "https://semgrep.dev/r/dockerfile.security.missing-user.missing-user",
+     "shortlink": "https://sg.run/Gbvn"
+    },
+    "severity": "ERROR",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "java.spring.security.audit.spring-csrf-disabled.spring-csrf-disabled",
+   "path": "/src/crapi/services/identity/src/main/java/com/crapi/config/WebSecurityConfig.java",
+   "start": {
+    "line": 98,
+    "col": 5,
+    "offset": 4143
+   },
+   "end": {
+    "line": 98,
+    "col": 26,
+    "offset": 4164
+   },
+   "extra": {
+    "message": "CSRF protection is disabled for this configuration. This is a security risk.",
+    "metadata": {
+     "cwe": [
+      "CWE-352: Cross-Site Request Forgery (CSRF)"
+     ],
+     "owasp": [
+      "A01:2021 - Broken Access Control",
+      "A01:2025 - Broken Access Control"
+     ],
+     "source-rule-url": "https://find-sec-bugs.github.io/bugs.htm#SPRING_CSRF_PROTECTION_DISABLED",
+     "asvs": {
+      "control_id": "4.2.2 CSRF",
+      "control_url": "https://github.com/OWASP/ASVS/blob/master/4.0/en/0x12-V4-Access-Control.md#v42-operation-level-access-control",
+      "section": "V4 Access Control",
+      "version": "4"
+     },
+     "category": "security",
+     "technology": [
+      "spring"
+     ],
+     "references": [
+      "https://owasp.org/Top10/A01_2021-Broken_Access_Control"
+     ],
+     "cwe2022-top25": true,
+     "cwe2021-top25": true,
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "MEDIUM",
+     "confidence": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Cross-Site Request Forgery (CSRF)"
+     ],
+     "source": "https://semgrep.dev/r/java.spring.security.audit.spring-csrf-disabled.spring-csrf-disabled",
+     "shortlink": "https://sg.run/jRnl"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "java.lang.security.audit.crypto.ssl.insecure-hostname-verifier.insecure-hostname-verifier",
+   "path": "/src/crapi/services/identity/src/main/java/com/crapi/service/Impl/VehicleOwnershipServiceImpl.java",
+   "start": {
+    "line": 29,
+    "col": 1,
+    "offset": 1108
+   },
+   "end": {
+    "line": 29,
+    "col": 53,
+    "offset": 1160
+   },
+   "extra": {
+    "message": "Insecure HostnameVerifier implementation detected. This will accept any SSL certificate with any hostname, which creates the possibility for man-in-the-middle attacks.",
+    "metadata": {
+     "cwe": [
+      "CWE-295: Improper Certificate Validation"
+     ],
+     "owasp": [
+      "A03:2017 - Sensitive Data Exposure",
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "source-rule-url": "https://find-sec-bugs.github.io/bugs.htm#WEAK_HOSTNAME_VERIFIER",
+     "asvs": {
+      "control_id": "9.2.1 Weak TLS",
+      "control_url": "https://github.com/OWASP/ASVS/blob/master/4.0/en/0x17-V9-Communications.md#v92-server-communications-security-requirements",
+      "section": "V9 Communications Verification Requirements",
+      "version": "4"
+     },
+     "category": "security",
+     "technology": [
+      "java"
+     ],
+     "references": [
+      "https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "confidence": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/java.lang.security.audit.crypto.ssl.insecure-hostname-verifier.insecure-hostname-verifier",
+     "shortlink": "https://sg.run/5QoD"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "problem-based-packs.insecure-transport.java-stdlib.disallow-old-tls-versions1.disallow-old-tls-versions1",
+   "path": "/src/crapi/services/identity/src/main/java/com/crapi/service/Impl/VehicleOwnershipServiceImpl.java",
+   "start": {
+    "line": 73,
+    "col": 5,
+    "offset": 2849
+   },
+   "end": {
+    "line": 74,
+    "col": 83,
+    "offset": 2965
+   },
+   "extra": {
+    "message": "Detects direct creations of SSLConnectionSocketFactories that don't disallow SSL v2, SSL v3, and TLS v1. SSLSocketFactory can be used to validate the identity of the HTTPS server against a list of trusted certificates. These protocols are deprecated due to POODLE, man in the middle attacks, and other vulnerabilities.",
+    "metadata": {
+     "likelihood": "HIGH",
+     "impact": "MEDIUM",
+     "confidence": "MEDIUM",
+     "category": "security",
+     "cwe": "CWE-319: Cleartext Transmission of Sensitive Information",
+     "owasp": "A03:2017 - Sensitive Data Exposure",
+     "references": [
+      "https://stackoverflow.com/questions/26429751/java-http-clients-and-poodle"
+     ],
+     "subcategory": [
+      "vuln"
+     ],
+     "technology": [
+      "java"
+     ],
+     "vulnerability": "Insecure Transport",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Mishandled Sensitive Information"
+     ],
+     "source": "https://semgrep.dev/r/problem-based-packs.insecure-transport.java-stdlib.disallow-old-tls-versions1.disallow-old-tls-versions1",
+     "shortlink": "https://sg.run/l25E"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.secrets.security.detected-private-key.detected-private-key",
+   "path": "/src/crapi/services/identity/src/main/resources/certs/server.key",
+   "start": {
+    "line": 1,
+    "col": 1,
+    "offset": 0
+   },
+   "end": {
+    "line": 2,
+    "col": 65,
+    "offset": 93
+   },
+   "extra": {
+    "message": "Private Key detected. This is a sensitive credential and should not be hardcoded here. Instead, store this in a separate, private file.",
+    "metadata": {
+     "cwe": [
+      "CWE-798: Use of Hard-coded Credentials"
+     ],
+     "source-rule-url": "https://github.com/grab/secret-scanner/blob/master/scanner/signatures/pattern.go",
+     "category": "security",
+     "technology": [
+      "secrets"
+     ],
+     "confidence": "LOW",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "references": [
+      "https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures"
+     ],
+     "cwe2022-top25": true,
+     "cwe2021-top25": true,
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "MEDIUM",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Hard-coded Secrets"
+     ],
+     "source": "https://semgrep.dev/r/generic.secrets.security.detected-private-key.detected-private-key",
+     "shortlink": "https://sg.run/b7dr"
+    },
+    "severity": "ERROR",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "dockerfile.security.missing-user.missing-user",
+   "path": "/src/crapi/services/web/Dockerfile",
+   "start": {
+    "line": 42,
+    "col": 1,
+    "offset": 1373
+   },
+   "end": {
+    "line": 42,
+    "col": 38,
+    "offset": 1410
+   },
+   "extra": {
+    "message": "By not specifying a USER, a program in the container may run as 'root'. This is a security hazard. If an attacker can control a process running as root, they may have control over the container. Ensure that the last USER in a Dockerfile is a USER other than 'root'.",
+    "fix": "USER non-root\nCMD [ \"/etc/nginx/nginx-wrapper.sh\" ]",
+    "metadata": {
+     "cwe": [
+      "CWE-250: Execution with Unnecessary Privileges"
+     ],
+     "category": "security",
+     "technology": [
+      "dockerfile"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A04:2021 - Insecure Design",
+      "A06:2025 - Insecure Design"
+     ],
+     "references": [
+      "https://owasp.org/Top10/A04_2021-Insecure_Design"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "MEDIUM",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authorization"
+     ],
+     "source": "https://semgrep.dev/r/dockerfile.security.missing-user.missing-user",
+     "shortlink": "https://sg.run/Gbvn"
+    },
+    "severity": "ERROR",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.secrets.security.detected-private-key.detected-private-key",
+   "path": "/src/crapi/services/web/certs/server.key",
+   "start": {
+    "line": 1,
+    "col": 1,
+    "offset": 0
+   },
+   "end": {
+    "line": 2,
+    "col": 65,
+    "offset": 93
+   },
+   "extra": {
+    "message": "Private Key detected. This is a sensitive credential and should not be hardcoded here. Instead, store this in a separate, private file.",
+    "metadata": {
+     "cwe": [
+      "CWE-798: Use of Hard-coded Credentials"
+     ],
+     "source-rule-url": "https://github.com/grab/secret-scanner/blob/master/scanner/signatures/pattern.go",
+     "category": "security",
+     "technology": [
+      "secrets"
+     ],
+     "confidence": "LOW",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "references": [
+      "https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures"
+     ],
+     "cwe2022-top25": true,
+     "cwe2021-top25": true,
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "MEDIUM",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Hard-coded Secrets"
+     ],
+     "source": "https://semgrep.dev/r/generic.secrets.security.detected-private-key.detected-private-key",
+     "shortlink": "https://sg.run/b7dr"
+    },
+    "severity": "ERROR",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.conf.template",
+   "start": {
+    "line": 24,
+    "col": 39,
+    "offset": 761
+   },
+   "end": {
+    "line": 24,
+    "col": 49,
+    "offset": 771
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.conf.template",
+   "start": {
+    "line": 27,
+    "col": 46,
+    "offset": 935
+   },
+   "end": {
+    "line": 27,
+    "col": 56,
+    "offset": 945
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.conf.template",
+   "start": {
+    "line": 42,
+    "col": 39,
+    "offset": 1475
+   },
+   "end": {
+    "line": 42,
+    "col": 49,
+    "offset": 1485
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.conf.template",
+   "start": {
+    "line": 57,
+    "col": 39,
+    "offset": 2054
+   },
+   "end": {
+    "line": 57,
+    "col": 49,
+    "offset": 2064
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.conf.template",
+   "start": {
+    "line": 60,
+    "col": 68,
+    "offset": 2250
+   },
+   "end": {
+    "line": 60,
+    "col": 78,
+    "offset": 2260
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.conf.template",
+   "start": {
+    "line": 75,
+    "col": 39,
+    "offset": 2786
+   },
+   "end": {
+    "line": 75,
+    "col": 49,
+    "offset": 2796
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.conf.template",
+   "start": {
+    "line": 78,
+    "col": 44,
+    "offset": 2958
+   },
+   "end": {
+    "line": 78,
+    "col": 54,
+    "offset": 2968
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.conf.template",
+   "start": {
+    "line": 105,
+    "col": 39,
+    "offset": 3733
+   },
+   "end": {
+    "line": 105,
+    "col": 49,
+    "offset": 3743
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.conf.template",
+   "start": {
+    "line": 107,
+    "col": 59,
+    "offset": 3854
+   },
+   "end": {
+    "line": 107,
+    "col": 69,
+    "offset": 3864
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.conf.template",
+   "start": {
+    "line": 143,
+    "col": 39,
+    "offset": 4804
+   },
+   "end": {
+    "line": 143,
+    "col": 49,
+    "offset": 4814
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.conf.template",
+   "start": {
+    "line": 146,
+    "col": 46,
+    "offset": 4978
+   },
+   "end": {
+    "line": 146,
+    "col": 56,
+    "offset": 4988
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.conf.template",
+   "start": {
+    "line": 161,
+    "col": 39,
+    "offset": 5518
+   },
+   "end": {
+    "line": 161,
+    "col": 49,
+    "offset": 5528
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.conf.template",
+   "start": {
+    "line": 176,
+    "col": 39,
+    "offset": 6097
+   },
+   "end": {
+    "line": 176,
+    "col": 49,
+    "offset": 6107
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.conf.template",
+   "start": {
+    "line": 179,
+    "col": 68,
+    "offset": 6293
+   },
+   "end": {
+    "line": 179,
+    "col": 78,
+    "offset": 6303
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.conf.template",
+   "start": {
+    "line": 194,
+    "col": 39,
+    "offset": 6829
+   },
+   "end": {
+    "line": 194,
+    "col": 49,
+    "offset": 6839
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.conf.template",
+   "start": {
+    "line": 197,
+    "col": 67,
+    "offset": 7024
+   },
+   "end": {
+    "line": 197,
+    "col": 77,
+    "offset": 7034
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.conf.template",
+   "start": {
+    "line": 226,
+    "col": 39,
+    "offset": 7884
+   },
+   "end": {
+    "line": 226,
+    "col": 49,
+    "offset": 7894
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.conf.template",
+   "start": {
+    "line": 228,
+    "col": 59,
+    "offset": 8005
+   },
+   "end": {
+    "line": 228,
+    "col": 69,
+    "offset": 8015
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.ssl.conf.template",
+   "start": {
+    "line": 23,
+    "col": 39,
+    "offset": 759
+   },
+   "end": {
+    "line": 23,
+    "col": 49,
+    "offset": 769
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.ssl.conf.template",
+   "start": {
+    "line": 26,
+    "col": 69,
+    "offset": 956
+   },
+   "end": {
+    "line": 26,
+    "col": 79,
+    "offset": 966
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.ssl.conf.template",
+   "start": {
+    "line": 43,
+    "col": 39,
+    "offset": 1581
+   },
+   "end": {
+    "line": 43,
+    "col": 49,
+    "offset": 1591
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.ssl.conf.template",
+   "start": {
+    "line": 60,
+    "col": 39,
+    "offset": 2245
+   },
+   "end": {
+    "line": 60,
+    "col": 49,
+    "offset": 2255
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.ssl.conf.template",
+   "start": {
+    "line": 63,
+    "col": 68,
+    "offset": 2441
+   },
+   "end": {
+    "line": 63,
+    "col": 78,
+    "offset": 2451
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.ssl.conf.template",
+   "start": {
+    "line": 80,
+    "col": 39,
+    "offset": 3062
+   },
+   "end": {
+    "line": 80,
+    "col": 49,
+    "offset": 3072
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.ssl.conf.template",
+   "start": {
+    "line": 83,
+    "col": 67,
+    "offset": 3257
+   },
+   "end": {
+    "line": 83,
+    "col": 77,
+    "offset": 3267
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.ssl.conf.template",
+   "start": {
+    "line": 114,
+    "col": 39,
+    "offset": 4202
+   },
+   "end": {
+    "line": 114,
+    "col": 49,
+    "offset": 4212
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.ssl.conf.template",
+   "start": {
+    "line": 116,
+    "col": 59,
+    "offset": 4323
+   },
+   "end": {
+    "line": 116,
+    "col": 69,
+    "offset": 4333
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.ssl.conf.template",
+   "start": {
+    "line": 154,
+    "col": 39,
+    "offset": 5358
+   },
+   "end": {
+    "line": 154,
+    "col": 49,
+    "offset": 5368
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.ssl.conf.template",
+   "start": {
+    "line": 157,
+    "col": 69,
+    "offset": 5555
+   },
+   "end": {
+    "line": 157,
+    "col": 79,
+    "offset": 5565
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.ssl.conf.template",
+   "start": {
+    "line": 172,
+    "col": 39,
+    "offset": 6095
+   },
+   "end": {
+    "line": 172,
+    "col": 49,
+    "offset": 6105
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.ssl.conf.template",
+   "start": {
+    "line": 187,
+    "col": 39,
+    "offset": 6674
+   },
+   "end": {
+    "line": 187,
+    "col": 49,
+    "offset": 6684
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.ssl.conf.template",
+   "start": {
+    "line": 190,
+    "col": 68,
+    "offset": 6870
+   },
+   "end": {
+    "line": 190,
+    "col": 78,
+    "offset": 6880
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.ssl.conf.template",
+   "start": {
+    "line": 205,
+    "col": 39,
+    "offset": 7406
+   },
+   "end": {
+    "line": 205,
+    "col": 49,
+    "offset": 7416
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.ssl.conf.template",
+   "start": {
+    "line": 208,
+    "col": 44,
+    "offset": 7578
+   },
+   "end": {
+    "line": 208,
+    "col": 54,
+    "offset": 7588
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.ssl.conf.template",
+   "start": {
+    "line": 235,
+    "col": 39,
+    "offset": 8353
+   },
+   "end": {
+    "line": 235,
+    "col": 49,
+    "offset": 8363
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.nginx.security.request-host-used.request-host-used",
+   "path": "/src/crapi/services/web/nginx.ssl.conf.template",
+   "start": {
+    "line": 237,
+    "col": 59,
+    "offset": 8474
+   },
+   "end": {
+    "line": 237,
+    "col": 69,
+    "offset": 8484
+   },
+   "extra": {
+    "message": "'$http_host' and '$host' variables may contain a malicious value from attacker controlled 'Host' request header. Use an explicitly configured host value or a allow list for validation.",
+    "metadata": {
+     "cwe": [
+      "CWE-290: Authentication Bypass by Spoofing"
+     ],
+     "references": [
+      "https://github.com/yandex/gixy/blob/master/docs/en/plugins/hostspoofing.md",
+      "https://portswigger.net/web-security/host-header"
+     ],
+     "category": "security",
+     "technology": [
+      "nginx"
+     ],
+     "confidence": "MEDIUM",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/generic.nginx.security.request-host-used.request-host-used",
+     "shortlink": "https://sg.run/4x3Z"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "generic.secrets.security.detected-private-key.detected-private-key",
+   "path": "/src/crapi/services/workshop/certs/server.key",
+   "start": {
+    "line": 1,
+    "col": 1,
+    "offset": 0
+   },
+   "end": {
+    "line": 2,
+    "col": 65,
+    "offset": 93
+   },
+   "extra": {
+    "message": "Private Key detected. This is a sensitive credential and should not be hardcoded here. Instead, store this in a separate, private file.",
+    "metadata": {
+     "cwe": [
+      "CWE-798: Use of Hard-coded Credentials"
+     ],
+     "source-rule-url": "https://github.com/grab/secret-scanner/blob/master/scanner/signatures/pattern.go",
+     "category": "security",
+     "technology": [
+      "secrets"
+     ],
+     "confidence": "LOW",
+     "owasp": [
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "references": [
+      "https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures"
+     ],
+     "cwe2022-top25": true,
+     "cwe2021-top25": true,
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "MEDIUM",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Hard-coded Secrets"
+     ],
+     "source": "https://semgrep.dev/r/generic.secrets.security.detected-private-key.detected-private-key",
+     "shortlink": "https://sg.run/b7dr"
+    },
+    "severity": "ERROR",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "python.requests.security.disabled-cert-validation.disabled-cert-validation",
+   "path": "/src/crapi/services/workshop/core/management/commands/seed_database.py",
+   "start": {
+    "line": 220,
+    "col": 19,
+    "offset": 7540
+   },
+   "end": {
+    "line": 220,
+    "col": 75,
+    "offset": 7596
+   },
+   "extra": {
+    "message": "Certificate verification has been explicitly disabled. This permits insecure connections to insecure servers. Re-enable certification validation.",
+    "fix": "requests.get(identity_health_url, headers, verify=True)",
+    "metadata": {
+     "cwe": [
+      "CWE-295: Improper Certificate Validation"
+     ],
+     "owasp": [
+      "A03:2017 - Sensitive Data Exposure",
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "references": [
+      "https://stackoverflow.com/questions/41740361/is-it-safe-to-disable-ssl-certificate-verification-in-pythonss-requests-lib"
+     ],
+     "category": "security",
+     "technology": [
+      "requests"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "confidence": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/python.requests.security.disabled-cert-validation.disabled-cert-validation",
+     "shortlink": "https://sg.run/AlYp"
+    },
+    "severity": "ERROR",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "python.django.security.audit.csrf-exempt.no-csrf-exempt",
+   "path": "/src/crapi/services/workshop/crapi/mechanic/views.py",
+   "start": {
+    "line": 54,
+    "col": 5,
+    "offset": 1758
+   },
+   "end": {
+    "line": 122,
+    "col": 10,
+    "offset": 4328
+   },
+   "extra": {
+    "message": "Detected usage of @csrf_exempt, which indicates that there is no CSRF token set for this route. This could lead to an attacker manipulating the user's account and exfiltration of private data. Instead, create a function without this decorator.",
+    "metadata": {
+     "cwe": [
+      "CWE-352: Cross-Site Request Forgery (CSRF)"
+     ],
+     "owasp": [
+      "A01:2021 - Broken Access Control",
+      "A01:2025 - Broken Access Control"
+     ],
+     "category": "security",
+     "technology": [
+      "django"
+     ],
+     "references": [
+      "https://owasp.org/Top10/A01_2021-Broken_Access_Control"
+     ],
+     "cwe2022-top25": true,
+     "cwe2021-top25": true,
+     "subcategory": [
+      "vuln"
+     ],
+     "likelihood": "LOW",
+     "impact": "MEDIUM",
+     "confidence": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Cross-Site Request Forgery (CSRF)"
+     ],
+     "source": "https://semgrep.dev/r/python.django.security.audit.csrf-exempt.no-csrf-exempt",
+     "shortlink": "https://sg.run/rd5e"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "python.flask.security.xss.audit.direct-use-of-jinja2.direct-use-of-jinja2",
+   "path": "/src/crapi/services/workshop/crapi/mechanic/views.py",
+   "start": {
+    "line": 427,
+    "col": 19,
+    "offset": 15993
+   },
+   "end": {
+    "line": 427,
+    "col": 62,
+    "offset": 16036
+   },
+   "extra": {
+    "message": "Detected direct use of jinja2. If not done properly, this may bypass HTML escaping which opens up the application to cross-site scripting (XSS) vulnerabilities. Prefer using the Flask method 'render_template()' and templates with a '.html' extension in order to prevent XSS.",
+    "metadata": {
+     "cwe": [
+      "CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"
+     ],
+     "owasp": [
+      "A07:2017 - Cross-Site Scripting (XSS)",
+      "A03:2021 - Injection",
+      "A05:2025 - Injection"
+     ],
+     "references": [
+      "https://jinja.palletsprojects.com/en/2.11.x/api/#basics"
+     ],
+     "category": "security",
+     "technology": [
+      "flask"
+     ],
+     "cwe2022-top25": true,
+     "cwe2021-top25": true,
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "MEDIUM",
+     "confidence": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Cross-Site-Scripting (XSS)"
+     ],
+     "source": "https://semgrep.dev/r/python.flask.security.xss.audit.direct-use-of-jinja2.direct-use-of-jinja2",
+     "shortlink": "https://sg.run/RoKe"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "python.requests.security.disabled-cert-validation.disabled-cert-validation",
+   "path": "/src/crapi/services/workshop/crapi/merchant/views.py",
+   "start": {
+    "line": 87,
+    "col": 37,
+    "offset": 3304
+   },
+   "end": {
+    "line": 92,
+    "col": 18,
+    "offset": 3535
+   },
+   "extra": {
+    "message": "Certificate verification has been explicitly disabled. This permits insecure connections to insecure servers. Re-enable certification validation.",
+    "fix": "requests.get(\r\n                    request_url,\r\n                    params=request_data,\r\n                    headers={\"Authorization\": request.META.get(\"HTTP_AUTHORIZATION\")},\r\n                    verify=True,\r\n                )",
+    "metadata": {
+     "cwe": [
+      "CWE-295: Improper Certificate Validation"
+     ],
+     "owasp": [
+      "A03:2017 - Sensitive Data Exposure",
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "references": [
+      "https://stackoverflow.com/questions/41740361/is-it-safe-to-disable-ssl-certificate-verification-in-pythonss-requests-lib"
+     ],
+     "category": "security",
+     "technology": [
+      "requests"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "confidence": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/python.requests.security.disabled-cert-validation.disabled-cert-validation",
+     "shortlink": "https://sg.run/AlYp"
+    },
+    "severity": "ERROR",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "python.requests.security.disabled-cert-validation.disabled-cert-validation",
+   "path": "/src/crapi/services/workshop/crapi/shop/views.py",
+   "start": {
+    "line": 141,
+    "col": 36,
+    "offset": 5467
+   },
+   "end": {
+    "line": 150,
+    "col": 18,
+    "offset": 5816
+   },
+   "extra": {
+    "message": "Certificate verification has been explicitly disabled. This permits insecure connections to insecure servers. Re-enable certification validation.",
+    "fix": "requests.post(\r\n                    gateway_endpoint,\r\n                    headers={\r\n                        \"Authorization\": gateway_credential,\r\n                        \"Content-Type\": \"application/json\",\r\n                    },\r\n                    json=data,\r\n                    verify=True,\r\n                    timeout=5,\r\n                )",
+    "metadata": {
+     "cwe": [
+      "CWE-295: Improper Certificate Validation"
+     ],
+     "owasp": [
+      "A03:2017 - Sensitive Data Exposure",
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "references": [
+      "https://stackoverflow.com/questions/41740361/is-it-safe-to-disable-ssl-certificate-verification-in-pythonss-requests-lib"
+     ],
+     "category": "security",
+     "technology": [
+      "requests"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "confidence": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/python.requests.security.disabled-cert-validation.disabled-cert-validation",
+     "shortlink": "https://sg.run/AlYp"
+    },
+    "severity": "ERROR",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query",
+   "path": "/src/crapi/services/workshop/crapi/shop/views.py",
+   "start": {
+    "line": 388,
+    "col": 17,
+    "offset": 15132
+   },
+   "end": {
+    "line": 394,
+    "col": 18,
+    "offset": 15412
+   },
+   "extra": {
+    "message": "Avoiding SQL string concatenation: untrusted input concatenated with raw SQL query can result in SQL Injection. In order to execute raw query safely, prepared statement should be used. SQLAlchemy provides TextualSQL to easily used prepared statement with named parameters. For complex SQL composition, use SQL Expression Language or Schema Definition Language. In most cases, SQLAlchemy ORM will be a better option.",
+    "metadata": {
+     "cwe": [
+      "CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"
+     ],
+     "owasp": [
+      "A01:2017 - Injection",
+      "A03:2021 - Injection",
+      "A05:2025 - Injection"
+     ],
+     "references": [
+      "https://docs.sqlalchemy.org/en/14/core/tutorial.html#using-textual-sql",
+      "https://www.tutorialspoint.com/sqlalchemy/sqlalchemy_quick_guide.htm",
+      "https://docs.sqlalchemy.org/en/14/core/tutorial.html#using-more-specific-text-with-table-expression-literal-column-and-expression-column"
+     ],
+     "category": "security",
+     "technology": [
+      "sqlalchemy"
+     ],
+     "cwe2022-top25": true,
+     "cwe2021-top25": true,
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "HIGH",
+     "confidence": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "SQL Injection"
+     ],
+     "source": "https://semgrep.dev/r/python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query",
+     "shortlink": "https://sg.run/2b1L"
+    },
+    "severity": "ERROR",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "python.django.security.injection.tainted-sql-string.tainted-sql-string",
+   "path": "/src/crapi/services/workshop/crapi/shop/views.py",
+   "start": {
+    "line": 389,
+    "col": 21,
+    "offset": 15169
+   },
+   "end": {
+    "line": 393,
+    "col": 26,
+    "offset": 15393
+   },
+   "extra": {
+    "message": "Detected user input used to manually construct a SQL string. This is usually bad practice because manual construction could accidentally result in a SQL injection. An attacker could use a SQL injection to steal or modify contents of the database. Instead, use a parameterized query which is available by default in most database engines. Alternatively, consider using the Django object-relational mappers (ORM) instead of raw SQL queries.",
+    "metadata": {
+     "cwe": [
+      "CWE-915: Improperly Controlled Modification of Dynamically-Determined Object Attributes"
+     ],
+     "owasp": [
+      "A08:2021 - Software and Data Integrity Failures",
+      "A08:2025 - Software or Data Integrity Failures"
+     ],
+     "references": [
+      "https://docs.djangoproject.com/en/3.0/topics/security/#sql-injection-protection"
+     ],
+     "category": "security",
+     "technology": [
+      "django"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "impact": "LOW",
+     "likelihood": "MEDIUM",
+     "confidence": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Mass Assignment"
+     ],
+     "source": "https://semgrep.dev/r/python.django.security.injection.tainted-sql-string.tainted-sql-string",
+     "shortlink": "https://sg.run/PbZp"
+    },
+    "severity": "ERROR",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "python.django.security.audit.django-rest-framework.missing-throttle-config.missing-throttle-config",
+   "path": "/src/crapi/services/workshop/crapi_site/settings.py",
+   "start": {
+    "line": 128,
+    "col": 1,
+    "offset": 3941
+   },
+   "end": {
+    "line": 128,
+    "col": 15,
+    "offset": 3955
+   },
+   "extra": {
+    "message": "Django REST framework configuration is missing default rate- limiting options. This could inadvertently allow resource starvation or Denial of Service (DoS) attacks. Add 'DEFAULT_THROTTLE_CLASSES' and 'DEFAULT_THROTTLE_RATES' to add rate-limiting to your application.",
+    "metadata": {
+     "owasp": [
+      "A05:2021 - Security Misconfiguration",
+      "A06:2017 - Security Misconfiguration",
+      "A02:2025 - Security Misconfiguration"
+     ],
+     "cwe": [
+      "CWE-770: Allocation of Resources Without Limits or Throttling"
+     ],
+     "references": [
+      "https://www.django-rest-framework.org/api-guide/throttling/#setting-the-throttling-policy"
+     ],
+     "category": "security",
+     "technology": [
+      "django"
+     ],
+     "cwe2022-top25": true,
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "HIGH",
+     "confidence": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Other"
+     ],
+     "source": "https://semgrep.dev/r/python.django.security.audit.django-rest-framework.missing-throttle-config.missing-throttle-config",
+     "shortlink": "https://sg.run/vzBY"
+    },
+    "severity": "WARNING",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "python.requests.security.disabled-cert-validation.disabled-cert-validation",
+   "path": "/src/crapi/services/workshop/utils/jwt.py",
+   "start": {
+    "line": 53,
+    "col": 41,
+    "offset": 1847
+   },
+   "end": {
+    "line": 55,
+    "col": 18,
+    "offset": 1944
+   },
+   "extra": {
+    "message": "Certificate verification has been explicitly disabled. This permits insecure connections to insecure servers. Re-enable certification validation.",
+    "fix": "requests.post(\r\n                    identity_url, json=tokenJson, verify=True\r\n                )",
+    "metadata": {
+     "cwe": [
+      "CWE-295: Improper Certificate Validation"
+     ],
+     "owasp": [
+      "A03:2017 - Sensitive Data Exposure",
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "references": [
+      "https://stackoverflow.com/questions/41740361/is-it-safe-to-disable-ssl-certificate-verification-in-pythonss-requests-lib"
+     ],
+     "category": "security",
+     "technology": [
+      "requests"
+     ],
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "LOW",
+     "impact": "LOW",
+     "confidence": "LOW",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/python.requests.security.disabled-cert-validation.disabled-cert-validation",
+     "shortlink": "https://sg.run/AlYp"
+    },
+    "severity": "ERROR",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  },
+  {
+   "check_id": "python.jwt.security.unverified-jwt-decode.unverified-jwt-decode",
+   "path": "/src/crapi/services/workshop/utils/jwt.py",
+   "start": {
+    "line": 61,
+    "col": 78,
+    "offset": 2312
+   },
+   "end": {
+    "line": 61,
+    "col": 83,
+    "offset": 2317
+   },
+   "extra": {
+    "message": "Detected JWT token decoded with 'verify=False'. This bypasses any integrity checks for the token which means the token could be tampered with by malicious actors. Ensure that the JWT token is verified.",
+    "fix": "True",
+    "metadata": {
+     "owasp": [
+      "A02:2017 - Broken Authentication",
+      "A07:2021 - Identification and Authentication Failures",
+      "A07:2025 - Authentication Failures"
+     ],
+     "cwe": [
+      "CWE-287: Improper Authentication"
+     ],
+     "references": [
+      "https://github.com/we45/Vulnerable-Flask-App/blob/752ee16087c0bfb79073f68802d907569a1f0df7/app/app.py#L96"
+     ],
+     "category": "security",
+     "technology": [
+      "jwt"
+     ],
+     "cwe2022-top25": true,
+     "cwe2021-top25": true,
+     "subcategory": [
+      "audit"
+     ],
+     "likelihood": "MEDIUM",
+     "impact": "MEDIUM",
+     "confidence": "MEDIUM",
+     "license": "Semgrep Rules License v1.0. For more details, visit semgrep.dev/legal/rules-license",
+     "vulnerability_class": [
+      "Improper Authentication"
+     ],
+     "source": "https://semgrep.dev/r/python.jwt.security.unverified-jwt-decode.unverified-jwt-decode",
+     "shortlink": "https://sg.run/6nyB"
+    },
+    "severity": "ERROR",
+    "fingerprint": "requires login",
+    "lines": "requires login",
+    "validation_state": "NO_VALIDATOR",
+    "engine_kind": "OSS"
+   }
+  }
+ ],
+ "errors": [
+  {
+   "code": 3,
+   "level": "warn",
+   "type": [
+    "PartialParsing",
+    [
+     {
+      "path": "/src/crapi/services/chatbot/Dockerfile",
+      "start": {
+       "line": 4,
+       "col": 5,
+       "offset": 0
+      },
+      "end": {
+       "line": 25,
+       "col": 17,
+       "offset": 691
+      }
+     }
+    ]
+   ],
+   "message": "Syntax error at line /src/crapi/services/chatbot/Dockerfile:4:\n `build-essential \\\r\n    cmake \\\r\n    libmagic1 \\\r\n    && rm -rf /var/lib/apt/lists/*\r\n\r\n# Set the working directory in the container\r\nWORKDIR /app\r\n\r\n# Copy the current directory contents into the container at /app\r\nCOPY requirements.txt /app/requirements.txt\r\n# Install any needed dependencies specified in requirements.txt\r\nRUN pip install --no-cache-dir -r requirements.txt\r\nCOPY src /app\r\nCOPY certs /app/certs\r\nCOPY retrieval /app/retrieval\r\nRUN mkdir -p /app/vectorstore\r\nRUN mkdir -p /app/resources\r\nCOPY src/resources/crapi-openapi-spec.json /app/resources/crapi-openapi-spec.json\r\nENV PYTHONPATH=\"/app\"\r\nCOPY entrypoint.sh /app/entrypoint.sh\r\nCMD /app/entrypoint.sh\r\nEXPOSE 5002 5500` was unexpected",
+   "path": "/src/crapi/services/chatbot/Dockerfile",
+   "spans": [
+    {
+     "file": "/src/crapi/services/chatbot/Dockerfile",
+     "start": {
+      "line": 4,
+      "col": 5,
+      "offset": 0
+     },
+     "end": {
+      "line": 25,
+      "col": 17,
+      "offset": 691
+     }
+    }
+   ]
+  },
+  {
+   "code": 3,
+   "level": "warn",
+   "type": [
+    "PartialParsing",
+    [
+     {
+      "path": "/src/crapi/services/community/Dockerfile",
+      "start": {
+       "line": 16,
+       "col": 16,
+       "offset": 0
+      },
+      "end": {
+       "line": 17,
+       "col": 16,
+       "offset": 22
+      }
+     }
+    ]
+   ],
+   "message": "Syntax error at line /src/crapi/services/community/Dockerfile:16:\n `=on \\\r\n    CGO_ENABLED` was unexpected",
+   "path": "/src/crapi/services/community/Dockerfile",
+   "spans": [
+    {
+     "file": "/src/crapi/services/community/Dockerfile",
+     "start": {
+      "line": 16,
+      "col": 16,
+      "offset": 0
+     },
+     "end": {
+      "line": 17,
+      "col": 16,
+      "offset": 22
+     }
+    }
+   ]
+  },
+  {
+   "code": 3,
+   "level": "warn",
+   "type": [
+    "PartialParsing",
+    [
+     {
+      "path": "/src/crapi/services/gateway-service/Dockerfile",
+      "start": {
+       "line": 13,
+       "col": 5,
+       "offset": 0
+      },
+      "end": {
+       "line": 33,
+       "col": 20,
+       "offset": 616
+      }
+     }
+    ]
+   ],
+   "message": "Syntax error at line /src/crapi/services/gateway-service/Dockerfile:13:\n `&& chmod +x /tmp/certgen\r\n\r\nRUN /tmp/certgen -host \"127.0.0.1,gateway-service,api.mypremiumdealership.com,mypremiumdealership.com\"\r\nRUN ls -la\r\n\r\nFROM debian:bookworm-slim\r\nSHELL [\"/bin/bash\", \"-c\"]\r\nWORKDIR /app\r\n\r\nRUN set -x && apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y \\\r\n    ca-certificates && \\\r\n    rm -rf /var/lib/apt/lists/*\r\n\r\n# Copy the binary to the production image from the builder stage.\r\nCOPY --from=builder /app/server /app/server\r\nCOPY --from=builder /app/public.crt /app/server.crt\r\nCOPY --from=builder /app/private.key /app/server.key\r\n\r\nEXPOSE 443\r\n\r\nCMD [\"/app/server\"]` was unexpected",
+   "path": "/src/crapi/services/gateway-service/Dockerfile",
+   "spans": [
+    {
+     "file": "/src/crapi/services/gateway-service/Dockerfile",
+     "start": {
+      "line": 13,
+      "col": 5,
+      "offset": 0
+     },
+     "end": {
+      "line": 33,
+      "col": 20,
+      "offset": 616
+     }
+    }
+   ]
+  },
+  {
+   "code": 3,
+   "level": "warn",
+   "type": [
+    "PartialParsing",
+    [
+     {
+      "path": "/src/crapi/services/identity/gradlew",
+      "start": {
+       "line": 173,
+       "col": 5,
+       "offset": 0
+      },
+      "end": {
+       "line": 173,
+       "col": 12,
+       "offset": 7
+      }
+     }
+    ]
+   ],
+   "message": "Syntax error at line /src/crapi/services/identity/gradlew:173:\n `for arg` was unexpected",
+   "path": "/src/crapi/services/identity/gradlew",
+   "spans": [
+    {
+     "file": "/src/crapi/services/identity/gradlew",
+     "start": {
+      "line": 173,
+      "col": 5,
+      "offset": 0
+     },
+     "end": {
+      "line": 173,
+      "col": 12,
+      "offset": 7
+     }
+    }
+   ]
+  },
+  {
+   "code": 3,
+   "level": "warn",
+   "type": [
+    "PartialParsing",
+    [
+     {
+      "path": "/src/crapi/services/mailhog/Dockerfile",
+      "start": {
+       "line": 8,
+       "col": 5,
+       "offset": 0
+      },
+      "end": {
+       "line": 28,
+       "col": 17,
+       "offset": 514
+      }
+     }
+    ]
+   ],
+   "message": "Syntax error at line /src/crapi/services/mailhog/Dockerfile:8:\n `git \\\r\n  && mkdir -p /root/gocode \\\r\n  && export GOPATH=/root/gocode \\\r\n  && go install github.com/mailhog/MailHog@latest\r\n\r\nFROM alpine:3\r\n# Add mailhog user/group with uid/gid 1000.\r\n# This is a workaround for boot2docker issue #581, see\r\n# https://github.com/boot2docker/boot2docker/issues/581\r\nRUN adduser -D -u 1000 mailhog\r\n\r\nCOPY --from=builder /root/gocode/bin/MailHog /usr/local/bin/\r\n\r\nUSER mailhog\r\n\r\nWORKDIR /home/mailhog\r\n\r\nENTRYPOINT [\"MailHog\"]\r\n\r\n# Expose the SMTP and HTTP ports:\r\nEXPOSE 1025 8025` was unexpected",
+   "path": "/src/crapi/services/mailhog/Dockerfile",
+   "spans": [
+    {
+     "file": "/src/crapi/services/mailhog/Dockerfile",
+     "start": {
+      "line": 8,
+      "col": 5,
+      "offset": 0
+     },
+     "end": {
+      "line": 28,
+      "col": 17,
+      "offset": 514
+     }
+    }
+   ]
+  },
+  {
+   "code": 3,
+   "level": "warn",
+   "type": [
+    "PartialParsing",
+    [
+     {
+      "path": "/src/crapi/services/workshop/Dockerfile",
+      "start": {
+       "line": 23,
+       "col": 9,
+       "offset": 0
+      },
+      "end": {
+       "line": 45,
+       "col": 23,
+       "offset": 607
+      }
+     }
+    ]
+   ],
+   "message": "Syntax error at line /src/crapi/services/workshop/Dockerfile:23:\n `python3-dev openssl-dev \\\r\n        libffi-dev gcc py3-pip \\\r\n        python3-dev \\\r\n        musl-dev \\\r\n        libffi-dev\r\n\r\nENV PYTHONDONTWRITEBYTECODE=1\r\nENV PYTHONUNBUFFERED=1\r\nRUN mkdir /app\r\nWORKDIR /app\r\nCOPY ./ /app\r\nRUN pip install wheel && pip wheel . --wheel-dir /app/wheels\r\n\r\nFROM python:3.11-alpine\r\nCOPY --from=build /app /app\r\nWORKDIR /app\r\nRUN apk update && apk add --no-cache postgresql-libs curl\r\nRUN pip install --no-index --find-links=/app/wheels -r requirements.txt\r\nCOPY ./certs /app/certs\r\nCOPY health.sh /app/health.sh\r\nARG SERVER_PORT\r\nEXPOSE ${SERVER_PORT}\r\nCMD [\"/app/runner.sh\"]` was unexpected",
+   "path": "/src/crapi/services/workshop/Dockerfile",
+   "spans": [
+    {
+     "file": "/src/crapi/services/workshop/Dockerfile",
+     "start": {
+      "line": 23,
+      "col": 9,
+      "offset": 0
+     },
+     "end": {
+      "line": 45,
+      "col": 23,
+      "offset": 607
+     }
+    }
+   ]
+  }
+ ],
+ "paths": {
+  "scanned": [
+   "/src/crapi/services/chatbot/.env",
+   "/src/crapi/services/chatbot/.gitignore",
+   "/src/crapi/services/chatbot/Dockerfile",
+   "/src/crapi/services/chatbot/build-image.bat",
+   "/src/crapi/services/chatbot/build-image.sh",
+   "/src/crapi/services/chatbot/certs/server.crt",
+   "/src/crapi/services/chatbot/certs/server.key",
+   "/src/crapi/services/chatbot/entrypoint.sh",
+   "/src/crapi/services/chatbot/requirements-dev.txt",
+   "/src/crapi/services/chatbot/requirements.txt",
+   "/src/crapi/services/chatbot/retrieval/instructions/index.md",
+   "/src/crapi/services/chatbot/retrieval/instructions/keys.md",
+   "/src/crapi/services/chatbot/retrieval/instructions/users.md",
+   "/src/crapi/services/chatbot/src/chatbot/__init__.py",
+   "/src/crapi/services/chatbot/src/chatbot/app.py",
+   "/src/crapi/services/chatbot/src/chatbot/chat_api.py",
+   "/src/crapi/services/chatbot/src/chatbot/chat_service.py",
+   "/src/crapi/services/chatbot/src/chatbot/config.py",
+   "/src/crapi/services/chatbot/src/chatbot/dbconnections.py",
+   "/src/crapi/services/chatbot/src/chatbot/extensions.py",
+   "/src/crapi/services/chatbot/src/chatbot/langgraph_agent.py",
+   "/src/crapi/services/chatbot/src/chatbot/mcp_client.py",
+   "/src/crapi/services/chatbot/src/chatbot/retrieverutils.py",
+   "/src/crapi/services/chatbot/src/chatbot/session_service.py",
+   "/src/crapi/services/chatbot/src/mcpserver/__main__.py",
+   "/src/crapi/services/chatbot/src/mcpserver/config.py",
+   "/src/crapi/services/chatbot/src/mcpserver/server.py",
+   "/src/crapi/services/chatbot/src/mcpserver/tool_helpers.py",
+   "/src/crapi/services/chatbot/src/resources/crapi-openapi-spec.json",
+   "/src/crapi/services/community/.gitignore",
+   "/src/crapi/services/community/.go-version",
+   "/src/crapi/services/community/Dockerfile",
+   "/src/crapi/services/community/api/auth/token.go",
+   "/src/crapi/services/community/api/config/Initialize_mongo.go",
+   "/src/crapi/services/community/api/config/Initialize_postgres.go",
+   "/src/crapi/services/community/api/controllers/coupon_controller.go",
+   "/src/crapi/services/community/api/controllers/home_controller.go",
+   "/src/crapi/services/community/api/controllers/post_controller.go",
+   "/src/crapi/services/community/api/middlewares/middlewares.go",
+   "/src/crapi/services/community/api/models/comments.go",
+   "/src/crapi/services/community/api/models/coupon.go",
+   "/src/crapi/services/community/api/models/post.go",
+   "/src/crapi/services/community/api/models/user.go",
+   "/src/crapi/services/community/api/responses/json.go",
+   "/src/crapi/services/community/api/router/routes.go",
+   "/src/crapi/services/community/api/seed/seeder.go",
+   "/src/crapi/services/community/api/server.go",
+   "/src/crapi/services/community/api/utils/utils.go",
+   "/src/crapi/services/community/build-image.bat",
+   "/src/crapi/services/community/build-image.sh",
+   "/src/crapi/services/community/certs/server.crt",
+   "/src/crapi/services/community/certs/server.key",
+   "/src/crapi/services/community/go.mod",
+   "/src/crapi/services/community/go.sum",
+   "/src/crapi/services/community/health.sh",
+   "/src/crapi/services/community/main.go",
+   "/src/crapi/services/docker-database.yml",
+   "/src/crapi/services/gateway-service/Dockerfile",
+   "/src/crapi/services/gateway-service/build-image.bat",
+   "/src/crapi/services/gateway-service/build-image.sh",
+   "/src/crapi/services/gateway-service/go.mod",
+   "/src/crapi/services/gateway-service/go.sum",
+   "/src/crapi/services/gateway-service/main.go",
+   "/src/crapi/services/gateway-service/server.crt",
+   "/src/crapi/services/gateway-service/server.key",
+   "/src/crapi/services/gencert.sh",
+   "/src/crapi/services/identity/.env",
+   "/src/crapi/services/identity/.gitattributes",
+   "/src/crapi/services/identity/.gitignore",
+   "/src/crapi/services/identity/.gradle/8.1/checksums/checksums.lock",
+   "/src/crapi/services/identity/.gradle/8.1/checksums/md5-checksums.bin",
+   "/src/crapi/services/identity/.gradle/8.1/checksums/sha1-checksums.bin",
+   "/src/crapi/services/identity/.gradle/8.1/dependencies-accessors/dependencies-accessors.lock",
+   "/src/crapi/services/identity/.gradle/8.1/dependencies-accessors/gc.properties",
+   "/src/crapi/services/identity/.gradle/8.1/executionHistory/executionHistory.lock",
+   "/src/crapi/services/identity/.gradle/8.1/fileChanges/last-build.bin",
+   "/src/crapi/services/identity/.gradle/8.1/fileHashes/fileHashes.lock",
+   "/src/crapi/services/identity/.gradle/8.1/gc.properties",
+   "/src/crapi/services/identity/.gradle/buildOutputCleanup/buildOutputCleanup.lock",
+   "/src/crapi/services/identity/.gradle/buildOutputCleanup/cache.properties",
+   "/src/crapi/services/identity/.gradle/buildOutputCleanup/outputFiles.bin",
+   "/src/crapi/services/identity/.gradle/vcs-1/gc.properties",
+   "/src/crapi/services/identity/.java-version",
+   "/src/crapi/services/identity/Dockerfile",
+   "/src/crapi/services/identity/build-image.bat",
+   "/src/crapi/services/identity/build-image.sh",
+   "/src/crapi/services/identity/build.gradle.kts",
+   "/src/crapi/services/identity/entrypoint.sh",
+   "/src/crapi/services/identity/gradle/wrapper/gradle-wrapper.properties",
+   "/src/crapi/services/identity/gradle.properties",
+   "/src/crapi/services/identity/gradlew",
+   "/src/crapi/services/identity/gradlew.bat",
+   "/src/crapi/services/identity/health.sh",
+   "/src/crapi/services/identity/jwks.json",
+   "/src/crapi/services/identity/settings.gradle.kts",
+   "/src/crapi/services/identity/src/main/java/com/crapi/CRAPIBootApplication.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/config/InitialDataConfig.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/config/JwtAuthEntryPoint.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/config/JwtAuthTokenFilter.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/config/JwtProvider.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/config/MailConfiguration.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/config/MailHogConfiguration.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/config/SSLConfig.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/config/WebSecurityConfig.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/constant/TestUsers.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/constant/UserMessage.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/controller/AuthController.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/controller/ChangeEmailController.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/controller/ChangePhoneController.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/controller/HealthCheckController.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/controller/ManagementControlller.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/controller/ProfileController.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/controller/UserController.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/controller/VehicleController.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/entity/ChangeEmailRequest.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/entity/ChangePhoneRequest.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/entity/Otp.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/entity/ProfileVideo.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/entity/User.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/entity/UserDetails.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/entity/UserPrinciple.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/entity/VehicleCompany.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/entity/VehicleDetails.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/entity/VehicleLocation.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/entity/VehicleModel.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/enums/EFuelType.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/enums/ERole.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/enums/EStatus.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/exception/CRAPIExceptionHandler.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/exception/EntityNotFoundException.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/exception/ExceptionHandler.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/exception/IOExceptionHandler.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/model/ApiKeyResponse.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/model/CRAPIResponse.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/model/ChangeEmailForm.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/model/ChangePhoneForm.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/model/DashboardResponse.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/model/ErrorDetails.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/model/ForgetPassword.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/model/JwtResponse.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/model/JwtTokenForm.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/model/LockAccountForm.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/model/LoginForm.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/model/LoginWithEmailToken.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/model/OtpForm.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/model/SeedUser.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/model/SignUpForm.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/model/UnlockAccountForm.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/model/VehicleForm.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/model/VehicleLocationResponse.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/model/VehicleOwnership.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/model/VideoForm.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/repository/ChangeEmailRepository.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/repository/ChangePhoneRepository.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/repository/OtpRepository.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/repository/ProfileVideoRepository.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/repository/UserDetailsRepository.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/repository/UserRepository.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/repository/VehicleCompanyRepository.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/repository/VehicleDetailsRepository.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/repository/VehicleLocationRepository.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/repository/VehicleModelRepository.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/service/Impl/OtpServiceImpl.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/service/Impl/ProfileServiceImpl.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/service/Impl/UserDetailsServiceImpl.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/service/Impl/UserRegistrationServiceImpl.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/service/Impl/UserServiceImpl.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/service/Impl/VehicleOwnershipServiceImpl.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/service/Impl/VehicleServiceImpl.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/service/OtpService.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/service/ProfileService.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/service/UserRegistrationService.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/service/UserService.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/service/VehicleOwnershipService.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/service/VehicleService.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/utils/BashCommand.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/utils/EmailTokenGenerator.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/utils/GenerateVIN.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/utils/MailBody.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/utils/OTPGenerator.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/utils/ProfileValidator.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/utils/SMTPMailServer.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/utils/UserData.java",
+   "/src/crapi/services/identity/src/main/java/com/crapi/utils/VehicleLocationData.java",
+   "/src/crapi/services/identity/src/main/resources/application.properties",
+   "/src/crapi/services/identity/src/main/resources/certs/keystore.sh",
+   "/src/crapi/services/identity/src/main/resources/certs/server.crt",
+   "/src/crapi/services/identity/src/main/resources/certs/server.key",
+   "/src/crapi/services/identity/src/main/resources/certs/server.keystore",
+   "/src/crapi/services/identity/src/main/resources/certs/server.p12",
+   "/src/crapi/services/identity/src/main/resources/logback.xml",
+   "/src/crapi/services/mailhog/Dockerfile",
+   "/src/crapi/services/mailhog/build-image.bat",
+   "/src/crapi/services/mailhog/build-image.sh",
+   "/src/crapi/services/web/.gitignore",
+   "/src/crapi/services/web/.prettierignore",
+   "/src/crapi/services/web/.prettierrc",
+   "/src/crapi/services/web/Dockerfile",
+   "/src/crapi/services/web/build-image.bat",
+   "/src/crapi/services/web/build-image.sh",
+   "/src/crapi/services/web/certs/server.crt",
+   "/src/crapi/services/web/certs/server.key",
+   "/src/crapi/services/web/nginx-wrapper.sh",
+   "/src/crapi/services/web/nginx.conf.template",
+   "/src/crapi/services/web/nginx.ssl.conf.template",
+   "/src/crapi/services/web/package-lock.json",
+   "/src/crapi/services/web/package.json",
+   "/src/crapi/services/web/public/.env",
+   "/src/crapi/services/web/public/images/seat.svg",
+   "/src/crapi/services/web/public/images/wheel.svg",
+   "/src/crapi/services/web/public/index.html",
+   "/src/crapi/services/web/public/manifest.json",
+   "/src/crapi/services/web/public/robots.txt",
+   "/src/crapi/services/web/src/actions/communityActions.ts",
+   "/src/crapi/services/web/src/actions/mechanicActions.ts",
+   "/src/crapi/services/web/src/actions/profileActions.ts",
+   "/src/crapi/services/web/src/actions/shopActions.ts",
+   "/src/crapi/services/web/src/actions/userActions.ts",
+   "/src/crapi/services/web/src/actions/vehicleActions.ts",
+   "/src/crapi/services/web/src/assets/chatbot.svg",
+   "/src/crapi/services/web/src/components/bot/Bot.tsx",
+   "/src/crapi/services/web/src/components/bot/MarkdownMessage.tsx",
+   "/src/crapi/services/web/src/components/bot/chatbot.css",
+   "/src/crapi/services/web/src/components/changeEmail/changeEmail.tsx",
+   "/src/crapi/services/web/src/components/changePhoneNumber/changePhoneNumber.tsx",
+   "/src/crapi/services/web/src/components/contactMechanic/contactMechanic.tsx",
+   "/src/crapi/services/web/src/components/contactMechanic/styles.css",
+   "/src/crapi/services/web/src/components/dashboard/dashboard.css",
+   "/src/crapi/services/web/src/components/dashboard/dashboard.tsx",
+   "/src/crapi/services/web/src/components/emailForm/emailForm.tsx",
+   "/src/crapi/services/web/src/components/forgotPassword/forgotPassword.css",
+   "/src/crapi/services/web/src/components/forgotPassword/forgotPassword.tsx",
+   "/src/crapi/services/web/src/components/forum/forum.tsx",
+   "/src/crapi/services/web/src/components/forum/style.css",
+   "/src/crapi/services/web/src/components/layout/layout.css",
+   "/src/crapi/services/web/src/components/layout/layout.tsx",
+   "/src/crapi/services/web/src/components/login/login.css",
+   "/src/crapi/services/web/src/components/login/login.tsx",
+   "/src/crapi/services/web/src/components/mechanicDashboard/mechanicDashboard.tsx",
+   "/src/crapi/services/web/src/components/mechanicServiceRequest/mechanicServiceRequest.tsx",
+   "/src/crapi/services/web/src/components/navBar/nav.css",
+   "/src/crapi/services/web/src/components/navBar/navBar.tsx",
+   "/src/crapi/services/web/src/components/newEmailForm/newEmailForm.tsx",
+   "/src/crapi/services/web/src/components/newPhoneNumberForm/newPhoneNumberForm.js",
+   "/src/crapi/services/web/src/components/newPost/newPost.tsx",
+   "/src/crapi/services/web/src/components/order/order.tsx",
+   "/src/crapi/services/web/src/components/order/styles.css",
+   "/src/crapi/services/web/src/components/otpChangePhoneForm/otpChangePhoneForm.tsx",
+   "/src/crapi/services/web/src/components/otpForm/otpForm.tsx",
+   "/src/crapi/services/web/src/components/pastOrders/pastOrders.tsx",
+   "/src/crapi/services/web/src/components/pastOrders/styles.css",
+   "/src/crapi/services/web/src/components/post/post.tsx",
+   "/src/crapi/services/web/src/components/post/style.css",
+   "/src/crapi/services/web/src/components/profile/profile.css",
+   "/src/crapi/services/web/src/components/profile/profile.tsx",
+   "/src/crapi/services/web/src/components/resetPassword/resetPassword.tsx",
+   "/src/crapi/services/web/src/components/serviceReport/serviceReport.tsx",
+   "/src/crapi/services/web/src/components/serviceReport/styles.css",
+   "/src/crapi/services/web/src/components/shop/shop.tsx",
+   "/src/crapi/services/web/src/components/shop/styles.css",
+   "/src/crapi/services/web/src/components/signup/signup.tsx",
+   "/src/crapi/services/web/src/components/tokenForm/tokenForm.tsx",
+   "/src/crapi/services/web/src/components/unlock/unlock.css",
+   "/src/crapi/services/web/src/components/unlock/unlock.tsx",
+   "/src/crapi/services/web/src/components/vehicleServiceDashboard/styles.css",
+   "/src/crapi/services/web/src/components/vehicleServiceDashboard/vehicleServiceDashboard.tsx",
+   "/src/crapi/services/web/src/components/verifyVehicle/verifyVehicle.tsx",
+   "/src/crapi/services/web/src/config.js.template",
+   "/src/crapi/services/web/src/config.ts",
+   "/src/crapi/services/web/src/config.ts.template",
+   "/src/crapi/services/web/src/constants/APIConstant.ts",
+   "/src/crapi/services/web/src/constants/actionTypes.ts",
+   "/src/crapi/services/web/src/constants/constants.ts",
+   "/src/crapi/services/web/src/constants/messages.ts",
+   "/src/crapi/services/web/src/constants/responseTypes.ts",
+   "/src/crapi/services/web/src/constants/roleTypes.ts",
+   "/src/crapi/services/web/src/containers/contactMechanic/contactMechanic.tsx",
+   "/src/crapi/services/web/src/containers/dashboard/dashboard.js",
+   "/src/crapi/services/web/src/containers/emailForm/emailForm.js",
+   "/src/crapi/services/web/src/containers/forum/forum.js",
+   "/src/crapi/services/web/src/containers/login/login.js",
+   "/src/crapi/services/web/src/containers/mechanicDashboard/mechanicDashboard.tsx",
+   "/src/crapi/services/web/src/containers/mechanicServiceRequest/mechanicServiceRequest.tsx",
+   "/src/crapi/services/web/src/containers/newEmailForm/newEmailForm.js",
+   "/src/crapi/services/web/src/containers/newPhoneNumberForm/newPhoneNumberForm.js",
+   "/src/crapi/services/web/src/containers/newPost/newPost.js",
+   "/src/crapi/services/web/src/containers/order/order.js",
+   "/src/crapi/services/web/src/containers/otpForm/otpForm.js",
+   "/src/crapi/services/web/src/containers/otpPhoneChangeForm/otpPhoneChangeForm.js",
+   "/src/crapi/services/web/src/containers/pastOrders/pastOrders.js",
+   "/src/crapi/services/web/src/containers/post/post.js",
+   "/src/crapi/services/web/src/containers/profile/profile.tsx",
+   "/src/crapi/services/web/src/containers/resetPassword/resetPassword.js",
+   "/src/crapi/services/web/src/containers/serviceReport/serviceReport.tsx",
+   "/src/crapi/services/web/src/containers/shop/shop.js",
+   "/src/crapi/services/web/src/containers/signup/signup.js",
+   "/src/crapi/services/web/src/containers/tokenForm/tokenForm.js",
+   "/src/crapi/services/web/src/containers/unlock/unlock.js",
+   "/src/crapi/services/web/src/containers/vehicleServiceDashboard/vehicleServiceDashboard.tsx",
+   "/src/crapi/services/web/src/containers/verifyVehicle/verifyVehicle.js",
+   "/src/crapi/services/web/src/index.css",
+   "/src/crapi/services/web/src/index.tsx",
+   "/src/crapi/services/web/src/middleware/index.ts",
+   "/src/crapi/services/web/src/react-app-env.d.ts",
+   "/src/crapi/services/web/src/reducers/communityReducer.ts",
+   "/src/crapi/services/web/src/reducers/profileReducer.ts",
+   "/src/crapi/services/web/src/reducers/rootReducer.ts",
+   "/src/crapi/services/web/src/reducers/shopReducer.ts",
+   "/src/crapi/services/web/src/reducers/userReducer.ts",
+   "/src/crapi/services/web/src/reducers/vehicleReducer.ts",
+   "/src/crapi/services/web/src/sagas/communitySaga.ts",
+   "/src/crapi/services/web/src/sagas/index.ts",
+   "/src/crapi/services/web/src/sagas/mechanicSaga.ts",
+   "/src/crapi/services/web/src/sagas/profileSaga.ts",
+   "/src/crapi/services/web/src/sagas/shopSaga.ts",
+   "/src/crapi/services/web/src/sagas/userSaga.ts",
+   "/src/crapi/services/web/src/sagas/vehicleSaga.ts",
+   "/src/crapi/services/web/src/serviceWorker.js",
+   "/src/crapi/services/web/src/tsconfig.json",
+   "/src/crapi/services/web/src/types/action.ts",
+   "/src/crapi/services/web/src/utils.ts",
+   "/src/crapi/services/web/tsconfig.json",
+   "/src/crapi/services/web/webpack.config.js",
+   "/src/crapi/services/workshop/.dockerignore",
+   "/src/crapi/services/workshop/.env",
+   "/src/crapi/services/workshop/.gitignore",
+   "/src/crapi/services/workshop/Dockerfile",
+   "/src/crapi/services/workshop/__init__.py",
+   "/src/crapi/services/workshop/build-image.bat",
+   "/src/crapi/services/workshop/build-image.sh",
+   "/src/crapi/services/workshop/certs/server.crt",
+   "/src/crapi/services/workshop/certs/server.key",
+   "/src/crapi/services/workshop/core/__init__.py",
+   "/src/crapi/services/workshop/core/management/__init__.py",
+   "/src/crapi/services/workshop/core/management/commands/seed_database.py",
+   "/src/crapi/services/workshop/crapi/__init__.py",
+   "/src/crapi/services/workshop/crapi/admin.py",
+   "/src/crapi/services/workshop/crapi/apps.py",
+   "/src/crapi/services/workshop/crapi/mechanic/__init__.py",
+   "/src/crapi/services/workshop/crapi/mechanic/models.py",
+   "/src/crapi/services/workshop/crapi/mechanic/serializers.py",
+   "/src/crapi/services/workshop/crapi/mechanic/tests.py",
+   "/src/crapi/services/workshop/crapi/mechanic/urls.py",
+   "/src/crapi/services/workshop/crapi/mechanic/views.py",
+   "/src/crapi/services/workshop/crapi/merchant/__init__.py",
+   "/src/crapi/services/workshop/crapi/merchant/serializers.py",
+   "/src/crapi/services/workshop/crapi/merchant/tests.py",
+   "/src/crapi/services/workshop/crapi/merchant/urls.py",
+   "/src/crapi/services/workshop/crapi/merchant/views.py",
+   "/src/crapi/services/workshop/crapi/migrations/0001_initial.py",
+   "/src/crapi/services/workshop/crapi/migrations/0002_order_transaction_id.py",
+   "/src/crapi/services/workshop/crapi/migrations/0003_alter_appliedcoupon_id_alter_mechanic_id_and_more.py",
+   "/src/crapi/services/workshop/crapi/migrations/0004_alter_servicerequest_status_servicecomment.py",
+   "/src/crapi/services/workshop/crapi/migrations/__init__.py",
+   "/src/crapi/services/workshop/crapi/models.py",
+   "/src/crapi/services/workshop/crapi/shop/__init__.py",
+   "/src/crapi/services/workshop/crapi/shop/models.py",
+   "/src/crapi/services/workshop/crapi/shop/serializers.py",
+   "/src/crapi/services/workshop/crapi/shop/tests.py",
+   "/src/crapi/services/workshop/crapi/shop/urls.py",
+   "/src/crapi/services/workshop/crapi/shop/views.py",
+   "/src/crapi/services/workshop/crapi/tests.py",
+   "/src/crapi/services/workshop/crapi/urls.py",
+   "/src/crapi/services/workshop/crapi/user/__init__.py",
+   "/src/crapi/services/workshop/crapi/user/models.py",
+   "/src/crapi/services/workshop/crapi/user/sapps.py",
+   "/src/crapi/services/workshop/crapi/user/serializers.py",
+   "/src/crapi/services/workshop/crapi/user/tests.py",
+   "/src/crapi/services/workshop/crapi/user/urls.py",
+   "/src/crapi/services/workshop/crapi/user/views.py",
+   "/src/crapi/services/workshop/crapi_site/__init__.py",
+   "/src/crapi/services/workshop/crapi_site/settings.py",
+   "/src/crapi/services/workshop/crapi_site/urls.py",
+   "/src/crapi/services/workshop/crapi_site/wsgi.py",
+   "/src/crapi/services/workshop/dev-requirements.txt",
+   "/src/crapi/services/workshop/health.sh",
+   "/src/crapi/services/workshop/manage.py",
+   "/src/crapi/services/workshop/requirements.txt",
+   "/src/crapi/services/workshop/runner.sh",
+   "/src/crapi/services/workshop/setup.py",
+   "/src/crapi/services/workshop/utils/__init__.py",
+   "/src/crapi/services/workshop/utils/helper.py",
+   "/src/crapi/services/workshop/utils/jwt.py",
+   "/src/crapi/services/workshop/utils/logging.py",
+   "/src/crapi/services/workshop/utils/messages.py",
+   "/src/crapi/services/workshop/utils/mock_methods.py",
+   "/src/crapi/services/workshop/utils/service_report.html"
+  ]
+ },
+ "time": {
+  "rules": [],
+  "rules_parse_time": 21.397451162338257,
+  "profiling_times": {
+   "config_time": 2.9330873489379883,
+   "core_time": 209.48025846481323,
+   "ignores_time": 0.001615285873413086,
+   "total_time": 212.44136571884155
+  },
+  "parsing_time": {
+   "total_time": 11.329672813415527,
+   "per_file_time": {
+    "mean": 0.005631050106071337,
+    "std_dev": 0.0005802079814323273
+   },
+   "very_slow_stats": {
+    "time_ratio": 0.07747680707352166,
+    "count_ratio": 0.0004970178926441351
+   },
+   "very_slow_files": [
+    {
+     "fpath": "/src/crapi/services/web/package-lock.json",
+     "ftime": 0.8777868747711182
+    }
+   ]
+  },
+  "scanning_time": {
+   "total_time": 58.38349151611328,
+   "per_file_time": {
+    "mean": 0.054513063973961974,
+    "std_dev": 0.030491659828586874
+   },
+   "very_slow_stats": {
+    "time_ratio": 0.1052679791977488,
+    "count_ratio": 0.0018674136321195146
+   },
+   "very_slow_files": [
+    {
+     "fpath": "/src/crapi/services/web/package-lock.json",
+     "ftime": 1.5482971668243408
+    },
+    {
+     "fpath": "/src/crapi/services/web/package-lock.json",
+     "ftime": 4.597615003585815
+    }
+   ]
+  },
+  "matching_time": {
+   "total_time": 13.294414281845093,
+   "per_file_and_rule_time": {
+    "mean": 0.006607561770300739,
+    "std_dev": 0.00034967945280122873
+   },
+   "very_slow_stats": {
+    "time_ratio": 0.1840529949212543,
+    "count_ratio": 0.007455268389662028
+   },
+   "very_slow_rules_on_files": [
+    {
+     "fpath": "/src/crapi/services/web/src/sagas/userSaga.ts",
+     "rule_id": "javascript.express.security.injection.raw-html-format.raw-html-format",
+     "time": 0.12804484367370605
+    },
+    {
+     "fpath": "/src/crapi/services/workshop/crapi/mechanic/views.py",
+     "rule_id": "python.lang.security.audit.insecure-transport.requests.request-with-http.request-with-http",
+     "time": 0.1326301097869873
+    },
+    {
+     "fpath": "/src/crapi/services/web/src/components/bot/Bot.tsx",
+     "rule_id": "javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag",
+     "time": 0.13824892044067383
+    },
+    {
+     "fpath": "/src/crapi/services/workshop/core/management/commands/seed_database.py",
+     "rule_id": "python.lang.security.audit.insecure-transport.requests.request-with-http.request-with-http",
+     "time": 0.13948297500610352
+    },
+    {
+     "fpath": "/src/crapi/services/web/src/sagas/userSaga.ts",
+     "rule_id": "javascript.express.security.audit.express-ssrf.express-ssrf",
+     "time": 0.15227508544921875
+    },
+    {
+     "fpath": "/src/crapi/services/web/src/components/bot/Bot.tsx",
+     "rule_id": "javascript.express.security.express-insecure-template-usage.express-insecure-template-usage",
+     "time": 0.1721019744873047
+    },
+    {
+     "fpath": "/src/crapi/services/web/src/sagas/vehicleSaga.ts",
+     "rule_id": "javascript.express.security.audit.express-ssrf.express-ssrf",
+     "time": 0.18905401229858398
+    },
+    {
+     "fpath": "/src/crapi/services/web/src/components/bot/Bot.tsx",
+     "rule_id": "javascript.express.security.audit.xss.direct-response-write.direct-response-write",
+     "time": 0.21916508674621582
+    },
+    {
+     "fpath": "/src/crapi/services/workshop/crapi/shop/views.py",
+     "rule_id": "python.lang.security.audit.insecure-transport.requests.request-with-http.request-with-http",
+     "time": 0.22259211540222168
+    },
+    {
+     "fpath": "/src/crapi/services/workshop/crapi/merchant/tests.py",
+     "rule_id": "python.lang.security.audit.insecure-transport.requests.request-with-http.request-with-http",
+     "time": 0.3682291507720947
+    }
+   ]
+  },
+  "tainting_time": {
+   "total_time": 3.070185661315918,
+   "per_def_and_rule_time": {
+    "mean": 0.0007041710232375954,
+    "std_dev": 3.250829889201391e-06
+   },
+   "very_slow_stats": {
+    "time_ratio": 0.0,
+    "count_ratio": 0.0
+   },
+   "very_slow_rules_on_defs": []
+  },
+  "fixpoint_timeouts": [
+   {
+    "error_type": "Fixpoint timeout",
+    "severity": "warn",
+    "message": "Fixpoint timeout while performing taint analysis at /src/crapi/services/workshop/core/management/commands/seed_database.py:57:4 [rules: 1, first: python.boto3.security.hardcoded-token.hardcoded-token]",
+    "location": {
+     "path": "/src/crapi/services/workshop/core/management/commands/seed_database.py",
+     "start": {
+      "line": 57,
+      "col": 5,
+      "offset": 1834
+     },
+     "end": {
+      "line": 57,
+      "col": 21,
+      "offset": 1850
+     }
+    }
+   },
+   {
+    "error_type": "Fixpoint timeout",
+    "severity": "warn",
+    "message": "Fixpoint timeout while performing taint analysis at /src/crapi/services/workshop/crapi/apps.py:51:4 [rules: 1, first: python.boto3.security.hardcoded-token.hardcoded-token]",
+    "location": {
+     "path": "/src/crapi/services/workshop/crapi/apps.py",
+     "start": {
+      "line": 51,
+      "col": 5,
+      "offset": 1666
+     },
+     "end": {
+      "line": 51,
+      "col": 21,
+      "offset": 1682
+     }
+    }
+   }
+  ],
+  "prefiltering": {
+   "project_level_time": 0.0,
+   "file_level_time": 0.0,
+   "rules_with_project_prefilters_ratio": 0.0,
+   "rules_with_file_prefilters_ratio": 0.9873858267716535,
+   "rules_selected_ratio": 0.03874015748031496,
+   "rules_matched_ratio": 0.03874015748031496
+  },
+  "targets": [],
+  "total_bytes": 0,
+  "max_memory_bytes": 2756347200
+ },
+ "engine_requested": "OSS",
+ "skipped_rules": [],
+ "profiling_results": [],
+ "_meta": {
+  "tool": "semgrep",
+  "target": "crapi",
+  "configs": [
+   "p/default",
+   "p/owasp-top-ten"
+  ],
+  "seconds": 222.8,
+  "version": "1.186.0"
+ }
+}

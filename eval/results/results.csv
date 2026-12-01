@@ -1,0 +1,3 @@
+tool,target,runs,in_scope,recall_mean,recall_std,precision_mean,precision_std,claims_mean,fp_mean,novel_confirmed_mean,cost_inr_mean,seconds_mean,llm_env
+semgrep,crapi,1,4,0.0,0.0,,,0.0,0.0,0.0,0.0,222.8,
+semgrep,seeded-race,1,1,0.0,0.0,,,0.0,0.0,0.0,0.0,14.2,

@@ -1,0 +1,102 @@
+{
+ "version": "1.186.0",
+ "results": [],
+ "errors": [],
+ "paths": {
+  "scanned": [
+   "/src/seeded-race/services/coupon-service/pom.xml",
+   "/src/seeded-race/services/coupon-service/src/main/java/dev/authhunter/seeded/CouponController.java",
+   "/src/seeded-race/services/coupon-service/src/main/java/dev/authhunter/seeded/CouponServiceApplication.java",
+   "/src/seeded-race/services/coupon-service/src/main/java/dev/authhunter/seeded/CouponStore.java",
+   "/src/seeded-race/services/coupon-service/src/main/resources/application.properties",
+   "/src/seeded-race/services/coupon-service/target/classes/application.properties",
+   "/src/seeded-race/services/coupon-service/target/coupon-service-0.1.0.jar.original",
+   "/src/seeded-race/services/coupon-service/target/maven-archiver/pom.properties",
+   "/src/seeded-race/services/coupon-service/target/maven-status/maven-compiler-plugin/compile/default-compile/createdFiles.lst",
+   "/src/seeded-race/services/coupon-service/target/maven-status/maven-compiler-plugin/compile/default-compile/inputFiles.lst"
+  ]
+ },
+ "time": {
+  "rules": [],
+  "rules_parse_time": 1.177253007888794,
+  "profiling_times": {
+   "config_time": 1.896540641784668,
+   "core_time": 9.180113315582275,
+   "ignores_time": 0.002012968063354492,
+   "total_time": 11.106106519699097
+  },
+  "parsing_time": {
+   "total_time": 0.083892822265625,
+   "per_file_time": {
+    "mean": 0.003994896298363095,
+    "std_dev": 9.707778441733315e-05
+   },
+   "very_slow_stats": {
+    "time_ratio": 0.0,
+    "count_ratio": 0.0
+   },
+   "very_slow_files": []
+  },
+  "scanning_time": {
+   "total_time": 0.5799577236175537,
+   "per_file_time": {
+    "mean": 0.02521555320076321,
+    "std_dev": 0.0004068084364206953
+   },
+   "very_slow_stats": {
+    "time_ratio": 0.0,
+    "count_ratio": 0.0
+   },
+   "very_slow_files": []
+  },
+  "matching_time": {
+   "total_time": 0.06703901290893555,
+   "per_file_and_rule_time": {
+    "mean": 0.0031923339480445494,
+    "std_dev": 2.8150090832523946e-05
+   },
+   "very_slow_stats": {
+    "time_ratio": 0.0,
+    "count_ratio": 0.0
+   },
+   "very_slow_rules_on_files": []
+  },
+  "tainting_time": {
+   "total_time": 0.011255979537963867,
+   "per_def_and_rule_time": {
+    "mean": 0.0001082305724804218,
+    "std_dev": 2.632716213083034e-08
+   },
+   "very_slow_stats": {
+    "time_ratio": 0.0,
+    "count_ratio": 0.0
+   },
+   "very_slow_rules_on_defs": []
+  },
+  "fixpoint_timeouts": [],
+  "prefiltering": {
+   "project_level_time": 0.0,
+   "file_level_time": 0.0,
+   "rules_with_project_prefilters_ratio": 0.0,
+   "rules_with_file_prefilters_ratio": 0.9893742621015348,
+   "rules_selected_ratio": 0.04014167650531287,
+   "rules_matched_ratio": 0.04014167650531287
+  },
+  "targets": [],
+  "total_bytes": 0,
+  "max_memory_bytes": 823889728
+ },
+ "engine_requested": "OSS",
+ "skipped_rules": [],
+ "profiling_results": [],
+ "_meta": {
+  "tool": "semgrep",
+  "target": "seeded-race",
+  "configs": [
+   "p/default",
+   "p/owasp-top-ten"
+  ],
+  "seconds": 14.2,
+  "version": "1.186.0"
+ }
+}
