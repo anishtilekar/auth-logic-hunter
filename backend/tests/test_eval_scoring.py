@@ -119,3 +119,25 @@ def test_missing_kind_is_recovered_from_run_invariants() -> None:
         ],
     }
     assert scoring.score_claims(scoring.claims_from_ours(run), GT).found == ["bola"]
+
+
+def test_evaluation_budget_limits_allowance_and_stops(tmp_path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    import pytest
+
+    spec = importlib.util.spec_from_file_location(
+        "eval_budget", get_repo_root() / "eval" / "budget.py"
+    )
+    assert spec and spec.loader
+    budget = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(budget)
+    monkeypatch.setattr(budget, "LEDGER", tmp_path / "spend.json")
+    monkeypatch.setattr(budget, "LIMIT_INR", 100.0)
+    monkeypatch.setattr(budget, "PER_RUN_INR", 50.0)
+
+    assert budget.allowance() == 50.0
+    budget.record("a", 40.0)
+    budget.record("b", 35.0)
+    assert budget.allowance() == 25.0  # only what is left of the 100
+    budget.record("c", 24.0)
+    with pytest.raises(SystemExit):
+        budget.allowance()

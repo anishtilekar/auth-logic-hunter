@@ -10,6 +10,7 @@ Usage (from backend/): uv run python ../eval/baselines/llm_only.py <target> [--r
 
 import argparse
 import json
+import sys
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -23,6 +24,9 @@ from app.pipeline.cost import CostMeter, metered
 from app.pipeline.llm_client import call_structured
 from app.pipeline.stage1_state_model.builder import build_application_model
 from app.pipeline.stage2_invariants.prompt import build_user_prompt
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import budget
 
 RAW = Path(__file__).resolve().parents[1] / "results" / "raw"
 
@@ -52,7 +56,7 @@ class Audit(BaseModel):
 
 def run_once(target: str, repeat: int) -> Path:
     model = build_application_model(resolve_target(target))
-    meter = CostMeter.from_settings()
+    meter = CostMeter.from_settings(budget_inr=budget.allowance())
     started = time.monotonic()
     with metered(meter):
         audit = call_structured(
@@ -62,6 +66,7 @@ def run_once(target: str, repeat: int) -> Path:
             tool_name="report_vulnerabilities",
             tool_description="Report the vulnerabilities found in this API",
         )
+    budget.record(f"llm-{target}-{repeat}", meter.spent_inr)
     out = RAW / f"llm-{target}-{repeat}.json"
     RAW.mkdir(parents=True, exist_ok=True)
     out.write_text(

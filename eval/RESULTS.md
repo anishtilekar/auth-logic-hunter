@@ -49,15 +49,15 @@ Not run in this evaluation. NEO (Li et al., IEEE S&P 2026; github.com/columbia/n
 
 ## Reproducing with a paid model
 
-With `TOGETHER_API_KEY` in `.env` and both targets running (crAPI on :8888, seeded-race on :8090), each run is capped at ₹50:
+With `TOGETHER_API_KEY` in `.env` and both targets running (crAPI on :8888, seeded-race on :8090), each run is capped at ₹50 and the whole evaluation at ₹100 (`EVAL_BUDGET_INR`, tracked in `eval/results/spend.json`; the scripts stop when it is used up). That fits about 5 to 10 runs, so start with one repeat per tool and target (`--repeats 1`):
 
 ```powershell
 cd backend
 $env:LLM_ENV = 'prod'
-python -m uv run python ../eval/run_ours.py seeded-race --repeats 3
-python -m uv run python ../eval/run_ours.py crapi --repeats 3
-python -m uv run python ../eval/baselines/llm_only.py seeded-race --repeats 3
-python -m uv run python ../eval/baselines/llm_only.py crapi --repeats 3
+python -m uv run python ../eval/run_ours.py seeded-race --repeats 1
+python -m uv run python ../eval/run_ours.py crapi --repeats 1
+python -m uv run python ../eval/baselines/llm_only.py seeded-race --repeats 1
+python -m uv run python ../eval/baselines/llm_only.py crapi --repeats 1
 cd ..
 python -m uv run --project backend --with matplotlib python eval/score.py
 ```
