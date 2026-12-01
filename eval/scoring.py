@@ -147,6 +147,15 @@ def score_claims(claims: list[Claim], ground_truth: dict[str, Any]) -> RunScore:
         )
         for bug in bugs
     ]
+    # Endpoints documented as non-bugs (e.g. a public resource). A finding here is
+    # a false positive even when replay "confirms" it, because the request is
+    # meant to succeed — the invariant the LLM attached is simply wrong. Without
+    # this, such a claim would be rewarded as a "novel confirmed" finding.
+    known_non_bug = {
+        normalize_endpoint(e)
+        for entry in ground_truth.get("out_of_scope", [])
+        for e in entry.get("endpoints", [])
+    }
     score = RunScore(in_scope=len(bugs))
     for claim in _dedupe(claims):
         score.claims += 1
@@ -164,6 +173,8 @@ def score_claims(claims: list[Claim], ground_truth: dict[str, Any]) -> RunScore:
                 score.found.append(hit)
             if claim.confirmed and hit not in score.confirmed_found:
                 score.confirmed_found.append(hit)
+        elif claim.endpoint in known_non_bug:
+            score.fp += 1  # reported a documented non-bug
         elif claim.confirmed:
             score.novel += 1
         else:

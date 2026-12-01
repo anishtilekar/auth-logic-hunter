@@ -72,6 +72,16 @@ Our pipeline scanned the same targets, with replay pointed at the fixed builds (
 - **Semgrep: 0.**
 - The archived free-tier crAPI runs (25% recall) stay in their own row and are not merged with this one.
 
+## Round 2, after the request-body fix (VAmPI + crAPI, Rs 3.51)
+
+Saved as `*-2.json`; round 1 kept for comparison. The fix did make setup requests carry valid bodies, but it did not turn into new confirmed in-scope bugs, and it surfaced a false positive worth stating plainly.
+
+- **crAPI confirmed a false positive.** With the body filled, the victim's `POST /community/api/v2/community/posts` succeeded, and the attacker's read of another user's post returned 200, so replay marked it **confirmed**. But crAPI forum posts are public by design (`GetPostByID` has no owner check, and challenge 1's own exploit relies on posts being public). The LLM's invariant "only the author may view their post" is simply wrong, so the "confirmed" is a false positive that replay cannot catch: the request is *meant* to succeed. This is recorded in `ground_truth.json` as a documented non-bug, and the scorer now counts a reported finding on such an endpoint as a false positive rather than a "novel" win. It is the clearest limitation the whole evaluation found: **replay confirms that a request succeeded, not that the invariant was right.**
+- **crAPI in-scope bugs: still 0 confirmed.** The remaining setup requests fail for reasons the body fix does not touch: the video upload is multipart (HTTP 500), order creation returns 500 (the seeded product the example body references is not present), and vehicle creation needs a real signup-and-verify flow (HTTP 403).
+- **VAmPI: still 0 confirmed via the LLM.** Register no longer returns 400, but the LLM's chains capture `username` from the register response, which does not echo it, so the path param cannot be resolved (`invalid` / `inconclusive`). The no-LLM paired run still confirms V1 on the vulnerable build and refutes it on the fixed build.
+
+Net: the body fix is a correct generic improvement, but the deeper blockers on third-party apps are response-capture shape, multipart uploads and target data, not missing bodies. These are left as they are.
+
 ## Changes made to the tool after seeing a target
 
 Listed so no one has to wonder whether we tuned the tool to the test:

@@ -136,6 +136,13 @@
         {
           "challenge": "16-18 - LLM chatbot challenges",
           "reason": "prompt injection class"
+        },
+        {
+          "challenge": "Community forum posts are public (GET /community/api/v2/community/posts/{postId})",
+          "reason": "GetPostByID has no owner check by design; crAPI's own challenge 1 relies on posts being public to leak vehicle IDs. An ownership invariant here is incorrect, so a 'confirmed' violation of it is a false positive, not a bug.",
+          "endpoints": [
+            "GET /community/api/v2/community/posts/{postId}"
+          ]
         }
       ]
     },

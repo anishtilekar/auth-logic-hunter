@@ -3,14 +3,14 @@
     {
       "tool": "ours",
       "target": "crapi",
-      "runs": 1,
+      "runs": 2,
       "in_scope": 4,
       "recall_mean": 0.5,
       "recall_std": 0.0,
-      "precision_mean": 0.286,
-      "precision_std": 0.0,
-      "claims_mean": 7.0,
-      "fp_mean": 5.0,
+      "precision_mean": 0.309,
+      "precision_std": 0.024,
+      "claims_mean": 6.5,
+      "fp_mean": 4.5,
       "novel_confirmed_mean": 0.0,
       "found_any": [
         "crapi-c1",
@@ -21,8 +21,8 @@
         "crapi-c8"
       ],
       "confirmed_any": [],
-      "cost_inr_mean": 1.638,
-      "seconds_mean": 21.3,
+      "cost_inr_mean": 1.4,
+      "seconds_mean": 18.95,
       "llm_env": "prod"
     },
     {
@@ -81,14 +81,14 @@
     {
       "tool": "ours",
       "target": "vampi",
-      "runs": 1,
+      "runs": 2,
       "in_scope": 2,
       "recall_mean": 0.5,
       "recall_std": 0.0,
-      "precision_mean": 0.25,
-      "precision_std": 0.0,
-      "claims_mean": 4.0,
-      "fp_mean": 3.0,
+      "precision_mean": 0.291,
+      "precision_std": 0.042,
+      "claims_mean": 3.5,
+      "fp_mean": 2.5,
       "novel_confirmed_mean": 0.0,
       "found_any": [
         "vampi-V1"
@@ -97,8 +97,8 @@
         "vampi-V1"
       ],
       "confirmed_any": [],
-      "cost_inr_mean": 0.746,
-      "seconds_mean": 8.5,
+      "cost_inr_mean": 0.968,
+      "seconds_mean": 10.85,
       "llm_env": "prod"
     },
     {
@@ -435,6 +435,25 @@
           "source": "fresh scan",
           "replay": true,
           "file": "ours-crapi-1.json"
+        },
+        {
+          "claims": 6,
+          "tp": 2,
+          "novel_confirmed": 0,
+          "fp": 4,
+          "found": [
+            "crapi-c1",
+            "crapi-c8"
+          ],
+          "confirmed_found": [],
+          "recall": 0.5,
+          "precision": 0.333,
+          "cost_inr": 1.1617,
+          "seconds": 16.6,
+          "llm_env": "prod",
+          "source": "fresh scan",
+          "replay": true,
+          "file": "ours-crapi-2.json"
         }
       ],
       "seeded-authz": [
@@ -501,6 +520,24 @@
           "source": "fresh scan",
           "replay": true,
           "file": "ours-vampi-1.json"
+        },
+        {
+          "claims": 3,
+          "tp": 1,
+          "novel_confirmed": 0,
+          "fp": 2,
+          "found": [
+            "vampi-V1"
+          ],
+          "confirmed_found": [],
+          "recall": 0.5,
+          "precision": 0.333,
+          "cost_inr": 1.1899,
+          "seconds": 13.2,
+          "llm_env": "prod",
+          "source": "fresh scan",
+          "replay": true,
+          "file": "ours-vampi-2.json"
         }
       ]
     },

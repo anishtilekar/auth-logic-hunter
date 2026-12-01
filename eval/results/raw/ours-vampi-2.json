@@ -1,0 +1,919 @@
+{
+  "id": "cli",
+  "target_name": "vampi",
+  "status": "completed",
+  "created_at": "2026-12-01T20:54:51.212867+00:00",
+  "completed_at": "2026-12-01T20:55:01.945038+00:00",
+  "llm_env": "prod",
+  "llm_cost_inr": 1.1899,
+  "prompt_tokens": 6171,
+  "completion_tokens": 1478,
+  "budget_reached": false,
+  "summary": {
+    "resources": 5,
+    "endpoints": 14,
+    "transitions": 14,
+    "invariants": 2,
+    "hypotheses": 6,
+    "findings": 6,
+    "proven": 3,
+    "confirmed": 0,
+    "prompt_tokens": 6171,
+    "completion_tokens": 1478,
+    "llm_calls": 3,
+    "cached_calls": 0,
+    "llm_cost_inr": 1.1899,
+    "budget_inr": 50.0,
+    "budget_reached": false
+  },
+  "application_model": {
+    "title": "VAmPI",
+    "base_url": "http://localhost:5000",
+    "resources": {
+      "createdb": {
+        "name": "createdb",
+        "id_params": [],
+        "endpoint_keys": [
+          "GET /createdb"
+        ],
+        "ownership_evidence": [],
+        "race_evidence": []
+      },
+      "unknown": {
+        "name": "unknown",
+        "id_params": [],
+        "endpoint_keys": [
+          "GET /"
+        ],
+        "ownership_evidence": [],
+        "race_evidence": []
+      },
+      "user": {
+        "name": "user",
+        "id_params": [
+          "username"
+        ],
+        "endpoint_keys": [
+          "GET /users/v1",
+          "GET /users/v1/_debug",
+          "POST /users/v1/register",
+          "POST /users/v1/login",
+          "GET /users/v1/{username}",
+          "DELETE /users/v1/{username}",
+          "PUT /users/v1/{username}/email",
+          "PUT /users/v1/{username}/password"
+        ],
+        "ownership_evidence": [
+          "VAmPI/api_views/books.py:27: user = User.query.filter_by(username=resp['sub']).first()",
+          "VAmPI/api_views/books.py:56: 'owner': book.user.username",
+          "VAmPI/api_views/books.py:62: user = User.query.filter_by(username=resp['sub']).first()",
+          "VAmPI/api_views/books.py:68: 'owner': book.user.username",
+          "VAmPI/api_views/users.py:33: user = User.query.filter_by(username=resp['sub']).first()",
+          "VAmPI/api_views/users.py:37: 'username': user.username,",
+          "VAmPI/api_views/users.py:45: def get_by_username(username):",
+          "VAmPI/api_views/users.py:46: if User.get_user(username):",
+          "VAmPI/api_views/users.py:47: return Response(str(User.get_user(username)), 200, mimetype=\"application/json\")",
+          "VAmPI/api_views/users.py:55: user = User.query.filter_by(username=request_data.get('username')).first()",
+          "VAmPI/api_views/users.py:65: user = User(username=request_data['username'], password=request_data['password'],",
+          "VAmPI/api_views/users.py:68: user = User(username=request_data['username'], password=request_data['password'],",
+          "VAmPI/api_views/users.py:92: user = User.query.filter_by(username=request_data.get('username')).first()",
+          "VAmPI/api_views/users.py:94: auth_token = user.encode_auth_token(user.username)",
+          "VAmPI/api_views/users.py:103: return Response(error_message_helper(\"Password is not correct for the given username.\"), 200,",
+          "VAmPI/api_views/users.py:106: return Response(error_message_helper(\"Username does not exist\"), 200, mimetype=\"application/json\")",
+          "VAmPI/api_views/users.py:109: return Response(error_message_helper(\"Username or Password Incorrect!\"), 200,",
+          "VAmPI/api_views/users.py:126: # if auth_token is valid we get back the username of the user",
+          "VAmPI/api_views/users.py:132: def update_email(username):",
+          "VAmPI/api_views/users.py:142: user = User.query.filter_by(username=resp['sub']).first()"
+        ],
+        "race_evidence": [
+          "VAmPI/api_views/books.py:52: checks `if book:` then line 63 writes `book = Book.query.filter_by(user=user, book_title=str(book_title)).first()` (no lock in between)",
+          "VAmPI/api_views/users.py:56: checks `if not user:` then line 65 writes `user = User(username=request_data['username'], password=request_data['password'],` (no lock in between)",
+          "VAmPI/api_views/users.py:188: checks `if user:` then line 194 writes `user = User.query.filter_by(username=resp['sub']).first()` (no lock in between)"
+        ]
+      },
+      "me": {
+        "name": "me",
+        "id_params": [],
+        "endpoint_keys": [
+          "GET /me"
+        ],
+        "ownership_evidence": [],
+        "race_evidence": []
+      },
+      "book": {
+        "name": "book",
+        "id_params": [
+          "book_title"
+        ],
+        "endpoint_keys": [
+          "GET /books/v1",
+          "POST /books/v1",
+          "GET /books/v1/{book_title}"
+        ],
+        "ownership_evidence": [
+          "VAmPI/api_views/books.py:30: book = Book.query.filter_by(user=user, book_title=request_data.get('book_title')).first()",
+          "VAmPI/api_views/books.py:34: newBook = Book(book_title=request_data.get('book_title'), secret_content=request_data.get('secret'),",
+          "VAmPI/api_views/books.py:45: def get_by_title(book_title):",
+          "VAmPI/api_views/books.py:51: book = Book.query.filter_by(book_title=str(book_title)).first()",
+          "VAmPI/api_views/books.py:54: 'book_title': book.book_title,",
+          "VAmPI/api_views/books.py:63: book = Book.query.filter_by(user=user, book_title=str(book_title)).first()",
+          "VAmPI/api_views/books.py:66: 'book_title': book.book_title,",
+          "VAmPI/models/books_model.py:9: book_title = db.Column(db.String(128), unique=True, nullable=False)",
+          "VAmPI/models/books_model.py:15: def __init__(self, book_title, secret_content, user_id=user_id):",
+          "VAmPI/models/books_model.py:16: self.book_title = book_title",
+          "VAmPI/models/books_model.py:21: return f\"<User(book_title={self.book_title}, user={self.user})>\"",
+          "VAmPI/models/books_model.py:24: return {'book_title': self.book_title, 'user': self.user.username}",
+          "VAmPI/models/user_model.py:87: new_user.books = [Book(book_title=\"bookTitle\" + randomint, secret_content=\"secret for bookTitle\" + randomint)]"
+        ],
+        "race_evidence": [
+          "VAmPI/api_views/books.py:52: checks `if book:` then line 63 writes `book = Book.query.filter_by(user=user, book_title=str(book_title)).first()` (no lock in between)"
+        ]
+      }
+    },
+    "endpoints": [
+      {
+        "path": "/createdb",
+        "method": "GET",
+        "operation_id": "api_views.main.populate_db",
+        "summary": "Creates and populates the database with dummy data",
+        "path_params": [],
+        "resource": "createdb",
+        "request_example": {}
+      },
+      {
+        "path": "/",
+        "method": "GET",
+        "operation_id": "api_views.main.basic",
+        "summary": "VAmPI home",
+        "path_params": [],
+        "resource": "unknown",
+        "request_example": {}
+      },
+      {
+        "path": "/users/v1",
+        "method": "GET",
+        "operation_id": "api_views.users.get_all_users",
+        "summary": "Retrieves all users",
+        "path_params": [],
+        "resource": "user",
+        "request_example": {}
+      },
+      {
+        "path": "/users/v1/_debug",
+        "method": "GET",
+        "operation_id": "api_views.users.debug",
+        "summary": "Retrieves all details for all users",
+        "path_params": [],
+        "resource": "user",
+        "request_example": {}
+      },
+      {
+        "path": "/users/v1/register",
+        "method": "POST",
+        "operation_id": "api_views.users.register_user",
+        "summary": "Register new user",
+        "path_params": [],
+        "resource": "user",
+        "request_example": {
+          "username": "name1",
+          "password": "pass1",
+          "email": "user@tempmail.com"
+        }
+      },
+      {
+        "path": "/users/v1/login",
+        "method": "POST",
+        "operation_id": "api_views.users.login_user",
+        "summary": "Login to VAmPI",
+        "path_params": [],
+        "resource": "user",
+        "request_example": {
+          "username": "name1",
+          "password": "pass1"
+        }
+      },
+      {
+        "path": "/me",
+        "method": "GET",
+        "operation_id": "api_views.users.me",
+        "summary": "Retrieves currently logged in user",
+        "path_params": [],
+        "resource": "me",
+        "request_example": {}
+      },
+      {
+        "path": "/users/v1/{username}",
+        "method": "GET",
+        "operation_id": "api_views.users.get_by_username",
+        "summary": "Retrieves user by username",
+        "path_params": [
+          "username"
+        ],
+        "resource": "user",
+        "request_example": {}
+      },
+      {
+        "path": "/users/v1/{username}",
+        "method": "DELETE",
+        "operation_id": "api_views.users.delete_user",
+        "summary": "Deletes user by username (Only Admins)",
+        "path_params": [
+          "username"
+        ],
+        "resource": "user",
+        "request_example": {}
+      },
+      {
+        "path": "/users/v1/{username}/email",
+        "method": "PUT",
+        "operation_id": "api_views.users.update_email",
+        "summary": "Update users email",
+        "path_params": [
+          "username"
+        ],
+        "resource": "user",
+        "request_example": {
+          "email": "mail3@mail.com"
+        }
+      },
+      {
+        "path": "/users/v1/{username}/password",
+        "method": "PUT",
+        "operation_id": "api_views.users.update_password",
+        "summary": "Update users password",
+        "path_params": [
+          "username"
+        ],
+        "resource": "user",
+        "request_example": {
+          "password": "pass4"
+        }
+      },
+      {
+        "path": "/books/v1",
+        "method": "GET",
+        "operation_id": "api_views.books.get_all_books",
+        "summary": "Retrieves all books",
+        "path_params": [],
+        "resource": "book",
+        "request_example": {}
+      },
+      {
+        "path": "/books/v1",
+        "method": "POST",
+        "operation_id": "api_views.books.add_new_book",
+        "summary": "Add new book",
+        "path_params": [],
+        "resource": "book",
+        "request_example": {
+          "book_title": "book99",
+          "secret": "pass1secret"
+        }
+      },
+      {
+        "path": "/books/v1/{book_title}",
+        "method": "GET",
+        "operation_id": "api_views.books.get_by_title",
+        "summary": "Retrieves book by title along with secret",
+        "path_params": [
+          "book_title"
+        ],
+        "resource": "book",
+        "request_example": {}
+      }
+    ],
+    "transitions": [
+      {
+        "resource": "createdb",
+        "kind": "read",
+        "endpoint_key": "GET /createdb"
+      },
+      {
+        "resource": "unknown",
+        "kind": "read",
+        "endpoint_key": "GET /"
+      },
+      {
+        "resource": "user",
+        "kind": "read",
+        "endpoint_key": "GET /users/v1"
+      },
+      {
+        "resource": "user",
+        "kind": "read",
+        "endpoint_key": "GET /users/v1/_debug"
+      },
+      {
+        "resource": "user",
+        "kind": "create",
+        "endpoint_key": "POST /users/v1/register"
+      },
+      {
+        "resource": "user",
+        "kind": "create",
+        "endpoint_key": "POST /users/v1/login"
+      },
+      {
+        "resource": "me",
+        "kind": "read",
+        "endpoint_key": "GET /me"
+      },
+      {
+        "resource": "user",
+        "kind": "read",
+        "endpoint_key": "GET /users/v1/{username}"
+      },
+      {
+        "resource": "user",
+        "kind": "delete",
+        "endpoint_key": "DELETE /users/v1/{username}"
+      },
+      {
+        "resource": "user",
+        "kind": "update",
+        "endpoint_key": "PUT /users/v1/{username}/email"
+      },
+      {
+        "resource": "user",
+        "kind": "update",
+        "endpoint_key": "PUT /users/v1/{username}/password"
+      },
+      {
+        "resource": "book",
+        "kind": "read",
+        "endpoint_key": "GET /books/v1"
+      },
+      {
+        "resource": "book",
+        "kind": "create",
+        "endpoint_key": "POST /books/v1"
+      },
+      {
+        "resource": "book",
+        "kind": "read",
+        "endpoint_key": "GET /books/v1/{book_title}"
+      }
+    ]
+  },
+  "invariants": [
+    {
+      "resource": "user",
+      "endpoint_keys": [
+        "GET /users/v1/{username}",
+        "DELETE /users/v1/{username}",
+        "PUT /users/v1/{username}/email",
+        "PUT /users/v1/{username}/password"
+      ],
+      "kind": "ownership",
+      "limit": 1,
+      "statement": "Only the user who owns the account may read, update, or delete it",
+      "rationale": "The {username} path parameter identifies a per-instance user, but the handlers look up by username without comparing against the authenticated requester (resp['sub']), so ownership is not enforced.",
+      "confidence": 0.5
+    },
+    {
+      "resource": "book",
+      "endpoint_keys": [
+        "GET /books/v1/{book_title}"
+      ],
+      "kind": "ownership",
+      "limit": 1,
+      "statement": "Only the user who owns the book may read it",
+      "rationale": "get_by_title looks up the book by book_title alone (line 51) without filtering by the authenticated user, so any user can read another user's book.",
+      "confidence": 0.5
+    }
+  ],
+  "hypotheses": [
+    {
+      "resource": "user",
+      "target_invariant_statement": "Only the user who owns the account may read, update, or delete it",
+      "preconditions": [
+        "victim and attacker are both registered, authenticated users"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "actor": "victim",
+          "endpoint_key": "POST /users/v1/register",
+          "description": "victim registers an account",
+          "captures": null,
+          "uses": {},
+          "body": {
+            "username": "victim_user",
+            "password": "victim_pass",
+            "email": "victim@example.com"
+          },
+          "race_group": null
+        },
+        {
+          "step": 2,
+          "actor": "attacker",
+          "endpoint_key": "POST /users/v1/register",
+          "description": "attacker registers their own account",
+          "captures": null,
+          "uses": {},
+          "body": {
+            "username": "attacker_user",
+            "password": "attacker_pass",
+            "email": "attacker@example.com"
+          },
+          "race_group": null
+        },
+        {
+          "step": 3,
+          "actor": "attacker",
+          "endpoint_key": "GET /users/v1/{username}",
+          "description": "attacker reads victim's account details",
+          "captures": null,
+          "uses": {
+            "username": "step1.username"
+          },
+          "body": {},
+          "race_group": null
+        }
+      ],
+      "expected_violation": "attacker receives victim's account details (email etc.) despite not owning the account",
+      "confidence": 0.5
+    },
+    {
+      "resource": "user",
+      "target_invariant_statement": "Only the user who owns the account may read, update, or delete it",
+      "preconditions": [
+        "victim and attacker are both registered, authenticated users"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "actor": "victim",
+          "endpoint_key": "POST /users/v1/register",
+          "description": "victim registers an account",
+          "captures": null,
+          "uses": {},
+          "body": {
+            "username": "victim_user",
+            "password": "victim_pass",
+            "email": "victim@example.com"
+          },
+          "race_group": null
+        },
+        {
+          "step": 2,
+          "actor": "attacker",
+          "endpoint_key": "POST /users/v1/register",
+          "description": "attacker registers their own account",
+          "captures": null,
+          "uses": {},
+          "body": {
+            "username": "attacker_user",
+            "password": "attacker_pass",
+            "email": "attacker@example.com"
+          },
+          "race_group": null
+        },
+        {
+          "step": 3,
+          "actor": "attacker",
+          "endpoint_key": "DELETE /users/v1/{username}",
+          "description": "attacker deletes victim's account",
+          "captures": null,
+          "uses": {
+            "username": "step1.username"
+          },
+          "body": {},
+          "race_group": null
+        }
+      ],
+      "expected_violation": "attacker successfully deletes victim's account",
+      "confidence": 0.5
+    },
+    {
+      "resource": "book",
+      "target_invariant_statement": "Only the user who owns the book may read it",
+      "preconditions": [
+        "victim and attacker are both registered, authenticated users"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "actor": "victim",
+          "endpoint_key": "POST /books/v1",
+          "description": "victim creates a book with a secret",
+          "captures": null,
+          "uses": {},
+          "body": {
+            "book_title": "victim_book",
+            "secret": "victim_secret"
+          },
+          "race_group": null
+        },
+        {
+          "step": 2,
+          "actor": "attacker",
+          "endpoint_key": "GET /books/v1/{book_title}",
+          "description": "attacker reads victim's book by title",
+          "captures": null,
+          "uses": {
+            "book_title": "step1.book_title"
+          },
+          "body": {},
+          "race_group": null
+        }
+      ],
+      "expected_violation": "attacker receives victim's book including the secret",
+      "confidence": 0.5
+    },
+    {
+      "resource": "user",
+      "target_invariant_statement": "Only the user who owns the account may read, update, or delete it",
+      "preconditions": [
+        "victim and attacker are both registered, authenticated users"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "actor": "victim",
+          "endpoint_key": "POST /users/v1/register",
+          "description": "victim registers an account",
+          "captures": "username",
+          "uses": {},
+          "body": {
+            "username": "victimuser",
+            "password": "victimpass",
+            "email": "victim@example.com"
+          },
+          "race_group": null
+        },
+        {
+          "step": 2,
+          "actor": "attacker",
+          "endpoint_key": "POST /users/v1/login",
+          "description": "attacker logs in as themselves",
+          "captures": null,
+          "uses": {},
+          "body": {
+            "username": "attackeruser",
+            "password": "attackerpass"
+          },
+          "race_group": null
+        },
+        {
+          "step": 3,
+          "actor": "attacker",
+          "endpoint_key": "GET /users/v1/{username}",
+          "description": "attacker reads victim's account",
+          "captures": null,
+          "uses": {
+            "username": "step1.username"
+          },
+          "body": {},
+          "race_group": null
+        }
+      ],
+      "expected_violation": "attacker receives victim's account details",
+      "confidence": 0.5
+    },
+    {
+      "resource": "user",
+      "target_invariant_statement": "Only the user who owns the account may read, update, or delete it",
+      "preconditions": [
+        "victim and attacker are both registered, authenticated users"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "actor": "victim",
+          "endpoint_key": "POST /users/v1/register",
+          "description": "victim registers an account",
+          "captures": "username",
+          "uses": {},
+          "body": {
+            "username": "victimuser",
+            "password": "victimpass",
+            "email": "victim@example.com"
+          },
+          "race_group": null
+        },
+        {
+          "step": 2,
+          "actor": "attacker",
+          "endpoint_key": "POST /users/v1/login",
+          "description": "attacker logs in as themselves",
+          "captures": null,
+          "uses": {},
+          "body": {
+            "username": "attackeruser",
+            "password": "attackerpass"
+          },
+          "race_group": null
+        },
+        {
+          "step": 3,
+          "actor": "attacker",
+          "endpoint_key": "PUT /users/v1/{username}/email",
+          "description": "attacker changes victim's email",
+          "captures": null,
+          "uses": {
+            "username": "step1.username"
+          },
+          "body": {
+            "email": "attacker@example.com"
+          },
+          "race_group": null
+        }
+      ],
+      "expected_violation": "attacker successfully updates victim's email address",
+      "confidence": 0.5
+    },
+    {
+      "resource": "book",
+      "target_invariant_statement": "Only the user who owns the book may read it",
+      "preconditions": [
+        "victim and attacker are both registered, authenticated users"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "actor": "victim",
+          "endpoint_key": "POST /books/v1",
+          "description": "victim creates a book",
+          "captures": "book_title",
+          "uses": {},
+          "body": {
+            "book_title": "victimsecretbook",
+            "secret": "victimsecret"
+          },
+          "race_group": null
+        },
+        {
+          "step": 2,
+          "actor": "attacker",
+          "endpoint_key": "GET /books/v1/{book_title}",
+          "description": "attacker reads victim's book",
+          "captures": null,
+          "uses": {
+            "book_title": "step1.book_title"
+          },
+          "body": {},
+          "race_group": null
+        }
+      ],
+      "expected_violation": "attacker receives victim's book secret",
+      "confidence": 0.5
+    }
+  ],
+  "findings": [
+    {
+      "hypothesis_index": 0,
+      "invariant_statement": "Only the user who owns the account may read, update, or delete it",
+      "invariant_kind": "ownership",
+      "verdict": "invalid",
+      "reason": "step 3: step 1 does not capture 'username'",
+      "unsat_core": [],
+      "witness": null,
+      "smtlib": null,
+      "solve_time_ms": 0.069,
+      "replay": null,
+      "severity": "info"
+    },
+    {
+      "hypothesis_index": 1,
+      "invariant_statement": "Only the user who owns the account may read, update, or delete it",
+      "invariant_kind": "ownership",
+      "verdict": "invalid",
+      "reason": "step 3: step 1 does not capture 'username'",
+      "unsat_core": [],
+      "witness": null,
+      "smtlib": null,
+      "solve_time_ms": 0.028,
+      "replay": null,
+      "severity": "info"
+    },
+    {
+      "hypothesis_index": 2,
+      "invariant_statement": "Only the user who owns the book may read it",
+      "invariant_kind": "ownership",
+      "verdict": "invalid",
+      "reason": "step 2: step 1 does not capture 'book_title'",
+      "unsat_core": [],
+      "witness": null,
+      "smtlib": null,
+      "solve_time_ms": 0.017,
+      "replay": null,
+      "severity": "info"
+    },
+    {
+      "hypothesis_index": 3,
+      "invariant_statement": "Only the user who owns the account may read, update, or delete it",
+      "invariant_kind": "ownership",
+      "verdict": "sat",
+      "reason": null,
+      "unsat_core": [],
+      "witness": {
+        "actors": {
+          "victim": 2,
+          "attacker": 3
+        },
+        "instances": [
+          {
+            "id": "step1.username",
+            "resource": "user",
+            "created_at_step": 1,
+            "owner": "victim"
+          }
+        ],
+        "violating_steps": [
+          3
+        ],
+        "narrative": [
+          "step 3: attacker GET /users/v1/{username} on user step1.username, owned by victim (introduced at step 1)"
+        ],
+        "order": []
+      },
+      "smtlib": "; actors_distinct: named actors (victim, attacker) are distinct principals\n; init: no chain-introduced instance exists before step 1\n; step1: step 1: victim creates user step1.username, owned by victim\n; frame2: step 2: all other instances unchanged\n; pre3: step 3: step1.username must exist for attacker to read it\n; frame3: step 3: all other instances unchanged\n; violation: some governed access (step 3: attacker GET /users/v1/{username} on step1.username) is made by someone other than the instance's owner\n; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun |actor:attacker| () Int)\n(declare-fun |actor:victim| () Int)\n(declare-fun |exists:step1.username@0| () Bool)\n(declare-fun |owner:step1.username@1| () Int)\n(declare-fun |exists:step1.username@1| () Bool)\n(declare-fun |exists:step1.username@2| () Bool)\n(declare-fun |owner:step1.username@2| () Int)\n(declare-fun |exists:step1.username@3| () Bool)\n(declare-fun |owner:step1.username@3| () Int)\n(assert\n (and (distinct |actor:victim| |actor:attacker|) true))\n(assert\n (let (($x28 (not |exists:step1.username@0|)))\n (and $x28)))\n(assert\n (let (($x32 (= |owner:step1.username@1| |actor:victim|)))\n (and |exists:step1.username@1| $x32)))\n(assert\n (let (($x37 (= |exists:step1.username@2| |exists:step1.username@1|)))\n (let (($x35 (= |owner:step1.username@2| |owner:step1.username@1|)))\n (and (and $x35 $x37)))))\n(assert\n |exists:step1.username@2|)\n(assert\n (let (($x43 (= |exists:step1.username@3| |exists:step1.username@2|)))\n (let (($x41 (= |owner:step1.username@3| |owner:step1.username@2|)))\n (and (and $x41 $x43)))))\n(assert\n (or (and (distinct |actor:attacker| |owner:step1.username@2|) true)))\n(check-sat)\n",
+      "solve_time_ms": 26.794,
+      "replay": {
+        "outcome": "inconclusive",
+        "reason": "step 3 (attacker GET /users/v1/{username}): path param(s) username could not be resolved - an earlier step captured nothing, so the violating step never ran",
+        "base_url": "http://localhost:5000",
+        "steps": [
+          {
+            "step": 1,
+            "actor": "victim",
+            "method": "POST",
+            "url": "http://localhost:5000/users/v1/register",
+            "status": 200,
+            "elapsed_ms": 22.72,
+            "request_body": {
+              "username": "victimuser",
+              "password": "victimpass",
+              "email": "victim@example.com"
+            },
+            "response_excerpt": "{\"message\": \"Successfully registered. Login to receive an auth token.\", \"status\": \"success\"}",
+            "captured": {},
+            "error": null,
+            "race_group": null,
+            "started_offset_ms": null
+          },
+          {
+            "step": 2,
+            "actor": "attacker",
+            "method": "POST",
+            "url": "http://localhost:5000/users/v1/login",
+            "status": 200,
+            "elapsed_ms": 9.461,
+            "request_body": {
+              "username": "attackeruser",
+              "password": "attackerpass"
+            },
+            "response_excerpt": "{ \"status\": \"fail\", \"message\": \"Username does not exist\"}",
+            "captured": {},
+            "error": null,
+            "race_group": null,
+            "started_offset_ms": null
+          }
+        ],
+        "violating_steps": [],
+        "enforced_endpoints": []
+      },
+      "severity": "medium"
+    },
+    {
+      "hypothesis_index": 4,
+      "invariant_statement": "Only the user who owns the account may read, update, or delete it",
+      "invariant_kind": "ownership",
+      "verdict": "sat",
+      "reason": null,
+      "unsat_core": [],
+      "witness": {
+        "actors": {
+          "victim": 2,
+          "attacker": 3
+        },
+        "instances": [
+          {
+            "id": "step1.username",
+            "resource": "user",
+            "created_at_step": 1,
+            "owner": "victim"
+          }
+        ],
+        "violating_steps": [
+          3
+        ],
+        "narrative": [
+          "step 3: attacker PUT /users/v1/{username}/email on user step1.username, owned by victim (introduced at step 1)"
+        ],
+        "order": []
+      },
+      "smtlib": "; actors_distinct: named actors (victim, attacker) are distinct principals\n; init: no chain-introduced instance exists before step 1\n; step1: step 1: victim creates user step1.username, owned by victim\n; frame2: step 2: all other instances unchanged\n; pre3: step 3: step1.username must exist for attacker to update it\n; frame3: step 3: all other instances unchanged\n; violation: some governed access (step 3: attacker PUT /users/v1/{username}/email on step1.username) is made by someone other than the instance's owner\n; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun |actor:attacker| () Int)\n(declare-fun |actor:victim| () Int)\n(declare-fun |exists:step1.username@0| () Bool)\n(declare-fun |owner:step1.username@1| () Int)\n(declare-fun |exists:step1.username@1| () Bool)\n(declare-fun |exists:step1.username@2| () Bool)\n(declare-fun |owner:step1.username@2| () Int)\n(declare-fun |exists:step1.username@3| () Bool)\n(declare-fun |owner:step1.username@3| () Int)\n(assert\n (and (distinct |actor:victim| |actor:attacker|) true))\n(assert\n (let (($x28 (not |exists:step1.username@0|)))\n (and $x28)))\n(assert\n (let (($x32 (= |owner:step1.username@1| |actor:victim|)))\n (and |exists:step1.username@1| $x32)))\n(assert\n (let (($x37 (= |exists:step1.username@2| |exists:step1.username@1|)))\n (let (($x35 (= |owner:step1.username@2| |owner:step1.username@1|)))\n (and (and $x35 $x37)))))\n(assert\n |exists:step1.username@2|)\n(assert\n (let (($x43 (= |exists:step1.username@3| |exists:step1.username@2|)))\n (let (($x41 (= |owner:step1.username@3| |owner:step1.username@2|)))\n (and (and $x41 $x43)))))\n(assert\n (or (and (distinct |actor:attacker| |owner:step1.username@2|) true)))\n(check-sat)\n",
+      "solve_time_ms": 8.547,
+      "replay": {
+        "outcome": "inconclusive",
+        "reason": "step 3 (attacker PUT /users/v1/{username}/email): path param(s) username could not be resolved - an earlier step captured nothing, so the violating step never ran",
+        "base_url": "http://localhost:5000",
+        "steps": [
+          {
+            "step": 1,
+            "actor": "victim",
+            "method": "POST",
+            "url": "http://localhost:5000/users/v1/register",
+            "status": 200,
+            "elapsed_ms": 7.523,
+            "request_body": {
+              "username": "victimuser",
+              "password": "victimpass",
+              "email": "victim@example.com"
+            },
+            "response_excerpt": "{ \"status\": \"fail\", \"message\": \"User already exists. Please Log in.\"}",
+            "captured": {},
+            "error": null,
+            "race_group": null,
+            "started_offset_ms": null
+          },
+          {
+            "step": 2,
+            "actor": "attacker",
+            "method": "POST",
+            "url": "http://localhost:5000/users/v1/login",
+            "status": 200,
+            "elapsed_ms": 11.359,
+            "request_body": {
+              "username": "attackeruser",
+              "password": "attackerpass"
+            },
+            "response_excerpt": "{ \"status\": \"fail\", \"message\": \"Username does not exist\"}",
+            "captured": {},
+            "error": null,
+            "race_group": null,
+            "started_offset_ms": null
+          }
+        ],
+        "violating_steps": [],
+        "enforced_endpoints": []
+      },
+      "severity": "medium"
+    },
+    {
+      "hypothesis_index": 5,
+      "invariant_statement": "Only the user who owns the book may read it",
+      "invariant_kind": "ownership",
+      "verdict": "sat",
+      "reason": null,
+      "unsat_core": [],
+      "witness": {
+        "actors": {
+          "victim": 2,
+          "attacker": 3
+        },
+        "instances": [
+          {
+            "id": "step1.book_title",
+            "resource": "book",
+            "created_at_step": 1,
+            "owner": "victim"
+          }
+        ],
+        "violating_steps": [
+          2
+        ],
+        "narrative": [
+          "step 2: attacker GET /books/v1/{book_title} on book step1.book_title, owned by victim (introduced at step 1)"
+        ],
+        "order": []
+      },
+      "smtlib": "; actors_distinct: named actors (victim, attacker) are distinct principals\n; init: no chain-introduced instance exists before step 1\n; step1: step 1: victim creates book step1.book_title, owned by victim\n; pre2: step 2: step1.book_title must exist for attacker to read it\n; frame2: step 2: all other instances unchanged\n; violation: some governed access (step 2: attacker GET /books/v1/{book_title} on step1.book_title) is made by someone other than the instance's owner\n; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun |actor:attacker| () Int)\n(declare-fun |actor:victim| () Int)\n(declare-fun |exists:step1.book_title@0| () Bool)\n(declare-fun |owner:step1.book_title@1| () Int)\n(declare-fun |exists:step1.book_title@1| () Bool)\n(declare-fun |exists:step1.book_title@2| () Bool)\n(declare-fun |owner:step1.book_title@2| () Int)\n(assert\n (and (distinct |actor:victim| |actor:attacker|) true))\n(assert\n (let (($x28 (not |exists:step1.book_title@0|)))\n (and $x28)))\n(assert\n (let (($x32 (= |owner:step1.book_title@1| |actor:victim|)))\n (and |exists:step1.book_title@1| $x32)))\n(assert\n |exists:step1.book_title@1|)\n(assert\n (let (($x37 (= |exists:step1.book_title@2| |exists:step1.book_title@1|)))\n (let (($x35 (= |owner:step1.book_title@2| |owner:step1.book_title@1|)))\n (and (and $x35 $x37)))))\n(assert\n (or (and (distinct |actor:attacker| |owner:step1.book_title@1|) true)))\n(check-sat)\n",
+      "solve_time_ms": 9.36,
+      "replay": {
+        "outcome": "inconclusive",
+        "reason": "step 2 (attacker GET /books/v1/{book_title}): path param(s) book_title could not be resolved - an earlier step captured nothing, so the violating step never ran",
+        "base_url": "http://localhost:5000",
+        "steps": [
+          {
+            "step": 1,
+            "actor": "victim",
+            "method": "POST",
+            "url": "http://localhost:5000/books/v1",
+            "status": 200,
+            "elapsed_ms": 22.413,
+            "request_body": {
+              "book_title": "victimsecretbook",
+              "secret": "victimsecret"
+            },
+            "response_excerpt": "{\"message\": \"Book has been added.\", \"status\": \"success\"}",
+            "captured": {},
+            "error": null,
+            "race_group": null,
+            "started_offset_ms": null
+          }
+        ],
+        "violating_steps": [],
+        "enforced_endpoints": []
+      },
+      "severity": "medium"
+    }
+  ],
+  "tool": "ours",
+  "repeat": 2,
+  "build": "vulnerable",
+  "replay_base_url": null,
+  "seconds": 13.2
+}

@@ -141,3 +141,13 @@ def test_evaluation_budget_limits_allowance_and_stops(tmp_path, monkeypatch) -> 
     budget.record("c", 24.0)
     with pytest.raises(SystemExit):
         budget.allowance()
+
+
+def test_confirmed_finding_on_documented_non_bug_is_a_false_positive() -> None:
+    gt = {
+        "in_scope": GT["in_scope"],
+        "out_of_scope": [{"challenge": "public", "endpoints": ["GET /public/{id}"]}],
+    }
+    # Confirmed, but the endpoint is a documented non-bug: a false positive, not novel.
+    s = scoring.score_claims([scoring.Claim("GET /public/{}", "ownership", confirmed=True)], gt)
+    assert (s.novel, s.fp, s.precision) == (0, 1, 0.0)
