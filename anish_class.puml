@@ -1,0 +1,31 @@
+@startuml anish_module_class_diagram
+skinparam shadowing false
+skinparam DefaultFontSize 14
+skinparam class {
+  BackgroundColor #FAEEDA
+  BorderColor #854F0B
+  FontColor #633806
+  ArrowColor #854F0B
+}
+
+package "Module 3 — Hypothesis Generator" {
+  class Hypothesis {
+    steps: RequestStep[]
+    target_invariant: string
+    confidence: float
+    race_group: string
+    --
+    + encodes_to_z3(): bool
+  }
+}
+
+package "Module 4 — Symbolic Encoder" {
+  class SymbolicEncoder {
+    --
+    + encode(hypothesis, invariant): string
+  }
+}
+
+SymbolicEncoder ..> Hypothesis : encodes
+
+@enduml

@@ -1,0 +1,23 @@
+@startuml sakshi_module_activity_diagram
+skinparam shadowing false
+skinparam DefaultFontSize 14
+skinparam activity {
+  BackgroundColor #EEEDFE
+  BorderColor #534AB7
+  FontColor #3C3489
+  StartColor #534AB7
+  EndColor #534AB7
+  DiamondBackgroundColor #EEEDFE
+  DiamondBorderColor #534AB7
+}
+
+start
+:Receive ApplicationModel from Module 1 (Harshada);
+:Analyze per-resource ownership evidence;
+:Query LLM for candidate invariants;
+:Classify invariant kind (ownership / role-required / single-use);
+:Assign confidence score;
+:Emit Invariant list → Module 3 (Anish);
+stop
+
+@enduml

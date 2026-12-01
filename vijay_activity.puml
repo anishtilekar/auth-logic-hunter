@@ -1,0 +1,26 @@
+@startuml vijay_module_activity_diagram
+skinparam shadowing false
+skinparam DefaultFontSize 14
+skinparam activity {
+  BackgroundColor #E1F5EE
+  BorderColor #0F6E56
+  FontColor #085041
+  StartColor #0F6E56
+  EndColor #0F6E56
+  DiamondBackgroundColor #E1F5EE
+  DiamondBorderColor #0F6E56
+}
+
+start
+:Receive SMT-LIB script from Module 4 (Anish);
+:Run Z3 solve();
+if (SAT or UNSAT?) then (SAT)
+  :Extract concrete witness;
+  :Emit ProofResult → Module 6 (Harshada);
+else (UNSAT)
+  :Extract UNSAT reason;
+  :Feed counterexample back to Module 3 (Anish);
+endif
+stop
+
+@enduml

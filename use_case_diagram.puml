@@ -1,0 +1,70 @@
+@startuml auth_logic_hunter_use_case_diagram
+skinparam nodesep 20
+skinparam ranksep 55
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam DefaultFontSize 14
+skinparam ArrowFontSize 12
+skinparam usecase {
+  BackgroundColor<<core>> #E6F1FB
+  BorderColor<<core>> #185FA5
+  FontColor<<core>> #0C447C
+  BackgroundColor<<ext>> #FAEEDA
+  BorderColor<<ext>> #854F0B
+  FontColor<<ext>> #633806
+  BackgroundColor<<llm>> #EEEDFE
+  BorderColor<<llm>> #534AB7
+  FontColor<<llm>> #3C3489
+  BackgroundColor<<standalone>> #E1F5EE
+  BorderColor<<standalone>> #0F6E56
+  FontColor<<standalone>> #085041
+}
+
+actor "Security engineer" as SecurityEngineer
+actor "CI/CD pipeline" as CICD <<system>>
+
+rectangle {
+  usecase "Configure\nscan target" as UC1 <<core>>
+  usecase "Run\nvulnerability scan" as UC2 <<core>>
+  usecase "View findings\ndashboard" as UC11 <<standalone>>
+
+  usecase "Build application\nstate model" as UC3 <<core>>
+  usecase "Extract security\ninvariants" as UC4 <<core>>
+  usecase "Generate attack\nhypotheses" as UC5 <<core>>
+  usecase "Verify hypotheses\nwith solver" as UC6 <<core>>
+  usecase "Generate findings\nreport" as UC7 <<core>>
+
+  usecase "Query LLM\nfor reasoning" as UC8 <<llm>>
+  usecase "Refine hypothesis\nfrom counterexample" as UC10 <<ext>>
+  usecase "Replay proven\nexploit" as UC9 <<ext>>
+}
+
+actor "Target application" as TargetApp <<system>>
+actor "LLM service provider" as LLMProvider <<system>>
+
+' -- triggering actors sit above the system --
+SecurityEngineer -- UC1
+SecurityEngineer -- UC2
+SecurityEngineer -- UC11
+CICD -- UC2
+
+' -- include: base above, included step below --
+UC2 ..> UC3 : <<include>>
+UC2 ..> UC4 : <<include>>
+UC2 ..> UC5 : <<include>>
+UC2 ..> UC6 : <<include>>
+UC2 ..> UC7 : <<include>>
+UC4 ..> UC8 : <<include>>
+UC5 ..> UC8 : <<include>>
+
+' -- extend: written reversed so the extension sits below, arrow still points at the base --
+UC5 <.. UC10 : <<extend>>\n(on UNSAT)
+UC6 <.. UC9 : <<extend>>\n(on SAT)
+
+' -- external system actors sit below the system --
+UC3 -- TargetApp
+UC9 -- TargetApp
+UC8 -- LLMProvider
+
+@enduml

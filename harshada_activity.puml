@@ -1,0 +1,27 @@
+@startuml harshada_module_activity_diagram
+skinparam shadowing false
+skinparam DefaultFontSize 14
+skinparam activity {
+  BackgroundColor #EEF2F0
+  BorderColor #365B6D
+  FontColor #365B6D
+  StartColor #365B6D
+  EndColor #365B6D
+  DiamondBackgroundColor #EEF2F0
+  DiamondBorderColor #365B6D
+}
+
+start
+:Receive OpenAPI Spec + Source Code;
+:Run tree-sitter / Joern Parsing;
+:Extract Ownership Evidence;
+:Emit State Model → Stage 2 (Anish);
+
+partition "Module 6 — Replay / PoC Engine" {
+  :Receive Z3 Witness from Stage 5 (Vijay);
+  :Fire Proven Request Sequence;
+  :Capture Evidence → Finding;
+}
+stop
+
+@enduml

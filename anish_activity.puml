@@ -1,0 +1,36 @@
+@startuml anish_module_activity_diagram
+skinparam shadowing false
+skinparam DefaultFontSize 14
+skinparam activity {
+  BackgroundColor #FAEEDA
+  BorderColor #854F0B
+  FontColor #633806
+  StartColor #854F0B
+  EndColor #854F0B
+  DiamondBackgroundColor #FAEEDA
+  DiamondBorderColor #854F0B
+}
+
+start
+:Receive Invariants from Module 2 (Sakshi);
+:Prioritize lower-confidence ownership invariants;
+
+partition "Module 3 — Hypothesis Generator" {
+  :Query LLM for sequential attack chain;
+  :Query LLM for concurrent race pair (single_use invariants);
+  :Assign race_group + confidence;
+  :Emit Hypothesis list;
+}
+
+partition "Module 4 — Symbolic Encoder" {
+  :Encode target invariant as SMT constraint;
+  :Encode hypothesis steps as SMT assertions;
+  if (race_group present?) then (yes)
+    :Add interleaving variable;
+  else (no)
+  endif
+  :Emit SMT-LIB script → Module 5 (Vijay);
+}
+stop
+
+@enduml

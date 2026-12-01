@@ -1,0 +1,27 @@
+@startuml vijay_module_class_diagram
+skinparam shadowing false
+skinparam DefaultFontSize 14
+skinparam class {
+  BackgroundColor #E1F5EE
+  BorderColor #0F6E56
+  FontColor #085041
+  ArrowColor #0F6E56
+}
+
+package "Module 5 — Z3 Verification Engine" {
+  class Z3Solver {
+    --
+    + solve(smt_lib): ProofResult
+    + extract_witness()
+  }
+
+  class ProofResult {
+    verdict: enum <SAT, UNSAT>
+    witness: WitnessTrace
+    unsat_core: string
+  }
+}
+
+Z3Solver ..> ProofResult : produces
+
+@enduml

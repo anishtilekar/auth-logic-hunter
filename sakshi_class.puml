@@ -1,0 +1,25 @@
+@startuml sakshi_module_class_diagram
+skinparam shadowing false
+skinparam DefaultFontSize 14
+skinparam class {
+  BackgroundColor #EEEDFE
+  BorderColor #534AB7
+  FontColor #3C3489
+  ArrowColor #534AB7
+}
+
+package "Module 2 — Invariant Extractor" {
+  class Invariant {
+    kind: enum
+    statement: string
+    confidence: float
+  }
+
+  class LLMClient {
+    + call_structured(prompt): result
+  }
+}
+
+LLMClient ..> Invariant : produces
+
+@enduml

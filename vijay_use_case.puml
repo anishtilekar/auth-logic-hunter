@@ -1,0 +1,35 @@
+@startuml vijay_module_use_case_diagram
+skinparam nodesep 20
+skinparam ranksep 55
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam DefaultFontSize 14
+skinparam ArrowFontSize 12
+skinparam usecase {
+  BackgroundColor<<m5>> #E1F5EE
+  BorderColor<<m5>> #0F6E56
+  FontColor<<m5>> #085041
+}
+
+actor "SMT-LIB Encoding\n(from Module 4)" as SmtLib <<system>>
+actor "Hypothesis Generator\n(Module 3)" as HypoGen <<system>>
+actor "Replay Engine\n(Module 6)" as ReplayEngine <<system>>
+
+rectangle "Z3 Verification Engine" {
+  usecase "Load SMT-LIB\nScript" as UC1 <<m5>>
+  usecase "Run Z3\nSolver" as UC2 <<m5>>
+  usecase "Extract Concrete\nWitness" as UC3 <<m5>>
+  usecase "Extract UNSAT\nReason" as UC4 <<m5>>
+  usecase "Feed Counterexample\nBack to Hypothesis Gen" as UC5 <<m5>>
+}
+
+SmtLib -- UC1
+UC1 ..> UC2 : <<include>>
+UC2 <.. UC3 : <<extend>>\n(on SAT)
+UC2 <.. UC4 : <<extend>>\n(on UNSAT)
+UC4 ..> UC5 : <<include>>
+UC5 -- HypoGen
+UC3 -- ReplayEngine
+
+@enduml

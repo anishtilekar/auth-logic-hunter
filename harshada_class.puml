@@ -1,0 +1,38 @@
+@startuml harshada_module_class_diagram
+skinparam shadowing false
+skinparam DefaultFontSize 14
+skinparam class {
+  BackgroundColor #EEF2F0
+  BorderColor #365B6D
+  FontColor #365B6D
+  ArrowColor #365B6D
+}
+
+package "Module 1 — State-Model Builder" {
+  class ApplicationModel {
+    resources: Resource[]
+    endpoints: Endpoint[]
+    transitions: StateTransition[]
+    --
+    + get_bola_resources()
+  }
+}
+
+package "Module 6 — Replay / PoC Engine" {
+  class ReplayEngine {
+    target: Run
+    witness: ProofResult
+    --
+    + execute(witness): Finding
+  }
+
+  class Finding {
+    proof_result: ProofResult
+    replay_outcome: enum
+    evidence: JSON
+  }
+}
+
+ReplayEngine --> Finding : produces
+
+@enduml

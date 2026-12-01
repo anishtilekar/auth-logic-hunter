@@ -1,0 +1,409 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{Neurosymbolic Detection of Authorization and\\ Business-Logic Flaws in Web APIs: A Survey of\\ LLM-Based and Formal-Verification Approaches}
+
+% Four co-authors sharing one affiliation. Replace the institution, city
+% and e-mail lines with your real values. Do NOT start any of these lines
+% with a square bracket: a line beginning with [ directly after \\ is read
+% by LaTeX as the optional length argument of \\ and breaks the build.
+\author{
+\IEEEauthorblockN{Anish Tilekar, Harshada Deshmukh, Vijay Talsangi, and Sakshi Sharma}
+\IEEEauthorblockA{\textit{Department of Computer Science and Engineering}\\
+\textit{Your Institution Name}\\
+City, Country\\
+anishtilekarbackup@gmail.com}
+}
+
+\maketitle
+
+\begin{abstract}
+Authorization and business-logic defects are the residual class of web
+vulnerabilities that neither signature scanners nor coverage-driven fuzzers
+reliably reach: the offending request is syntactically well formed, and becomes
+a violation only once the application's intended access policy is taken into
+account. Since 2024, two research lines have approached this problem from
+opposite directions --- large language models (LLMs), which recover the implicit
+semantics of an endpoint but return unsound and poorly calibrated verdicts, and
+solver-backed formal analysis, which is sound but needs a specification that
+nobody writes. This paper surveys 45 works, mostly published between 2024 and
+2026, organised into six themes: classical program analysis for logic flaws;
+LLM-based detection and its measured reasoning ceiling; authorization and
+access-control policy analysis; business-logic reasoning evidence from the
+smart-contract domain; neurosymbolic pipelines coupling LLMs to static analysers
+and SMT solvers; and agentic exploitation, proof-of-concept validation and
+benchmarking. We compare representative systems by method, evaluation target,
+principal finding and limitation, and argue that the field is converging on a
+division of labour in which the model proposes candidate invariants and attack
+hypotheses while a symbolic engine decides them. We then identify gaps this
+convergence has not closed, including the absence of multi-step and
+concurrency-aware benchmarks, the unmeasured soundness of the
+natural-language-to-logic translation step, and the scarcity of end-to-end
+validated exploits for authorization defects.
+\end{abstract}
+
+\begin{IEEEkeywords}
+authorization vulnerabilities, broken object level authorization, business logic
+flaws, large language models, neurosymbolic analysis, SMT solving, API security
+testing
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Web APIs enforce authorization through code scattered across controllers,
+middleware and database queries rather than through a single declarative
+artefact. A request that omits an ownership check is therefore not malformed in
+any observable way; it is a legal HTTP message whose only defect is that the
+application had no business honouring it. This is the defining difficulty of
+\emph{broken object level authorization} (BOLA) and of the wider family of
+business-logic flaws to which it belongs. Analysis of more than a hundred
+bug-bounty disclosures shows that these defects persist in production long after
+injection and memory-safety classes have been brought under control by tooling,
+and that they fragment into structurally distinct sub-families rather than
+forming one pattern a scanner could match \cite{kaur2026bola}. Reframing BOLA
+under zero-trust assumptions leads to a compatible conclusion: the vulnerability
+is a property of the relationship between a subject, an object and an intended
+policy, not of any single request \cite{wu2025rethinking}.
+
+Both dominant detection paradigms consequently fall short in a predictable way.
+Pattern- and taint-based static analysis must know which check is missing, but
+the specification that would say so is exactly what the codebase fails to
+record; the classical response was to infer the expected check from structural
+regularities in the program itself \cite{son2011rolecast}. Black-box API fuzzing
+instead needs a signal separating a successful attack from a successful request,
+and stateful fuzzers historically used status codes and code coverage as that
+signal \cite{atlidakis2019restler} --- neither of which fires when an
+unauthorised read returns \texttt{200 OK}.
+
+Large language models changed the economics of the first problem. A model can
+read an endpoint handler and state, in English, that the returned order should
+belong to the authenticated user, an inference that previously required manual
+annotation. What it cannot do is decide whether that statement holds over all
+reachable states, and recent evaluation work shows that asking it to try yields
+confident but unreliable verdicts. Symbolic reasoning supplies the missing
+decision procedure, and SMT solvers such as Z3 \cite{demoura2008z3} have long
+discharged such obligations once they are stated formally. The question
+organising the recent literature is therefore not whether to use LLMs or formal
+methods, but how to partition the work between them.
+
+\textbf{Scope and contribution.} This survey covers detection of authorization
+and business-logic defects in web APIs and comparable transactional systems,
+with emphasis on hybrid neurosymbolic designs. We deliberately include the
+smart-contract literature, currently the only sub-field where LLM-driven
+business-logic detection has been evaluated against a large corpus of confirmed
+logic bugs. We (i) organise 45 works into six themes and synthesise their shared
+design decisions rather than describing them serially; (ii) compare
+representative systems along uniform axes; and (iii) derive research gaps
+traceable to limitations reported in the reviewed work. Memory-safety detection,
+malware analysis and network intrusion detection are out of scope.
+
+\section{Review Methodology}
+
+We searched IEEE Xplore, the ACM Digital Library, SpringerLink, ScienceDirect
+and arXiv, supplemented by forward and backward citation chasing through Google
+Scholar. Queries combined a vulnerability term (\emph{broken object level
+authorization}, \emph{IDOR}, \emph{access control}, \emph{business logic
+vulnerability}, \emph{race condition}, \emph{TOCTOU}) with a technique term
+(\emph{large language model}, \emph{LLM agent}, \emph{neurosymbolic},
+\emph{SMT}, \emph{symbolic execution}, \emph{invariant generation},
+\emph{REST API fuzzing}), and were run between July and September 2026.
+
+A work was included if it (a) targeted detection, verification or exploitation
+of logic-dependent security defects, or (b) measured LLM capability on a task
+such detection depends on, such as specification generation, invariant synthesis
+or false-positive triage. We excluded position papers without evaluation, work
+confined to syntactic vulnerability classes, and duplicate preprint/venue pairs,
+citing the archival version where one exists. Priority was given to 2024--2026
+publications; of the 45 references, 41 fall in that window. Four older works are
+retained because they define vocabulary the recent literature reuses: the Z3
+solver \cite{demoura2008z3}, role-based inference of missing security checks
+\cite{son2011rolecast}, stateful REST fuzzing \cite{atlidakis2019restler}, and
+SMT-based RBAC verification \cite{pahuja2023selinux}. Every bibliographic record
+was checked against the publisher record or the arXiv metadata API; entries that
+could not be confirmed were discarded.
+
+\section{Literature Review}
+
+\subsection{Classical Program Analysis for Logic and Authorization Flaws}
+
+The pre-LLM literature established the framing recent work inherits. RoleCast
+\cite{son2011rolecast} observes that an application's own structure encodes its
+policy: if most handlers reachable by a role perform a given check, those
+omitting it are suspicious. This is statistical specification inference, and
+its weakness --- a consistently missing check is invisible --- is one that
+LLM-based inference inherits in a different form. RESTler
+\cite{atlidakis2019restler} has demonstrated that testing REST APIs requires
+considering sequences of requests instead of individual requests, thus
+introducing the producer-consumer dependency analysis which was later refined
+by coverage-based fuzzing \cite{rooijakkers2026wuppiefuzz}. The contribution
+made by the formal branch lies in the production of the opposite trade-off: SMT
+encoding determines reachability accurately from a policy
+\cite{pahuja2023selinux}. Together, these lines of work reveal the gap which
+creates an impetus for neurosymbolic work: there can be inference without any
+decision procedure but a decision procedure without inference cannot take any
+decision either.
+
+\subsection{LLM-Based Detection and Its Reasoning Ceiling}
+
+The survey literature of 2024--2026 presents with surprising consistency. The
+systematic reviews \cite{zhou2025llmvdr,kaniewski2025slr}
+and overall software-security survey of Sheng \emph{et al.}
+\cite{sheng2025llmsoftsec} agree that LLMs surpass earlier learned detectors on
+function-level benchmarks, that fine-tuning helps less than retrieval context
+construction, and that reported gains diminish substantially at repository
+scale. Tamberg and Bahsi \cite{tamberg2025harnessing} report that the
+prompting strategy and code granularity have a bigger impact than model
+family, which complicates the claim that a given model ``detects'' a given
+vulnerability class.
+
+A second strand investigates whether the models reason or pattern match.
+LLM4Vuln \cite{sun2024llm4vuln} decouples knowledge retrieval from reasoning,
+showing that much of apparent capability is recall of similar code rather than
+analysis of the code at hand. Huang \emph{et al.} \cite{huang2026semantictrap}
+refine this into a semantic trap: fine-tuned models latch onto surface
+features correlated with vulnerability labels and degrade when those features
+are perturbed while the defect is preserved. Independent evaluations of
+vulnerability reasoning \cite{lu2026reasoning} and the critical synthesis of
+Li \emph{et al.} \cite{li2025everything} concur, the latter arguing that much
+reported progress is an artefact of dataset construction. The constructive
+response provides the missing scaffold, explicitly conditioning detection on
+security specifications so the model reasons about a stated requirement
+rather than about code appearance \cite{zhu2026vulinstruct}. This is the same
+approach neurosymbolic systems take one step earlier, and it
+disproportionately impacts logic flaws, where no surface feature exists to
+latch onto.
+
+\subsection{Authorization and Access-Control Policy Analysis}
+
+Work aimed directly at authorization splits on what it takes as input. Where a
+policy exists, analysis can be made rigorous: SMT encoding of RBAC policies
+\cite{pahuja2023selinux} and neurosymbolic characterisation of access-control
+policies \cite{vatsa2026neurosymbolic} both reduce policy questions to
+constraint solving, the latter using learned components to summarise policy
+behaviour while retaining symbolic guarantees on the answers. Where none
+exists, the input must be the interface description or the code. Santos Filho
+\emph{et al.} \cite{santosfilho2025bola} transform OpenAPI specifications into
+coloured Petri nets and report BOLA detection accuracy above 95\% on their
+scenarios --- a strong result that nonetheless assumes the specification
+faithfully describes object ownership, which is exactly what fails in
+practice. Sahin \emph{et al.} \cite{sahin2026restfuzz} instead extend a
+white-box REST fuzzer with explicit access-policy violation oracles, removing
+the status-code blindness noted above but requiring the tester to declare the
+policy. Empirical taxonomies of real disclosures \cite{kaur2026bola} and the
+zero-trust reframing \cite{wu2025rethinking} suggest why both under-report:
+many field BOLA instances involve multi-step flows or indirect object
+references that no single-request oracle observes.
+
+\subsection{Business-Logic Reasoning: Evidence from Smart Contracts}
+
+Smart contracts are the closest available proxy for web business logic, with
+the advantage of confirmed ground truth. LogicScan \cite{gao2026logicscan}
+states the problem in transferable terms: business-logic vulnerabilities arise
+from missing or incorrectly enforced invariants tied to protocol semantics,
+and are therefore invisible to detectors built around fixed bug patterns.
+PropertyGPT \cite{liu2025propertygpt} responds with retrieval-augmented
+generation of formal properties discharged by a verifier --- the canonical
+neurosymbolic architecture, in which the model supplies candidate
+specifications and the verifier supplies the verdict. The most sobering of
+all is the evaluation by Bartoletti \emph{et al.} \cite{bartoletti2026oracles},
+which assesses frontier models as verification oracles for Solidity and finds
+that apparent reasoning ability does not cleanly transfer to deciding whether
+a contract satisfies a property. With agentic auditing systems such as
+LLM-SmartAudit \cite{wei2024smartaudit}, the picture is that LLMs are markedly
+better at proposing what should hold than at deciding whether it does --- an
+asymmetry arguing for keeping the decision step symbolic.
+
+\subsection{Neurosymbolic Pipelines: Models Coupled to Analysers and Solvers}
+
+The largest group of recent systems couples an LLM to a conventional analysis
+engine, differing mainly in the direction information flows. In the
+model-informs-analyser direction, IRIS \cite{li2024iris} has an LLM infer
+taint specifications and contextual judgements that a static analyser applies
+at whole-repository scale, reporting more true positives and a lower
+false-discovery rate than the analyser alone; MoCQ \cite{li2025mocq} extends
+this by synthesising reusable query patterns rather than per-case
+annotations. In the analyser-informs-model direction, ZeroFalse
+\cite{iranmanesh2025zerofalse} and the path-feasibility work of Du \emph{et
+al.} \cite{du2025pathfeasibility} use the model to triage alerts a sound
+analyser has already produced, turning an unsound classifier into a precision
+filter over a sound over-approximation. SAILOR \cite{shafiuzzaman2026sailor}
+closes the loop by having the model synthesise harnesses and stubs while
+symbolic execution performs detection, with compiler and solver feedback
+driving refinement. Comparative evaluation of agents on false-positive
+filtering \cite{xiong2026sifting} shows that triage is where current models
+are most dependable, in line with the proposer/decider asymmetry found in the
+contract literature. The recurring structural lesson is that the solver or
+analyser must remain the authority on correctness; where model output is
+trusted directly, precision collapses.
+
+\subsection{Specification and Invariant Autoformalization}
+
+A neurosymbolic detector is only as good as its translation from informal
+intent to formal constraint, a step with its own literature. SpecGen
+\cite{ma2024specgen} generates formal program specifications with LLMs and
+mutation-based repair; hybrid loop-invariant frameworks \cite{bharti2025loopinv}
+perform a generate-and-check loop in which Z3 counterexamples are returned as
+repair hints, reporting full coverage of the Code2Inv benchmark against a
+previous best of 107 of 133 cases. King \emph{et al.} \cite{king2025wpinv}
+obtain a similar result by structuring generation around
+weakest-precondition reasoning instead of free-form prompting. The
+counterexample-guided pattern shared by all three matters for security work
+precisely because it turns the model's unreliability from a correctness issue
+into a termination issue: a wrong invariant is rejected by the solver and
+only a verified one survives. On the natural-language side, the
+automated-reasoning service of An \emph{et al.} \cite{an2025neurosymbolic}
+formalises natural-language policies and validates statements against them
+with reported soundness above 99\%, and neuro-symbolic compliance analysis
+\cite{hsia2026compliance} applies the same LLM-to-SMT translation to statutory
+text. Neither is a security system, but both provide the component an
+authorization-invariant extractor needs, and both report that residual error
+concentrates in the translation rather than the solving step.
+
+\subsection{Agentic Exploitation, Validation and Benchmarks}
+
+The final theme concerns what happens after a candidate finding is produced;
+both multi-agent penetration-testing systems \cite{david2025mapt} and
+capability studies distinguishing reconnaissance from exploitation
+\cite{yu2026decoupling} report that agents are substantially stronger at
+discovery than reliable exploitation, with failures concentrated in
+multi-step flows requiring state to be carried across requests. Liu \emph{et
+al.} \cite{liu2025reproduction} quantify this, finding agents tasked to
+reproduce known web vulnerabilities only succeed across a minority of cases
+even with the advisory in hand. SmartPoC \cite{chen2026smartpoc} demonstrates
+the value of demanding executable, validated proofs of concept rather than
+textual claims and is the strongest available response to LLM false
+positives. Benchmarks have followed suit: CVE-Bench \cite{zhu2025cvebench}
+evaluates agents on real critical-severity web CVEs in a sandbox and finds the
+best framework resolving roughly 13\% of them, while SEC-bench
+\cite{lee2025secbench} automates construction of realistic security tasks.
+Finally, for sequence-dependent behaviour, evaluations of LLMs on sequential
+API calls \cite{huang2025seqapi}, service-level integration test generation
+\cite{pan2026saint} and multi-agent RESTful test systems \cite{han2025mastest}
+all report that long dependency chains, not individual request synthesis, are
+the limiting factor. Concurrency-dependent logic flaws are the extreme case:
+empirical study of web race-condition exploitation shows exploitability
+varying with latency and dataset size in ways a single-request oracle cannot
+model \cite{loi2026race}, and protocol-level analysis shows HTTP/3 altering
+the timing envelope without removing the underlying TOCTOU exposure
+\cite{nasiri2026quicer}.
+
+\section{Comparative Analysis}
+
+Table~\ref{tab:compare} compares representative systems across the six themes.
+Two patterns stand out. First, every system reporting high precision either
+retains a symbolic decision step or validates findings by execution; those
+relying on model judgement alone report low precision, or precision only on
+curated data. Second, evaluation targets are almost disjoint --- contract
+corpora, Java repositories, CVE sandboxes, invariant benchmarks --- so no two
+numbers in the table are directly comparable, which is itself a finding.
+
+\begin{table*}[t]
+\centering
+\caption{Comparison of representative approaches across the six reviewed themes.}
+\label{tab:compare}
+\scriptsize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}p{0.8cm}p{0.5cm}p{2.9cm}p{2.5cm}p{3.9cm}p{3.9cm}@{}}
+\toprule
+\textbf{Ref.} & \textbf{Year} & \textbf{Method / technique} & \textbf{Target / data} & \textbf{Key finding} & \textbf{Main limitation} \\
+\midrule
+\cite{son2011rolecast} & 2011 & Role-based inference of missing checks & PHP/JSP web applications & Program structure alone exposes omitted checks & Blind to checks missing everywhere; no object ownership \\
+\cite{santosfilho2025bola} & 2025 & OpenAPI to coloured Petri net transformation & REST APIs with OpenAPI specs & BOLA detection above 95\% on studied scenarios & Assumes the spec encodes ownership semantics \\
+\cite{sahin2026restfuzz} & 2026 & White-box fuzzing with access-policy oracles & REST APIs (EvoMaster setting) & Policy oracles surface violations coverage misses & Requires a manually declared access policy \\
+\cite{li2024iris} & 2024 & LLM-inferred taint specs + static analysis & Java repositories & Neurosymbolic analysis beats the analyser alone & Taint framing cannot express multi-step intent \\
+\cite{shafiuzzaman2026sailor} & 2026 & LLM harness synthesis + symbolic execution & C/C++ vulnerability discovery & Solver feedback makes LLM harnesses usable & Scales poorly to long stateful sequences \\
+\cite{liu2025propertygpt} & 2025 & Retrieval-augmented property generation & Solidity smart contracts & Generated properties are dischargeable by a verifier & Quality depends on retrieval corpus coverage \\
+\cite{gao2026logicscan} & 2026 & LLM-driven business-logic invariant analysis & Smart-contract protocols & Logic bugs stem from unstated invariants & No solver-backed guarantee on reported violations \\
+\cite{bartoletti2026oracles} & 2026 & Frontier LLMs as verification oracles & Solidity property checking & Reasoning ability does not yield sound verdicts & Confirms models should propose, not decide \\
+\cite{bharti2025loopinv} & 2025 & LLM + Z3 counterexample-guided invariant loop & Code2Inv benchmark & Solver feedback lifts coverage to 133/133 & Benchmark programs far simpler than API state \\
+\cite{an2025neurosymbolic} & 2025 & NL-to-logic autoformalization + symbolic check & Natural-language policies & Soundness above 99\% on policy validation & Residual error sits in the translation step \\
+\cite{zhu2025cvebench} & 2025 & Sandboxed agent exploitation benchmark & Real critical-severity web CVEs & Best agent framework resolves about 13\% & Few multi-step authorization or race targets \\
+\cite{loi2026race} & 2026 & Empirical study of web race-condition exploits & Live web applications & Exploitability varies with latency and data volume & Measurement study; no detection technique \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Research Gaps and Future Directions}
+
+\textbf{Multi-step and concurrency-aware evaluation is missing.} Benchmarks are
+dominated by single-request or single-function tasks
+\cite{zhu2025cvebench,lee2025secbench}, while field evidence says real
+authorization defects are sequence- and timing-dependent
+\cite{kaur2026bola,loi2026race,nasiri2026quicer}, and agent studies confirm that
+long dependency chains are where performance degrades
+\cite{yu2026decoupling,huang2025seqapi}. A benchmark of multi-step BOLA and
+race-condition targets with verified ground truth would let the community
+measure the case that matters.
+
+\textbf{The translation step is unmeasured.} Neurosymbolic detectors depend on
+converting informal intent into constraints, and both the autoformalization
+\cite{an2025neurosymbolic,hsia2026compliance} and specification-generation
+\cite{ma2024specgen} literatures report that this is where residual error lives.
+No reviewed work reports precision and recall of invariant extraction for
+authorization policies separately from end-to-end detection, so a missed
+vulnerability cannot be attributed to a bad invariant or a bad encoding.
+
+\textbf{Evidence, not verdicts.} The most reliable answer to LLM false positives
+is to demand something checkable: a solver model, or an executed proof of
+concept \cite{chen2026smartpoc,shafiuzzaman2026sailor}. Outside the contract
+domain, almost no authorization-focused system validates findings by replaying
+the attack against a running target, and reproduction studies show this step is
+hard \cite{liu2025reproduction}.
+
+\textbf{Cost, determinism and reproducibility.} Agentic pipelines invoke models
+many times per target \cite{david2025mapt,han2025mastest}, making results
+sensitive to sampling and model version; surveys note that reported gains are
+often not reproducible across model releases
+\cite{tamberg2025harnessing,li2025everything}. Solver-backed designs partly
+mitigate this, since a counterexample is a stable artefact, but no reviewed
+system reports variance across repeated runs.
+
+\textbf{Explainability and generalization.} Specification-conditioned detection
+\cite{zhu2026vulinstruct} and the semantic-trap analysis
+\cite{huang2026semantictrap,sun2024llm4vuln} together suggest a finding is
+actionable only when the invariant it violates is stated explicitly. Systems
+emitting a violated invariant plus a witness are inherently more explainable
+than those emitting a confidence score, and this property has not been evaluated
+directly.
+
+\textbf{Scalability of symbolic encoding.} SMT-based policy analysis is exact but
+grows with the state space \cite{pahuja2023selinux,vatsa2026neurosymbolic};
+encoding whole-application state for multi-step reasoning without abstraction
+blow-up remains open, and no reviewed hybrid system reports solving time on
+realistic API state models.
+
+\section{Conclusion}
+
+Across 45 reviewed works a consistent architecture has emerged for the hardest
+class of web vulnerabilities. Language models are now good enough to recover the
+implicit authorization intent of code that was never formally specified, which
+is genuinely new capability; they are not good enough to decide whether that
+intent is violated, and the evaluation literature of 2025--2026 is unusually
+unanimous on this point. The systems performing best in the reviewed work
+respect that division: the model proposes invariants, properties or attack
+hypotheses, and a static analyser, symbolic executor or SMT solver decides them,
+with counterexamples fed back as repair signal. What the field has not yet built
+is an instance of this architecture aimed squarely at multi-step and
+concurrency-dependent authorization flaws, evaluated on a benchmark containing
+them, and validated by replaying the resulting exploit against a live target.
+Closing that gap, and separately measuring the natural-language-to-constraint
+translation on which it depends, is on this evidence the most consequential next
+step.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

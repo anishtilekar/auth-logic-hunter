@@ -1,0 +1,34 @@
+@startuml sakshi_module_use_case_diagram
+skinparam nodesep 20
+skinparam ranksep 55
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam DefaultFontSize 14
+skinparam ArrowFontSize 12
+skinparam usecase {
+  BackgroundColor<<m2>> #EEEDFE
+  BorderColor<<m2>> #534AB7
+  FontColor<<m2>> #3C3489
+}
+
+actor "ApplicationModel\n(from Module 1)" as AppModel <<system>>
+actor "LLM Provider" as LLMProvider <<system>>
+
+rectangle "Invariant Extractor" {
+  usecase "Analyze Resource &\nEndpoint Evidence" as UC1 <<m2>>
+  usecase "Query LLM for\nInvariant Candidates" as UC2 <<m2>>
+  usecase "Classify Invariant Kind\n(ownership / role / single-use)" as UC3 <<m2>>
+  usecase "Assign Confidence\nScore" as UC4 <<m2>>
+  usecase "Emit Invariant\nRecords" as UC5 <<m2>>
+}
+
+AppModel -- UC1
+UC2 -- LLMProvider
+
+UC1 ..> UC2 : <<include>>
+UC2 ..> UC3 : <<include>>
+UC3 ..> UC4 : <<include>>
+UC4 ..> UC5 : <<include>>
+
+@enduml
