@@ -5,6 +5,36 @@
       "run": "smoke-seeded-race",
       "cost_inr": 0.4806,
       "ok": true
+    },
+    {
+      "run": "ours-seeded-race-1",
+      "cost_inr": 0.4846,
+      "ok": true
+    },
+    {
+      "run": "ours-seeded-authz-1",
+      "cost_inr": 1.0764,
+      "ok": true
+    },
+    {
+      "run": "ours-vampi-1",
+      "cost_inr": 0.7456,
+      "ok": true
+    },
+    {
+      "run": "llm-seeded-race-1",
+      "cost_inr": 0.1489,
+      "ok": true
+    },
+    {
+      "run": "llm-seeded-authz-1",
+      "cost_inr": 0.2649,
+      "ok": true
+    },
+    {
+      "run": "llm-vampi-1",
+      "cost_inr": 0.3365,
+      "ok": true
     }
   ]
 }

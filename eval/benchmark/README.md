@@ -36,6 +36,22 @@ Two of four targets are not ours. For those, the labels come from reading someon
 - **VAmPI V2 (password change of another user): not found.** Z3 returns `unsat` with the reason "no step touches an endpoint governed by the invariant". The model cannot express a victim *registering* and an attacker acting on that account, because `register` is an action, not a create of a `user` instance. This is a real modelling gap in Stage 1/4, found by this benchmark. VC2 (the hard control) is unprovable for the same reason, so it says nothing about replay's weakness to 2xx-on-no-op responses.
 - **Semgrep** reports nothing in the access-control class on seeded-authz, VAmPI or seeded-race, and nothing at the bug locations on crAPI.
 
+## First prod-tier LLM run (step 1: seeded-race, seeded-authz, VAmPI; one repeat each; Rs 3.54 total)
+
+Recorded as observed; labels and scoring were not changed afterwards.
+
+- **seeded-race:** the race was proven and confirmed live. The LLM-only baseline also names it.
+- **seeded-authz:** B1 (BOLA) and B4 (race) were proven and confirmed live.
+  - **B2 was also confirmed live**: the attacker really deleted the victim's invoice through the admin route. But the LLM attached an *ownership* invariant to it, not *role_required*. Under the frozen labels a class mismatch does not count, so B2 scores as missed. It is counted as a live-confirmed finding outside the labels, so it does not hurt precision. crAPI's label for the same kind of bug (challenge 7) accepts both classes. We did not change seeded-authz's labels to match after the fact.
+  - B3 was missed, as expected (no encoding). The LLM instead proposed "attacker ships the victim's order", and replay correctly refuted it with a 403.
+- **VAmPI:** both proofs ended *inconclusive*, not confirmed.
+  - The LLM's chains began with `POST /users/v1/register` and `POST /books/v1` without the request bodies those endpoints need, so the setup steps returned 400 and the violating step never ran.
+  - Replay reports this honestly as inconclusive rather than refuted. V1 still counts as found (proven), but none was confirmed.
+  - The `body` field exists, but the Stage 3 prompt does not ask the LLM to use it. This is a real gap, not fixed here.
+- **LLM-only baseline:** higher recall on these small apps (all 4 seeded-authz bugs, both VAmPI bugs) but lower precision on VAmPI (33%).
+  - On apps this small, a strong model can name the bugs by reading the code.
+  - What it cannot do is show any of them actually happening (0 confirmed). And because VAmPI's and seeded-authz's fixed builds have the same source as the vulnerable ones, it would make the same claims about the fixed builds, where every one would be false. Running our pipeline on the fixed builds is the direct test of that difference.
+
 ## Changes made to the tool after seeing a target
 
 Listed so no one has to wonder whether we tuned the tool to the test:

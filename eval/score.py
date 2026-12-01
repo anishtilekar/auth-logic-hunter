@@ -21,6 +21,7 @@ EVAL = Path(__file__).resolve().parent
 RAW = EVAL / "results" / "raw"
 TOOLS = {
     "ours": "Auth-Logic Hunter (LLM + Z3 + replay)",
+    "ours-archived": "Auth-Logic Hunter, archived free-tier runs",
     "llm": "LLM only (same model, no solver)",
     "semgrep": "Semgrep (p/default + p/owasp-top-ten)",
 }
@@ -40,6 +41,10 @@ def collect() -> dict[str, dict[str, list[dict[str, Any]]]]:
     for path in sorted(RAW.glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
         tool = path.stem.split("-", 1)[0]
+        # Archived dashboard runs used a different (withdrawn) model; keep them
+        # out of the prod rows so the two are never averaged together.
+        if tool == "ours" and "-db" in path.stem:
+            tool = "ours-archived"
         if tool == "semgrep":
             target = data["_meta"]["target"]
             s = scoring.score_semgrep(data.get("results", []), gt[target])
@@ -49,20 +54,22 @@ def collect() -> dict[str, dict[str, list[dict[str, Any]]]]:
                 "file": path.name,
             }
         else:
-            target = data["target_name"] if tool == "ours" else data["target"]
+            target = data["target_name"] if tool.startswith("ours") else data["target"]
             claims = (
                 scoring.claims_from_ours(data)
-                if tool == "ours"
+                if tool.startswith("ours")
                 else scoring.claims_from_llm_only(data)
             )
             s = scoring.score_claims(claims, gt[target]).as_dict()
-            cost = data["summary"]["llm_cost_inr"] if tool == "ours" else data["llm_cost_inr"]
+            cost = (
+                data["summary"]["llm_cost_inr"] if tool.startswith("ours") else data["llm_cost_inr"]
+            )
             s |= {
                 "cost_inr": cost,
                 "seconds": data.get("seconds"),
                 "llm_env": data.get("llm_env"),
                 "source": data.get("source") or "fresh scan",
-                "replay": data.get("replay_enabled", tool == "ours"),
+                "replay": data.get("replay_enabled", tool.startswith("ours")),
                 "file": path.name,
             }
         rows[tool][target].append(s)
@@ -283,7 +290,12 @@ def write_chart(agg: list[dict[str, Any]]) -> None:
         return
     targets = sorted({a["target"] for a in agg})
     fig, axes = plt.subplots(1, len(targets), figsize=(5.2 * len(targets), 3.4), squeeze=False)
-    colors = {"ours": "#1f2433", "llm": "#c0763b", "semgrep": "#8a93a6"}
+    colors = {
+        "ours": "#1f2433",
+        "ours-archived": "#5b6b85",
+        "llm": "#c0763b",
+        "semgrep": "#8a93a6",
+    }
     for ax, target in zip(axes[0], targets, strict=True):
         rows = [a for a in agg if a["target"] == target]
         x = range(len(rows))

@@ -1,6 +1,12 @@
 tool,target,runs,in_scope,recall_mean,recall_std,precision_mean,precision_std,claims_mean,fp_mean,novel_confirmed_mean,cost_inr_mean,seconds_mean,llm_env
-ours,crapi,2,4,0.25,0.25,0.143,0.143,4.0,3.0,0.0,0.0,13.9,"dev (GLM 5.2 free tier, archived)"
-ours,seeded-race,3,1,1.0,0.0,1.0,0.0,1.667,0.0,0.667,0.0,6.867,"dev (GLM 5.2 free tier, archived)"
+ours,seeded-authz,1,4,0.5,0.0,1.0,0.0,3.0,0.0,1.0,1.076,16.7,prod
+ours,seeded-race,1,1,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.485,8.1,prod
+ours,vampi,1,2,0.5,0.0,0.25,0.0,4.0,3.0,0.0,0.746,8.5,prod
+ours-archived,crapi,2,4,0.25,0.25,0.143,0.143,4.0,3.0,0.0,0.0,13.9,"dev (GLM 5.2 free tier, archived)"
+ours-archived,seeded-race,3,1,1.0,0.0,1.0,0.0,1.667,0.0,0.667,0.0,6.867,"dev (GLM 5.2 free tier, archived)"
+llm,seeded-authz,1,4,1.0,0.0,0.8,0.0,5.0,1.0,0.0,0.265,2.7,prod
+llm,seeded-race,1,1,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.149,2.4,prod
+llm,vampi,1,2,1.0,0.0,0.333,0.0,6.0,4.0,0.0,0.337,3.1,prod
 semgrep,crapi,1,4,0.0,0.0,,,0.0,0.0,0.0,0.0,222.8,
 semgrep,seeded-authz,1,4,0.0,0.0,,,0.0,0.0,0.0,0.0,7.9,
 semgrep,seeded-race,1,1,0.0,0.0,,,0.0,0.0,0.0,0.0,14.2,

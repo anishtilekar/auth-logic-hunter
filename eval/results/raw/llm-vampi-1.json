@@ -1,0 +1,52 @@
+{
+  "tool": "llm-only",
+  "target": "vampi",
+  "repeat": 1,
+  "llm_env": "prod",
+  "created_at": "2026-12-01T20:39:31.325349+00:00",
+  "seconds": 3.1,
+  "prompt_tokens": 2003,
+  "completion_tokens": 332,
+  "llm_calls": 1,
+  "cached_calls": 0,
+  "llm_cost_inr": 0.3365,
+  "budget_inr": 50.0,
+  "vulnerabilities": [
+    {
+      "endpoint_key": "GET /users/v1/{username}",
+      "kind": "ownership",
+      "description": "Any authenticated user can read another user's full record by supplying their username; no ownership check is performed.",
+      "confidence": 0.9
+    },
+    {
+      "endpoint_key": "DELETE /users/v1/{username}",
+      "kind": "ownership",
+      "description": "Any authenticated user can delete another user's account by supplying their username; no ownership check is performed.",
+      "confidence": 0.9
+    },
+    {
+      "endpoint_key": "PUT /users/v1/{username}/email",
+      "kind": "ownership",
+      "description": "Any authenticated user can change another user's email by supplying their username; no ownership check is performed.",
+      "confidence": 0.9
+    },
+    {
+      "endpoint_key": "PUT /users/v1/{username}/password",
+      "kind": "ownership",
+      "description": "Any authenticated user can change another user's password by supplying their username; no ownership check is performed.",
+      "confidence": 0.9
+    },
+    {
+      "endpoint_key": "GET /books/v1/{book_title}",
+      "kind": "ownership",
+      "description": "Any authenticated user can read another user's book (including secret content) by title; no ownership check is performed.",
+      "confidence": 0.9
+    },
+    {
+      "endpoint_key": "GET /users/v1/_debug",
+      "kind": "role_required",
+      "description": "Debug endpoint exposes all users without any role/privilege check.",
+      "confidence": 0.7
+    }
+  ]
+}
