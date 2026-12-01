@@ -34,4 +34,4 @@ class RunDetail(RunSummary):
     invariants: list[dict[str, Any]]
     hypotheses: list[dict[str, Any]]
     findings: list[dict[str, Any]]
-    """Each carries a derived `severity` added on read (see api.runs._with_severity)."""
+    """Each carries a derived `severity` added on read (see pipeline.severity.with_severity)."""

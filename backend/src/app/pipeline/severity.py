@@ -20,6 +20,7 @@ still classify sensibly instead of erroring.
 """
 
 from enum import StrEnum
+from typing import Any
 
 from app.pipeline.stage2_invariants.schema import InvariantKind
 from app.pipeline.stage5_solver.schema import Verdict
@@ -53,6 +54,20 @@ def severity_for(
     # sat with no replay, or an inconclusive/errored replay: the proof stands,
     # the empirical confirmation doesn't.
     return Severity.MEDIUM
+
+
+def with_severity(finding: dict[str, Any]) -> dict[str, Any]:
+    """A stored or freshly dumped finding plus its derived `severity`.
+
+    Severity is derived, not stored, so findings written before it existed still
+    classify, and the rule lives in one place for the API, the report and the CLI.
+    """
+    replay = finding.get("replay") or {}
+    return finding | {
+        "severity": severity_for(
+            finding.get("verdict"), finding.get("invariant_kind"), replay.get("outcome")
+        ).value
+    }
 
 
 def sort_key(severity: str) -> int:
