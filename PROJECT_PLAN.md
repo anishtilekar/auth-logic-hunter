@@ -6,7 +6,7 @@ AI-powered tool that finds multi-step and race-condition authorization/business-
 
 ## STATUS
 
-**Current phase:** Phase 12 — Writeup, Demo, Final Polish
+**Current phase:** Complete (v1.0.0). Open item: prod-model evaluation reruns once a paid key is available.
 **Last updated:** 2026-12-02
 **Repo:** [anishtilekar/auth-logic-hunter](https://github.com/anishtilekar/auth-logic-hunter) (private)
 **Resolved 2026-09-02 — closes the gap open since Phase 4:** a real live run against crAPI with `LLM_ENV=dev` (OpenRouter's free GLM 5.2) completed in ~11 seconds with 8 invariants and 6 hypotheses, both inspected in full and genuinely high quality — see "First successful live run" after Phase 5 for the details, including a hypothesis structurally identical to the hand-crafted BOLA example from Phase 5 that the model generated independently. Stage 2 and Stage 3's real output quality is no longer a leap of faith. **Still open, lower urgency now:** Together.ai's paid `prod` tier itself hasn't been tested with a real key yet — needed before an actual Phase 11 evaluation run. Note also that OpenRouter's free `dev` pool returns upstream `429`s in bursts: run #54 landed on the 15th attempt over ~30 minutes. Fine for iteration, not something to depend on for a timed demo.
@@ -25,7 +25,7 @@ AI-powered tool that finds multi-step and race-condition authorization/business-
 | 9 | Frontend polish & full dashboard | ✅ Done |
 | 10 | CLI + GitHub Action wrapper | ✅ Done |
 | 11 | Evaluation vs. baselines | ✅ Done (harness complete; paid-model reruns pending a key) |
-| 12 | Writeup, demo, final polish | ⬜ Not started |
+| 12 | Writeup, demo, final polish | ✅ Done (v1.0.0) |
 
 **How to update this file:** when a phase finishes, flip its row to ✅, fill in the "What's actually built" note under that phase's section (below), update `Current phase`, and commit this file *in the same commit* as the phase's code. Don't let this file's STATUS block drift from what's actually in the repo — if in doubt, `git log --oneline` and reconcile before trusting old notes here.
 
@@ -485,10 +485,21 @@ Tasks:
 **Owner:** whole team.
 
 Tasks:
-- [ ] Final report/paper writeup using the evaluation numbers
-- [ ] Demo script rehearsed against the localhost setup
-- [ ] README final pass — a stranger should be able to `git clone`, `docker compose up -d`, `npm run dev`, and see it work
-- [ ] Tag a release
-- [ ] Final commit, push
+- [x] Final report/paper writeup using the evaluation numbers
+- [x] Demo script rehearsed against the localhost setup
+- [x] README final pass — a stranger should be able to `git clone`, `docker compose up -d`, `npm run dev`, and see it work
+- [x] Tag a release
+- [x] Final commit, push
 
-**What's actually built:** *(fill in when done)*
+**What's actually built:**
+- **Dashboard redesign** (`frontend/`).
+  - Paper-and-ink theme with light and dark modes; severity is the only saturated colour. Geist Mono is used for data.
+  - Dense runs table with severity bars, ₹ cost and duration.
+  - The run page has a six-stage pipeline rail and a findings list beside a detail panel (attack chain, Z3 proof, replay evidence). It also explains failures (429, budget, API key) in plain words.
+  - The New scan page is fed by `GET /meta`, which lists targets, the LLM tier and the cap.
+  - Recharts and the Vite template assets were removed.
+- **README.** Adds the CLI, GitHub Action, evaluation and demo sections, plus the paid-tier reality: free tiers were withdrawn in 2026-09, and every run has a ₹50 cap.
+- **`docs/DEMO.md`.** A timed demo: Part A runs live and needs a paid key; Part B needs no LLM calls and uses archived run #61, live Z3 race proofs and live crAPI login. Both Part B commands were verified.
+- **Writeup.**
+  - The IEEE paper is a literature survey, so its text was left unchanged; our own results live in `eval/RESULTS.md` and the end-term deck.
+  - The deck (`P43_Endterm_Final_Presentation.pptx`) gains a "Results – Evaluation vs. Baselines" slide. The test count is updated to 123, and Future Aspects now lists the remaining paid evaluation.

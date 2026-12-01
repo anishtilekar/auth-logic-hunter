@@ -21,7 +21,7 @@ Full build plan, phase status, and architecture decisions: **[PROJECT_PLAN.md](P
 
 **Prerequisites:** Docker Desktop, Node 22+, [uv](https://docs.astral.sh/uv/), and JDK 17 + Maven (only for the seeded race target).
 
-**1. Configure.** Copy `.env.example` to `.env` and set a key for the tier you want. `LLM_ENV=dev` (the default) uses OpenRouter's free GLM 5.2 and needs only `OPENROUTER_API_KEY`.
+**1. Configure.** Copy `.env.example` to `.env` and set a key for the tier you want. `LLM_ENV=prod` uses DeepSeek V4 Pro on Together (`TOGETHER_API_KEY`); `LLM_ENV=dev` (the default) uses GLM 5.2 on OpenRouter (`OPENROUTER_API_KEY`). Both are paid: the free variants were withdrawn in September 2026. Every run is hard-capped at ₹50 of LLM spend (`LLM_BUDGET_INR`), checked before each call.
 
 ```bash
 cp .env.example .env
@@ -56,7 +56,7 @@ Open **http://localhost:5173** — it proxies `/api/*` to the backend on `:8000`
 
 ### Start a run
 
-From the dashboard's **New run**, or directly:
+From the dashboard's **New scan**, from the CLI (below), or over the API:
 
 ```bash
 curl -X POST localhost:8000/runs -H "Content-Type: application/json" -d '{"target_name":"crapi"}'
@@ -64,11 +64,38 @@ curl -X POST localhost:8000/runs -H "Content-Type: application/json" -d '{"targe
 
 Pass `"replay": true` to also fire each proven witness at the live target (off by default — it sends real requests and needs the target running).
 
-Each completed run has a self-contained, printable HTML report at `/runs/<id>/report`, linked from the run page.
+Each completed run has a self-contained, printable HTML report at `/runs/<id>/report`, linked from the run page. The run page shows the six stages live, the attack chain, the Z3 witness, the replay requests and responses, and the run's token use and ₹ cost.
+
+### CLI
+
+The same pipeline without the dashboard or a database:
+
+```bash
+cd backend
+uv run authhunter scan --target seeded-race --replay --html report.html --md report.md --json results.json
+```
+
+`--target` takes a name under `targets/` or a path to any app root with an `openapi-spec/` folder and its service sources. The exit code is `0` when nothing reaches `--fail-on` (default `high`), `1` when a finding does, and `2` on a scan error, so CI can gate on it. Other flags: `--llm-env`, `--rounds`, `--budget-inr`, `--base-url`, `--quiet`.
+
+### GitHub Action
+
+`action.yml` at the repo root wraps the CLI. It writes the Markdown summary to the job summary, uploads the HTML/JSON reports as an artifact, then applies the severity gate:
+
+```yaml
+- uses: anishtilekar/auth-logic-hunter@v1.0.0
+  env:
+    TOGETHER_API_KEY: ${{ secrets.TOGETHER_API_KEY }}
+  with:
+    target: path/to/app        # contains openapi-spec/ and the sources
+    fail-on: high
+    budget-inr: "50"
+```
+
+While this repository is private, other repositories can use the action only after access is granted under the repo's Settings → Actions → Access. Inside this repo, use `uses: ./`. `.github/workflows/authhunter-scan.yml` is a working example. It is opt-in (a manual run, or a PR labelled `authhunter`), so LLM credits aren't spent on every push.
 
 ### Targets
 
-**crAPI** (the primary benchmark, vendored as a submodule) — start it with its own compose file:
+**crAPI** (the primary benchmark, vendored as a submodule). Start it with its own compose file. With replay on, each run signs up fresh throwaway crAPI accounts for its actors and replays with their real JWTs:
 
 ```bash
 docker compose -f targets/crapi/deploy/docker/docker-compose.yml up -d
@@ -91,11 +118,27 @@ curl -X POST localhost:8000/runs -H "Content-Type: application/json" \
 
 See [targets/README.md](targets/README.md) for more, including how to reproduce the planted bug by hand.
 
+## Evaluation
+
+Ground truth, scoring rules, baselines and results are in [`eval/`](eval/); the tables are in **[eval/RESULTS.md](eval/RESULTS.md)**. In summary:
+
+- **Seeded race:** the double-redeem race is proven and replay-confirmed in every run (100% recall and precision).
+- **Semgrep:** its default and OWASP rulesets make no access-control-class findings on either target.
+- **crAPI:** two of the four in-scope crAPI bugs were found in archived free-tier runs.
+- **Pending a paid key:** the prod-model reruns and the LLM-only baseline. `RESULTS.md` ends with the commands to run them.
+
+## Demo
+
+[docs/DEMO.md](docs/DEMO.md) is a timed walkthrough for presenting the tool, with a fallback that needs no LLM calls.
+
 ## Repo layout
 
 ```
-/backend    FastAPI + the six-stage pipeline (Python, uv)
+/backend    FastAPI + the six-stage pipeline + `authhunter` CLI (Python, uv)
 /frontend   React + Vite + TypeScript dashboard
+/eval       Ground truth, baselines, scorer and results
+/docs       Demo script
+action.yml  GitHub Action wrapping the CLI
 /targets    Benchmark/target apps (crAPI, seeded race-condition service)
 /docker     docker-compose.yml for Postgres
 /scripts    Local dev helpers
