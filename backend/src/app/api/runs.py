@@ -92,6 +92,20 @@ def _with_severity(finding: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _normalize_model(model: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Stored models are raw JSON from whichever phase wrote them, so a run saved
+    before a field existed (e.g. race_evidence) would reach the dashboard without
+    it. Re-validating fills schema defaults; if an old row no longer validates at
+    all, return it unchanged rather than failing the whole run page."""
+    if model is None:
+        return None
+    try:
+        return ApplicationModel.model_validate(model).model_dump(mode="json")
+    except ValueError:
+        logger.warning("stored application model does not match current schema")
+        return model
+
+
 async def _load_run(run_id: int, session: AsyncSession) -> RunDetail:
     run = await session.get(
         Run,
@@ -113,7 +127,7 @@ async def _load_run(run_id: int, session: AsyncSession) -> RunDetail:
         error=run.error,
         created_at=run.created_at,
         completed_at=run.completed_at,
-        application_model=run.application_model,
+        application_model=_normalize_model(run.application_model),
         invariants=[inv.data for inv in sorted(run.invariants, key=lambda x: x.id)],
         hypotheses=[h.data for h in sorted(run.hypotheses, key=lambda x: x.id)],
         findings=[_with_severity(f.data) for f in sorted(run.findings, key=lambda x: x.id)],
