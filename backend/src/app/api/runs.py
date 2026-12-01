@@ -21,6 +21,7 @@ from app.api.schemas import RunCreate, RunDetail, RunSummary
 from app.core.paths import resolve_target
 from app.db.models import Finding, Hypothesis, Invariant, Run, RunStatus
 from app.db.session import async_session_factory, get_session
+from app.pipeline.cost import CostMeter
 from app.pipeline.orchestrator import PipelineHooks, run_pipeline
 from app.pipeline.severity import with_severity
 from app.pipeline.stage1_state_model.schema import ApplicationModel
@@ -105,6 +106,11 @@ async def _load_run(run_id: int, session: AsyncSession) -> RunDetail:
         error=run.error,
         created_at=run.created_at,
         completed_at=run.completed_at,
+        replay_enabled=run.replay_enabled,
+        prompt_tokens=run.prompt_tokens,
+        completion_tokens=run.completion_tokens,
+        llm_cost_inr=run.llm_cost_inr,
+        budget_reached=run.budget_reached,
         application_model=_normalize_model(run.application_model),
         invariants=[inv.data for inv in sorted(run.invariants, key=lambda x: x.id)],
         hypotheses=[h.data for h in sorted(run.hypotheses, key=lambda x: x.id)],
@@ -188,6 +194,12 @@ class _DbHooks(PipelineHooks):
         await self.session.commit()
 
 
+def _record_cost(run: Run, meter: CostMeter) -> None:
+    run.prompt_tokens = meter.prompt_tokens
+    run.completion_tokens = meter.completion_tokens
+    run.llm_cost_inr = round(meter.spent_inr, 4)
+
+
 async def _execute_run(run_id: int) -> None:
     async with async_session_factory() as session:
         run = await session.get(Run, run_id)
@@ -198,6 +210,7 @@ async def _execute_run(run_id: int) -> None:
         await session.commit()
         publish(run_id, {"type": "status", "status": RunStatus.RUNNING.value})
 
+        meter = CostMeter.from_settings()
         try:
             outcome = await run_pipeline(
                 resolve_target(run.target_name),
@@ -205,7 +218,10 @@ async def _execute_run(run_id: int) -> None:
                 replay_enabled=run.replay_enabled,
                 base_url=run.base_url,
                 hooks=_DbHooks(run_id, run, session),
+                meter=meter,
             )
+            run.budget_reached = outcome.budget_reached
+            _record_cost(run, meter)
             run.status = RunStatus.COMPLETED
             run.completed_at = datetime.now(UTC)
             await session.commit()
@@ -219,6 +235,7 @@ async def _execute_run(run_id: int) -> None:
             )
         except Exception as exc:  # noqa: BLE001 — surfaced to the run record, not swallowed
             logger.exception("Run %s failed", run_id)
+            _record_cost(run, meter)  # a failed run still spent what it spent
             run.status = RunStatus.FAILED
             run.error = str(exc)
             run.completed_at = datetime.now(UTC)

@@ -49,6 +49,29 @@ class Settings(BaseSettings):
     together_api_key: str = ""
     together_base_url: str = "https://api.together.xyz/v1"
     together_model: str = "deepseek-ai/DeepSeek-V4-Pro-0813"
+    together_price_in_per_m_usd: float = 1.32
+    together_price_out_per_m_usd: float = 3.96
+
+    # Hard spend cap per run, enforced before every LLM call (pipeline/cost.py).
+    # A call whose worst case (estimated prompt + max_tokens) would cross it is
+    # not sent. Refinement rounds stop cleanly at the cap; round 1 fails clearly.
+    llm_budget_inr: float = 50.0
+    usd_to_inr: float = 85.0
+    # Upper bound on each completion, reasoning included. Also what makes the
+    # worst case above finite.
+    llm_max_tokens: int = 16000
+    # Attempts on 429 / 5xx / connection errors, with capped exponential backoff.
+    llm_max_retries: int = 5
+    # Opt-in response cache keyed by a hash of the full request. Lets an
+    # evaluation be re-scored, or a demo replayed, without paying twice.
+    # Empty = off. Variance repeats must run with it off.
+    llm_cache_dir: str = ""
+
+    def llm_prices_per_m_usd(self) -> tuple[float, float]:
+        """(input, output) USD per 1M tokens for the active tier. Free tiers are 0."""
+        if self.llm_env == "prod":
+            return self.together_price_in_per_m_usd, self.together_price_out_per_m_usd
+        return 0.0, 0.0
 
 
 settings = Settings()

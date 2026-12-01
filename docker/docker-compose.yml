@@ -29,7 +29,11 @@ services:
       - "8000:8000"
     environment:
       DATABASE_URL: postgresql+asyncpg://auth_logic_hunter:auth_logic_hunter@postgres:5432/auth_logic_hunter
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      LLM_ENV: ${LLM_ENV:-dev}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
+      TOGETHER_API_KEY: ${TOGETHER_API_KEY:-}
+      LLM_BUDGET_INR: ${LLM_BUDGET_INR:-50}
     depends_on:
       postgres:
         condition: service_healthy

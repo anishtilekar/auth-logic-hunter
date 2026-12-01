@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from app.core.config import settings
+from app.pipeline.cost import BudgetExceeded, CostMeter, metered
 from app.pipeline.stage1_state_model.builder import build_application_model
 from app.pipeline.stage1_state_model.schema import ApplicationModel
 from app.pipeline.stage2_invariants.extractor import extract_invariants
@@ -55,8 +56,12 @@ class PipelineResult:
     invariants: list[SecurityInvariant] = field(default_factory=list)
     hypotheses: list[Hypothesis] = field(default_factory=list)
     results: list[ProofResult] = field(default_factory=list)
+    meter: CostMeter = field(default_factory=CostMeter.from_settings)
+    budget_reached: bool = False
+    """True when a refinement round was skipped because the spend cap was hit.
+    The run still completed with the findings it had."""
 
-    def summary(self) -> dict[str, int]:
+    def summary(self) -> dict[str, Any]:
         return {
             "resources": len(self.model.resources),
             "endpoints": len(self.model.endpoints),
@@ -69,6 +74,8 @@ class PipelineResult:
                 r.replay is not None and r.replay.outcome == ReplayOutcome.CONFIRMED
                 for r in self.results
             ),
+            **self.meter.as_dict(),
+            "budget_reached": self.budget_reached,
         }
 
 
@@ -112,17 +119,40 @@ async def run_pipeline(
     rounds: int | None = None,
     hooks: PipelineHooks | None = None,
     replay_target: ReplayTarget | None = None,
+    meter: CostMeter | None = None,
 ) -> PipelineResult:
     """Run Stages 1-6. Raises on failure; callers decide how to record that.
 
     The LLM stages and Z3 are synchronous and are offloaded to threads so a
     caller's event loop (the API's) stays responsive while they run.
     """
-    hooks = hooks or PipelineHooks()
-    rounds = settings.hypothesis_rounds if rounds is None else rounds
+    meter = meter or CostMeter.from_settings()
+    with metered(meter):
+        return await _run(
+            target_dir,
+            target_name,
+            replay_enabled=replay_enabled,
+            base_url=base_url,
+            rounds=settings.hypothesis_rounds if rounds is None else rounds,
+            hooks=hooks or PipelineHooks(),
+            replay_target=replay_target,
+            meter=meter,
+        )
 
+
+async def _run(
+    target_dir: Path,
+    target_name: str,
+    *,
+    replay_enabled: bool,
+    base_url: str | None,
+    rounds: int,
+    hooks: PipelineHooks,
+    replay_target: ReplayTarget | None,
+    meter: CostMeter,
+) -> PipelineResult:
     model = build_application_model(target_dir)
-    result = PipelineResult(model=model)
+    result = PipelineResult(model=model, meter=meter)
     await hooks.on_model(model)
 
     await hooks.on_stage("invariants")
@@ -163,7 +193,15 @@ async def run_pipeline(
         if not feedback:
             break
         await hooks.on_stage("refining", round=round_no)
-        more = await asyncio.to_thread(generate_hypotheses, model, invariants, refuted=feedback)
+        try:
+            more = await asyncio.to_thread(generate_hypotheses, model, invariants, refuted=feedback)
+        except BudgetExceeded as exc:
+            # Round 1 already produced proven/refuted findings; losing a
+            # refinement round to the cap is a smaller result, not a failure.
+            logger.warning("Stopping refinement: %s", exc)
+            result.budget_reached = True
+            await hooks.on_stage("budget_reached", detail=str(exc))
+            break
         if not more:
             break
         await hooks.on_hypotheses(more)
