@@ -2,9 +2,9 @@
 
 Kept separate from the replay engine: the engine knows how to fire a proven
 witness, this knows how a particular target authenticates. Phase 8 ships the
-header strategy, which is all the seeded-race target needs. crAPI's signup +
-email-OTP + JWT flow is a real piece of work and is deliberately not automated
-here — supply tokens via StaticTokenAuth once you have them.
+header strategy, which is all the seeded-race target needs. Targets with real
+accounts (crAPI) get their tokens filled in by stage6_replay/auth.py at the
+start of replay; tokens set here explicitly take precedence.
 """
 
 from pydantic import BaseModel
@@ -43,8 +43,7 @@ TARGETS: dict[str, ReplayTarget] = {
     ),
     "crapi": ReplayTarget(
         base_url="http://localhost:8888",
-        # crAPI needs real JWTs; without them replay reports its 401s honestly
-        # rather than pretending the app is vulnerable.
+        # Real JWTs come from stage6_replay/auth.py (fresh accounts per run).
         auth=ActorAuth(headers={}),
     ),
 }

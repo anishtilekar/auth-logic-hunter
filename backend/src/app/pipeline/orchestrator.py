@@ -22,6 +22,7 @@ from app.pipeline.stage3_hypotheses.generator import generate_hypotheses
 from app.pipeline.stage3_hypotheses.schema import Hypothesis
 from app.pipeline.stage5_solver.schema import ProofResult, Verdict
 from app.pipeline.stage5_solver.solver import match_invariant, prove_all, refutation_summary
+from app.pipeline.stage6_replay.auth import authenticate
 from app.pipeline.stage6_replay.replayer import replay
 from app.pipeline.stage6_replay.schema import ReplayOutcome
 from app.pipeline.stage6_replay.targets import ReplayTarget, target_for
@@ -169,6 +170,14 @@ async def _run(
         target = replay_target or target_for(target_name, base_url)
         if target is None:
             logger.warning("No replay target configured for %r; skipping Stage 6", target_name)
+        else:
+            try:
+                target = await authenticate(target_name, target)
+            except Exception as exc:  # noqa: BLE001 — replay then reports the auth failures it sees
+                logger.warning(
+                    "Replay login for %r failed, replaying unauthenticated: %s", target_name, exc
+                )
+                await hooks.on_stage("replay_auth_failed", detail=str(exc))
 
     await hooks.on_stage("solving")
     enforced: frozenset[str] = frozenset()
