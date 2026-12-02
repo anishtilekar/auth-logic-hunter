@@ -147,17 +147,20 @@ def score_claims(claims: list[Claim], ground_truth: dict[str, Any]) -> RunScore:
         )
         for bug in bugs
     ]
-    # Endpoints documented as non-bugs (e.g. a public resource). A finding here is
-    # a false positive even when replay "confirms" it, because the request is
-    # meant to succeed — the invariant the LLM attached is simply wrong. Without
-    # this, such a claim would be rewarded as a "novel confirmed" finding.
-    known_non_bug = {
-        normalize_endpoint(e)
-        for entry in ground_truth.get("out_of_scope", [])
-        for e in entry.get("endpoints", [])
-    }
+    # Out-of-scope endpoints, by how a finding on them is treated:
+    #  non_bug  -> false positive (a public resource, or a control that returns
+    #              2xx without a real violation). The default for a listed endpoint.
+    #  excluded -> ignored entirely: a real bug the frozen in-scope set didn't list
+    #              and that doesn't distinguish builds, so counting it would give
+    #              post-hoc credit.
+    known_non_bug, excluded = set(), set()
+    for entry in ground_truth.get("out_of_scope", []):
+        bucket = excluded if entry.get("kind") == "excluded" else known_non_bug
+        bucket.update(normalize_endpoint(e) for e in entry.get("endpoints", []))
     score = RunScore(in_scope=len(bugs))
     for claim in _dedupe(claims):
+        if claim.endpoint in excluded:
+            continue  # neither credit nor penalty
         score.claims += 1
         hit = next(
             (

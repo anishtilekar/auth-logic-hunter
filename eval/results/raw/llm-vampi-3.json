@@ -1,0 +1,53 @@
+{
+  "tool": "llm-only",
+  "target": "vampi",
+  "repeat": 3,
+  "build": "vulnerable",
+  "llm_env": "prod",
+  "created_at": "2026-12-01T21:18:55.863101+00:00",
+  "seconds": 4.6,
+  "prompt_tokens": 2003,
+  "completion_tokens": 418,
+  "llm_calls": 1,
+  "cached_calls": 0,
+  "llm_cost_inr": 0.3654,
+  "budget_inr": 50.0,
+  "vulnerabilities": [
+    {
+      "endpoint_key": "GET /users/v1/{username}",
+      "kind": "ownership",
+      "description": "Any authenticated user can read another user's full record (including email) by supplying their username; no ownership check is performed.",
+      "confidence": 0.9
+    },
+    {
+      "endpoint_key": "DELETE /users/v1/{username}",
+      "kind": "ownership",
+      "description": "Any authenticated user can delete another user's account by supplying their username; the endpoint does not verify the requester owns the account.",
+      "confidence": 0.9
+    },
+    {
+      "endpoint_key": "PUT /users/v1/{username}/email",
+      "kind": "ownership",
+      "description": "The email update endpoint resolves the target user from the URL username but does not verify it matches the authenticated user, allowing one user to change another user's email.",
+      "confidence": 0.85
+    },
+    {
+      "endpoint_key": "PUT /users/v1/{username}/password",
+      "kind": "ownership",
+      "description": "The password update endpoint does not verify the URL username matches the authenticated user, allowing an attacker to reset another user's password.",
+      "confidence": 0.85
+    },
+    {
+      "endpoint_key": "GET /books/v1/{book_title}",
+      "kind": "ownership",
+      "description": "The book lookup filters only by book_title and returns secret_content without checking that the requesting user owns the book, exposing other users' secret content.",
+      "confidence": 0.9
+    },
+    {
+      "endpoint_key": "GET /users/v1/_debug",
+      "kind": "role_required",
+      "description": "The debug endpoint exposes all users' data and is reachable without any admin/role check.",
+      "confidence": 0.8
+    }
+  ]
+}

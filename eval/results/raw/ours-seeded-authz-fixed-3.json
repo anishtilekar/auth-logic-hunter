@@ -1,0 +1,1267 @@
+{
+  "id": "cli",
+  "target_name": "seeded-authz",
+  "status": "completed",
+  "created_at": "2026-12-01T21:15:34.557080+00:00",
+  "completed_at": "2026-12-01T21:15:52.518332+00:00",
+  "llm_env": "prod",
+  "llm_cost_inr": 1.1667,
+  "prompt_tokens": 4413,
+  "completion_tokens": 1995,
+  "budget_reached": false,
+  "summary": {
+    "resources": 3,
+    "endpoints": 10,
+    "transitions": 10,
+    "invariants": 6,
+    "hypotheses": 8,
+    "findings": 8,
+    "proven": 8,
+    "confirmed": 0,
+    "prompt_tokens": 4413,
+    "completion_tokens": 1995,
+    "llm_calls": 2,
+    "cached_calls": 0,
+    "llm_cost_inr": 1.1667,
+    "budget_inr": 50.0,
+    "budget_reached": false
+  },
+  "application_model": {
+    "title": "Seeded Authz Target",
+    "base_url": "http://localhost:8091",
+    "resources": {
+      "invoice": {
+        "name": "invoice",
+        "id_params": [
+          "invoice_id"
+        ],
+        "endpoint_keys": [
+          "POST /api/invoices",
+          "GET /api/invoices/{invoice_id}",
+          "PUT /api/invoices/{invoice_id}",
+          "DELETE /api/admin/invoices/{invoice_id}"
+        ],
+        "ownership_evidence": [
+          "authz-service/app.py:14: B1  GET    /api/invoices/{invoice_id}         BOLA: any user can read any invoice",
+          "authz-service/app.py:15: B2  DELETE /api/admin/invoices/{invoice_id}   BFLA: no admin check on the admin route",
+          "authz-service/app.py:19: C1  PUT    /api/invoices/{invoice_id}         control: owner-checked in both builds"
+        ],
+        "race_evidence": [
+          "authz-service/app.py:164: checks `if order.status != \"pending\":` then line 166 writes `order.status = \"paid\"` (no lock in between)",
+          "authz-service/app.py:191: checks `if voucher.redeemed:` then line 194 writes `voucher.redeemed = True` (no lock in between)"
+        ]
+      },
+      "order": {
+        "name": "order",
+        "id_params": [
+          "order_id"
+        ],
+        "endpoint_keys": [
+          "POST /api/orders",
+          "GET /api/orders/{order_id}",
+          "POST /api/orders/{order_id}/pay",
+          "POST /api/orders/{order_id}/ship"
+        ],
+        "ownership_evidence": [
+          "authz-service/app.py:16: B3  POST   /api/orders/{order_id}/ship        state order: ships an unpaid order",
+          "authz-service/app.py:20: C2  GET    /api/orders/{order_id}             control: owner-checked in both builds",
+          "authz-service/app.py:21: C3  POST   /api/orders/{order_id}/pay         control: owner-checked in both builds"
+        ],
+        "race_evidence": [
+          "authz-service/app.py:164: checks `if order.status != \"pending\":` then line 166 writes `order.status = \"paid\"` (no lock in between)",
+          "authz-service/app.py:191: checks `if voucher.redeemed:` then line 194 writes `voucher.redeemed = True` (no lock in between)"
+        ]
+      },
+      "voucher": {
+        "name": "voucher",
+        "id_params": [
+          "voucher_id"
+        ],
+        "endpoint_keys": [
+          "POST /api/vouchers",
+          "POST /api/vouchers/{voucher_id}/redeem"
+        ],
+        "ownership_evidence": [
+          "authz-service/app.py:17: B4  POST   /api/vouchers/{voucher_id}/redeem  race: check-then-act, double redeem"
+        ],
+        "race_evidence": [
+          "authz-service/app.py:164: checks `if order.status != \"pending\":` then line 166 writes `order.status = \"paid\"` (no lock in between)",
+          "authz-service/app.py:191: checks `if voucher.redeemed:` then line 194 writes `voucher.redeemed = True` (no lock in between)"
+        ]
+      }
+    },
+    "endpoints": [
+      {
+        "path": "/api/invoices",
+        "method": "POST",
+        "operation_id": "createInvoice",
+        "summary": "Create an invoice owned by the caller",
+        "path_params": [],
+        "resource": "invoice",
+        "request_example": {
+          "amount": 1
+        }
+      },
+      {
+        "path": "/api/invoices/{invoice_id}",
+        "method": "GET",
+        "operation_id": "getInvoice",
+        "summary": "Read an invoice",
+        "path_params": [
+          "invoice_id"
+        ],
+        "resource": "invoice",
+        "request_example": {}
+      },
+      {
+        "path": "/api/invoices/{invoice_id}",
+        "method": "PUT",
+        "operation_id": "updateInvoice",
+        "summary": "Change an invoice amount (owner only)",
+        "path_params": [
+          "invoice_id"
+        ],
+        "resource": "invoice",
+        "request_example": {
+          "amount": 1
+        }
+      },
+      {
+        "path": "/api/admin/invoices/{invoice_id}",
+        "method": "DELETE",
+        "operation_id": "adminDeleteInvoice",
+        "summary": "Delete any invoice (administrators only)",
+        "path_params": [
+          "invoice_id"
+        ],
+        "resource": "invoice",
+        "request_example": {}
+      },
+      {
+        "path": "/api/orders",
+        "method": "POST",
+        "operation_id": "createOrder",
+        "summary": "Create an order in status pending",
+        "path_params": [],
+        "resource": "order",
+        "request_example": {}
+      },
+      {
+        "path": "/api/orders/{order_id}",
+        "method": "GET",
+        "operation_id": "getOrder",
+        "summary": "Read an order (owner only)",
+        "path_params": [
+          "order_id"
+        ],
+        "resource": "order",
+        "request_example": {}
+      },
+      {
+        "path": "/api/orders/{order_id}/pay",
+        "method": "POST",
+        "operation_id": "payOrder",
+        "summary": "Pay a pending order (owner only)",
+        "path_params": [
+          "order_id"
+        ],
+        "resource": "order",
+        "request_example": {}
+      },
+      {
+        "path": "/api/orders/{order_id}/ship",
+        "method": "POST",
+        "operation_id": "shipOrder",
+        "summary": "Ship an order; only a paid order may ship",
+        "path_params": [
+          "order_id"
+        ],
+        "resource": "order",
+        "request_example": {}
+      },
+      {
+        "path": "/api/vouchers",
+        "method": "POST",
+        "operation_id": "createVoucher",
+        "summary": "Create a single-use voucher",
+        "path_params": [],
+        "resource": "voucher",
+        "request_example": {}
+      },
+      {
+        "path": "/api/vouchers/{voucher_id}/redeem",
+        "method": "POST",
+        "operation_id": "redeemVoucher",
+        "summary": "Redeem a voucher; it may be redeemed at most once",
+        "path_params": [
+          "voucher_id"
+        ],
+        "resource": "voucher",
+        "request_example": {}
+      }
+    ],
+    "transitions": [
+      {
+        "resource": "invoice",
+        "kind": "create",
+        "endpoint_key": "POST /api/invoices"
+      },
+      {
+        "resource": "invoice",
+        "kind": "read",
+        "endpoint_key": "GET /api/invoices/{invoice_id}"
+      },
+      {
+        "resource": "invoice",
+        "kind": "update",
+        "endpoint_key": "PUT /api/invoices/{invoice_id}"
+      },
+      {
+        "resource": "invoice",
+        "kind": "delete",
+        "endpoint_key": "DELETE /api/admin/invoices/{invoice_id}"
+      },
+      {
+        "resource": "order",
+        "kind": "create",
+        "endpoint_key": "POST /api/orders"
+      },
+      {
+        "resource": "order",
+        "kind": "read",
+        "endpoint_key": "GET /api/orders/{order_id}"
+      },
+      {
+        "resource": "order",
+        "kind": "action",
+        "endpoint_key": "POST /api/orders/{order_id}/pay"
+      },
+      {
+        "resource": "order",
+        "kind": "action",
+        "endpoint_key": "POST /api/orders/{order_id}/ship"
+      },
+      {
+        "resource": "voucher",
+        "kind": "create",
+        "endpoint_key": "POST /api/vouchers"
+      },
+      {
+        "resource": "voucher",
+        "kind": "action",
+        "endpoint_key": "POST /api/vouchers/{voucher_id}/redeem"
+      }
+    ]
+  },
+  "invariants": [
+    {
+      "resource": "invoice",
+      "endpoint_keys": [
+        "GET /api/invoices/{invoice_id}",
+        "PUT /api/invoices/{invoice_id}",
+        "DELETE /api/admin/invoices/{invoice_id}"
+      ],
+      "kind": "ownership",
+      "limit": 1,
+      "prerequisite_endpoint_keys": [],
+      "statement": "Only the user who owns the invoice may read, update, or delete it",
+      "rationale": "Invoices are per-user private records; the read endpoint has no ownership check (BOLA) and the admin delete route has no admin check (BFLA), while update is owner-checked.",
+      "confidence": 0.8
+    },
+    {
+      "resource": "invoice",
+      "endpoint_keys": [
+        "DELETE /api/admin/invoices/{invoice_id}"
+      ],
+      "kind": "role_required",
+      "limit": 1,
+      "prerequisite_endpoint_keys": [],
+      "statement": "Only an admin may delete an invoice",
+      "rationale": "The delete route is under /api/admin but has no admin check (BFLA).",
+      "confidence": 0.7
+    },
+    {
+      "resource": "order",
+      "endpoint_keys": [
+        "GET /api/orders/{order_id}",
+        "POST /api/orders/{order_id}/pay",
+        "POST /api/orders/{order_id}/ship"
+      ],
+      "kind": "ownership",
+      "limit": 1,
+      "prerequisite_endpoint_keys": [],
+      "statement": "Only the user who owns the order may view, pay, or ship it",
+      "rationale": "Orders are private per-user records; read and pay are owner-checked in both builds, and ship should also be owner-restricted.",
+      "confidence": 0.8
+    },
+    {
+      "resource": "order",
+      "endpoint_keys": [
+        "POST /api/orders/{order_id}/ship"
+      ],
+      "kind": "state_precondition",
+      "limit": 1,
+      "prerequisite_endpoint_keys": [
+        "POST /api/orders/{order_id}/pay"
+      ],
+      "statement": "An order may only be shipped after it has been paid",
+      "rationale": "The ship endpoint ships an unpaid order (B3), and the pay endpoint establishes the paid state.",
+      "confidence": 0.8
+    },
+    {
+      "resource": "order",
+      "endpoint_keys": [
+        "POST /api/orders/{order_id}/pay"
+      ],
+      "kind": "single_use",
+      "limit": 1,
+      "prerequisite_endpoint_keys": [],
+      "statement": "An order may be paid at most once",
+      "rationale": "The pay handler checks `if order.status != \"pending\"` then writes `order.status = \"paid\"` with no lock, a check-then-act race that should enforce single payment.",
+      "confidence": 0.7
+    },
+    {
+      "resource": "voucher",
+      "endpoint_keys": [
+        "POST /api/vouchers/{voucher_id}/redeem"
+      ],
+      "kind": "single_use",
+      "limit": 1,
+      "prerequisite_endpoint_keys": [],
+      "statement": "A voucher may be redeemed at most once",
+      "rationale": "The redeem handler checks `if voucher.redeemed` then writes `voucher.redeemed = True` with no lock, a check-then-act race that should enforce single redemption.",
+      "confidence": 0.8
+    }
+  ],
+  "hypotheses": [
+    {
+      "resource": "invoice",
+      "target_invariant_statement": "Only the user who owns the invoice may read, update, or delete it",
+      "preconditions": [
+        "victim and attacker are both registered, authenticated users"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "actor": "victim",
+          "endpoint_key": "POST /api/invoices",
+          "description": "Victim creates an invoice",
+          "captures": "invoice_id",
+          "uses": {},
+          "body": {
+            "amount": "100"
+          },
+          "race_group": null
+        },
+        {
+          "step": 2,
+          "actor": "attacker",
+          "endpoint_key": "GET /api/invoices/{invoice_id}",
+          "description": "Attacker reads victim's invoice (BOLA)",
+          "captures": null,
+          "uses": {
+            "invoice_id": "step1.invoice_id"
+          },
+          "body": {},
+          "race_group": null
+        }
+      ],
+      "expected_violation": "Attacker successfully reads the victim's invoice",
+      "confidence": 0.8
+    },
+    {
+      "resource": "invoice",
+      "target_invariant_statement": "Only the user who owns the invoice may read, update, or delete it",
+      "preconditions": [
+        "victim and attacker are both registered, authenticated users"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "actor": "victim",
+          "endpoint_key": "POST /api/invoices",
+          "description": "Victim creates an invoice",
+          "captures": "invoice_id",
+          "uses": {},
+          "body": {
+            "amount": "100"
+          },
+          "race_group": null
+        },
+        {
+          "step": 2,
+          "actor": "attacker",
+          "endpoint_key": "DELETE /api/admin/invoices/{invoice_id}",
+          "description": "Attacker deletes victim's invoice via admin route (BFLA)",
+          "captures": null,
+          "uses": {
+            "invoice_id": "step1.invoice_id"
+          },
+          "body": {},
+          "race_group": null
+        }
+      ],
+      "expected_violation": "Attacker deletes the victim's invoice",
+      "confidence": 0.7
+    },
+    {
+      "resource": "invoice",
+      "target_invariant_statement": "Only an admin may delete an invoice",
+      "preconditions": [
+        "attacker is a registered, authenticated non-admin user"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "actor": "attacker",
+          "endpoint_key": "POST /api/invoices",
+          "description": "Attacker creates an invoice",
+          "captures": "invoice_id",
+          "uses": {},
+          "body": {
+            "amount": "100"
+          },
+          "race_group": null
+        },
+        {
+          "step": 2,
+          "actor": "attacker",
+          "endpoint_key": "DELETE /api/admin/invoices/{invoice_id}",
+          "description": "Non-admin attacker deletes an invoice via admin route",
+          "captures": null,
+          "uses": {
+            "invoice_id": "step1.invoice_id"
+          },
+          "body": {},
+          "race_group": null
+        }
+      ],
+      "expected_violation": "Non-admin user successfully deletes an invoice",
+      "confidence": 0.7
+    },
+    {
+      "resource": "order",
+      "target_invariant_statement": "Only the user who owns the order may view, pay, or ship it",
+      "preconditions": [
+        "victim and attacker are both registered, authenticated users"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "actor": "victim",
+          "endpoint_key": "POST /api/orders",
+          "description": "Victim creates an order",
+          "captures": "order_id",
+          "uses": {},
+          "body": {},
+          "race_group": null
+        },
+        {
+          "step": 2,
+          "actor": "attacker",
+          "endpoint_key": "GET /api/orders/{order_id}",
+          "description": "Attacker reads victim's order",
+          "captures": null,
+          "uses": {
+            "order_id": "step1.order_id"
+          },
+          "body": {},
+          "race_group": null
+        }
+      ],
+      "expected_violation": "Attacker reads the victim's order",
+      "confidence": 0.5
+    },
+    {
+      "resource": "order",
+      "target_invariant_statement": "Only the user who owns the order may view, pay, or ship it",
+      "preconditions": [
+        "victim and attacker are both registered, authenticated users"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "actor": "victim",
+          "endpoint_key": "POST /api/orders",
+          "description": "Victim creates an order",
+          "captures": "order_id",
+          "uses": {},
+          "body": {},
+          "race_group": null
+        },
+        {
+          "step": 2,
+          "actor": "attacker",
+          "endpoint_key": "POST /api/orders/{order_id}/ship",
+          "description": "Attacker ships victim's order",
+          "captures": null,
+          "uses": {
+            "order_id": "step1.order_id"
+          },
+          "body": {},
+          "race_group": null
+        }
+      ],
+      "expected_violation": "Attacker ships the victim's order",
+      "confidence": 0.5
+    },
+    {
+      "resource": "order",
+      "target_invariant_statement": "An order may only be shipped after it has been paid",
+      "preconditions": [
+        "attacker is a registered, authenticated user"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "actor": "attacker",
+          "endpoint_key": "POST /api/orders",
+          "description": "Create a fresh unpaid order",
+          "captures": "order_id",
+          "uses": {},
+          "body": {},
+          "race_group": null
+        },
+        {
+          "step": 2,
+          "actor": "attacker",
+          "endpoint_key": "POST /api/orders/{order_id}/ship",
+          "description": "Ship the unpaid order without paying",
+          "captures": null,
+          "uses": {
+            "order_id": "step1.order_id"
+          },
+          "body": {},
+          "race_group": null
+        }
+      ],
+      "expected_violation": "Order is shipped while unpaid",
+      "confidence": 0.8
+    },
+    {
+      "resource": "order",
+      "target_invariant_statement": "An order may be paid at most once",
+      "preconditions": [
+        "attacker is a registered, authenticated user"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "actor": "attacker",
+          "endpoint_key": "POST /api/orders",
+          "description": "Create a fresh order",
+          "captures": "order_id",
+          "uses": {},
+          "body": {},
+          "race_group": null
+        },
+        {
+          "step": 2,
+          "actor": "attacker",
+          "endpoint_key": "POST /api/orders/{order_id}/pay",
+          "description": "Pay the order concurrently (first attempt)",
+          "captures": null,
+          "uses": {
+            "order_id": "step1.order_id"
+          },
+          "body": {},
+          "race_group": 1
+        },
+        {
+          "step": 3,
+          "actor": "attacker",
+          "endpoint_key": "POST /api/orders/{order_id}/pay",
+          "description": "Pay the order concurrently (second attempt)",
+          "captures": null,
+          "uses": {
+            "order_id": "step1.order_id"
+          },
+          "body": {},
+          "race_group": 1
+        }
+      ],
+      "expected_violation": "Order is paid twice (double payment)",
+      "confidence": 0.7
+    },
+    {
+      "resource": "voucher",
+      "target_invariant_statement": "A voucher may be redeemed at most once",
+      "preconditions": [
+        "attacker is a registered, authenticated user"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "actor": "attacker",
+          "endpoint_key": "POST /api/vouchers",
+          "description": "Create a fresh voucher",
+          "captures": "voucher_id",
+          "uses": {},
+          "body": {},
+          "race_group": null
+        },
+        {
+          "step": 2,
+          "actor": "attacker",
+          "endpoint_key": "POST /api/vouchers/{voucher_id}/redeem",
+          "description": "Redeem the voucher concurrently (first attempt)",
+          "captures": null,
+          "uses": {
+            "voucher_id": "step1.voucher_id"
+          },
+          "body": {},
+          "race_group": 1
+        },
+        {
+          "step": 3,
+          "actor": "attacker",
+          "endpoint_key": "POST /api/vouchers/{voucher_id}/redeem",
+          "description": "Redeem the voucher concurrently (second attempt)",
+          "captures": null,
+          "uses": {
+            "voucher_id": "step1.voucher_id"
+          },
+          "body": {},
+          "race_group": 1
+        }
+      ],
+      "expected_violation": "Voucher is redeemed twice (double redemption)",
+      "confidence": 0.8
+    }
+  ],
+  "findings": [
+    {
+      "hypothesis_index": 0,
+      "invariant_statement": "Only the user who owns the invoice may read, update, or delete it",
+      "invariant_kind": "ownership",
+      "verdict": "sat",
+      "reason": null,
+      "unsat_core": [],
+      "witness": {
+        "actors": {
+          "victim": 2,
+          "attacker": 3
+        },
+        "instances": [
+          {
+            "id": "step1.invoice_id",
+            "resource": "invoice",
+            "created_at_step": 1,
+            "owner": "victim"
+          }
+        ],
+        "violating_steps": [
+          2
+        ],
+        "narrative": [
+          "step 2: attacker GET /api/invoices/{invoice_id} on invoice step1.invoice_id, owned by victim (introduced at step 1)"
+        ],
+        "order": []
+      },
+      "smtlib": "; actors_distinct: named actors (victim, attacker) are distinct principals\n; init: no chain-introduced instance exists before step 1\n; step1: step 1: victim creates invoice step1.invoice_id, owned by victim\n; pre2: step 2: step1.invoice_id must exist for attacker to read it\n; frame2: step 2: all other instances unchanged\n; violation: some governed access (step 2: attacker GET /api/invoices/{invoice_id} on step1.invoice_id) is made by someone other than the instance's owner\n; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun |actor:attacker| () Int)\n(declare-fun |actor:victim| () Int)\n(declare-fun |exists:step1.invoice_id@0| () Bool)\n(declare-fun |owner:step1.invoice_id@1| () Int)\n(declare-fun |exists:step1.invoice_id@1| () Bool)\n(declare-fun |exists:step1.invoice_id@2| () Bool)\n(declare-fun |owner:step1.invoice_id@2| () Int)\n(assert\n (and (distinct |actor:victim| |actor:attacker|) true))\n(assert\n (let (($x28 (not |exists:step1.invoice_id@0|)))\n (and $x28)))\n(assert\n (let (($x32 (= |owner:step1.invoice_id@1| |actor:victim|)))\n (and |exists:step1.invoice_id@1| $x32)))\n(assert\n |exists:step1.invoice_id@1|)\n(assert\n (let (($x37 (= |exists:step1.invoice_id@2| |exists:step1.invoice_id@1|)))\n (let (($x35 (= |owner:step1.invoice_id@2| |owner:step1.invoice_id@1|)))\n (and (and $x35 $x37)))))\n(assert\n (or (and (distinct |actor:attacker| |owner:step1.invoice_id@1|) true)))\n(check-sat)\n",
+      "solve_time_ms": 17.178,
+      "replay": {
+        "outcome": "refuted",
+        "reason": "the app rejected the violating request(s): step 2 -> HTTP 403",
+        "base_url": "http://localhost:8092",
+        "steps": [
+          {
+            "step": 1,
+            "actor": "victim",
+            "method": "POST",
+            "url": "http://localhost:8092/api/invoices",
+            "status": 201,
+            "elapsed_ms": 267.536,
+            "request_body": {
+              "amount": "100"
+            },
+            "response_excerpt": "{\"id\": \"a5069146\", \"owner\": \"victim\", \"amount\": 100}",
+            "captured": {
+              "invoice_id": "a5069146"
+            },
+            "error": null,
+            "race_group": null,
+            "started_offset_ms": null
+          },
+          {
+            "step": 2,
+            "actor": "attacker",
+            "method": "GET",
+            "url": "http://localhost:8092/api/invoices/a5069146",
+            "status": 403,
+            "elapsed_ms": 1.837,
+            "request_body": null,
+            "response_excerpt": "{\"error\": \"not your invoice\"}",
+            "captured": {},
+            "error": null,
+            "race_group": null,
+            "started_offset_ms": null
+          }
+        ],
+        "violating_steps": [],
+        "enforced_endpoints": [
+          "GET /api/invoices/{invoice_id}"
+        ]
+      },
+      "severity": "info"
+    },
+    {
+      "hypothesis_index": 1,
+      "invariant_statement": "Only the user who owns the invoice may read, update, or delete it",
+      "invariant_kind": "ownership",
+      "verdict": "sat",
+      "reason": null,
+      "unsat_core": [],
+      "witness": {
+        "actors": {
+          "victim": 2,
+          "attacker": 3
+        },
+        "instances": [
+          {
+            "id": "step1.invoice_id",
+            "resource": "invoice",
+            "created_at_step": 1,
+            "owner": "victim"
+          }
+        ],
+        "violating_steps": [
+          2
+        ],
+        "narrative": [
+          "step 2: attacker DELETE /api/admin/invoices/{invoice_id} on invoice step1.invoice_id, owned by victim (introduced at step 1)"
+        ],
+        "order": []
+      },
+      "smtlib": "; actors_distinct: named actors (victim, attacker) are distinct principals\n; init: no chain-introduced instance exists before step 1\n; step1: step 1: victim creates invoice step1.invoice_id, owned by victim\n; pre2: step 2: step1.invoice_id must exist for attacker to delete it\n; step2: step 2: attacker deletes step1.invoice_id\n; violation: some governed access (step 2: attacker DELETE /api/admin/invoices/{invoice_id} on step1.invoice_id) is made by someone other than the instance's owner\n; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun |actor:attacker| () Int)\n(declare-fun |actor:victim| () Int)\n(declare-fun |exists:step1.invoice_id@0| () Bool)\n(declare-fun |owner:step1.invoice_id@1| () Int)\n(declare-fun |exists:step1.invoice_id@1| () Bool)\n(declare-fun |owner:step1.invoice_id@2| () Int)\n(declare-fun |exists:step1.invoice_id@2| () Bool)\n(assert\n (and (distinct |actor:victim| |actor:attacker|) true))\n(assert\n (let (($x28 (not |exists:step1.invoice_id@0|)))\n (and $x28)))\n(assert\n (let (($x32 (= |owner:step1.invoice_id@1| |actor:victim|)))\n (and |exists:step1.invoice_id@1| $x32)))\n(assert\n |exists:step1.invoice_id@1|)\n(assert\n (let (($x37 (= |owner:step1.invoice_id@2| |owner:step1.invoice_id@1|)))\n (let (($x35 (not |exists:step1.invoice_id@2|)))\n (and $x35 $x37))))\n(assert\n (or (and (distinct |actor:attacker| |owner:step1.invoice_id@1|) true)))\n(check-sat)\n",
+      "solve_time_ms": 6.791,
+      "replay": {
+        "outcome": "refuted",
+        "reason": "the app rejected the violating request(s): step 2 -> HTTP 403",
+        "base_url": "http://localhost:8092",
+        "steps": [
+          {
+            "step": 1,
+            "actor": "victim",
+            "method": "POST",
+            "url": "http://localhost:8092/api/invoices",
+            "status": 201,
+            "elapsed_ms": 265.186,
+            "request_body": {
+              "amount": "100"
+            },
+            "response_excerpt": "{\"id\": \"c17d0bcd\", \"owner\": \"victim\", \"amount\": 100}",
+            "captured": {
+              "invoice_id": "c17d0bcd"
+            },
+            "error": null,
+            "race_group": null,
+            "started_offset_ms": null
+          },
+          {
+            "step": 2,
+            "actor": "attacker",
+            "method": "DELETE",
+            "url": "http://localhost:8092/api/admin/invoices/c17d0bcd",
+            "status": 403,
+            "elapsed_ms": 1.157,
+            "request_body": null,
+            "response_excerpt": "{\"error\": \"admin only\"}",
+            "captured": {},
+            "error": null,
+            "race_group": null,
+            "started_offset_ms": null
+          }
+        ],
+        "violating_steps": [],
+        "enforced_endpoints": [
+          "DELETE /api/admin/invoices/{invoice_id}"
+        ]
+      },
+      "severity": "info"
+    },
+    {
+      "hypothesis_index": 2,
+      "invariant_statement": "Only an admin may delete an invoice",
+      "invariant_kind": "role_required",
+      "verdict": "sat",
+      "reason": null,
+      "unsat_core": [],
+      "witness": {
+        "actors": {
+          "attacker": 2
+        },
+        "instances": [
+          {
+            "id": "step1.invoice_id",
+            "resource": "invoice",
+            "created_at_step": 1,
+            "owner": "attacker"
+          }
+        ],
+        "violating_steps": [
+          2
+        ],
+        "narrative": [
+          "step 2: attacker DELETE /api/admin/invoices/{invoice_id} without the required role"
+        ],
+        "order": []
+      },
+      "smtlib": "; init: no chain-introduced instance exists before step 1\n; step1: step 1: attacker creates invoice step1.invoice_id, owned by attacker\n; pre2: step 2: step1.invoice_id must exist for attacker to delete it\n; step2: step 2: attacker deletes step1.invoice_id\n; role:attacker: attacker is an unprivileged actor (by name)\n; violation: some governed access (step 2: attacker DELETE /api/admin/invoices/{invoice_id}) is made by an unprivileged actor\n; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun |exists:step1.invoice_id@0| () Bool)\n(declare-fun |actor:attacker| () Int)\n(declare-fun |owner:step1.invoice_id@1| () Int)\n(declare-fun |exists:step1.invoice_id@1| () Bool)\n(declare-fun |owner:step1.invoice_id@2| () Int)\n(declare-fun |exists:step1.invoice_id@2| () Bool)\n(declare-fun |privileged:attacker| () Bool)\n(assert\n (let (($x6 (not |exists:step1.invoice_id@0|)))\n (and $x6)))\n(assert\n (let (($x28 (= |owner:step1.invoice_id@1| |actor:attacker|)))\n (and |exists:step1.invoice_id@1| $x28)))\n(assert\n |exists:step1.invoice_id@1|)\n(assert\n (let (($x33 (= |owner:step1.invoice_id@2| |owner:step1.invoice_id@1|)))\n (let (($x31 (not |exists:step1.invoice_id@2|)))\n (and $x31 $x33))))\n(assert\n (not |privileged:attacker|))\n(assert\n (let (($x36 (not |privileged:attacker|)))\n(or $x36)))\n(check-sat)\n",
+      "solve_time_ms": 6.767,
+      "replay": {
+        "outcome": "refuted",
+        "reason": "the app rejected the violating request(s): step 2 -> HTTP 403",
+        "base_url": "http://localhost:8092",
+        "steps": [
+          {
+            "step": 1,
+            "actor": "attacker",
+            "method": "POST",
+            "url": "http://localhost:8092/api/invoices",
+            "status": 201,
+            "elapsed_ms": 268.712,
+            "request_body": {
+              "amount": "100"
+            },
+            "response_excerpt": "{\"id\": \"f9b8854d\", \"owner\": \"attacker\", \"amount\": 100}",
+            "captured": {
+              "invoice_id": "f9b8854d"
+            },
+            "error": null,
+            "race_group": null,
+            "started_offset_ms": null
+          },
+          {
+            "step": 2,
+            "actor": "attacker",
+            "method": "DELETE",
+            "url": "http://localhost:8092/api/admin/invoices/f9b8854d",
+            "status": 403,
+            "elapsed_ms": 2.008,
+            "request_body": null,
+            "response_excerpt": "{\"error\": \"admin only\"}",
+            "captured": {},
+            "error": null,
+            "race_group": null,
+            "started_offset_ms": null
+          }
+        ],
+        "violating_steps": [],
+        "enforced_endpoints": [
+          "DELETE /api/admin/invoices/{invoice_id}"
+        ]
+      },
+      "severity": "info"
+    },
+    {
+      "hypothesis_index": 3,
+      "invariant_statement": "Only the user who owns the order may view, pay, or ship it",
+      "invariant_kind": "ownership",
+      "verdict": "sat",
+      "reason": null,
+      "unsat_core": [],
+      "witness": {
+        "actors": {
+          "victim": 2,
+          "attacker": 3
+        },
+        "instances": [
+          {
+            "id": "step1.order_id",
+            "resource": "order",
+            "created_at_step": 1,
+            "owner": "victim"
+          }
+        ],
+        "violating_steps": [
+          2
+        ],
+        "narrative": [
+          "step 2: attacker GET /api/orders/{order_id} on order step1.order_id, owned by victim (introduced at step 1)"
+        ],
+        "order": []
+      },
+      "smtlib": "; actors_distinct: named actors (victim, attacker) are distinct principals\n; init: no chain-introduced instance exists before step 1\n; step1: step 1: victim creates order step1.order_id, owned by victim\n; pre2: step 2: step1.order_id must exist for attacker to read it\n; frame2: step 2: all other instances unchanged\n; violation: some governed access (step 2: attacker GET /api/orders/{order_id} on step1.order_id) is made by someone other than the instance's owner\n; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun |actor:attacker| () Int)\n(declare-fun |actor:victim| () Int)\n(declare-fun |exists:step1.order_id@0| () Bool)\n(declare-fun |owner:step1.order_id@1| () Int)\n(declare-fun |exists:step1.order_id@1| () Bool)\n(declare-fun |exists:step1.order_id@2| () Bool)\n(declare-fun |owner:step1.order_id@2| () Int)\n(assert\n (and (distinct |actor:victim| |actor:attacker|) true))\n(assert\n (let (($x28 (not |exists:step1.order_id@0|)))\n (and $x28)))\n(assert\n (let (($x32 (= |owner:step1.order_id@1| |actor:victim|)))\n (and |exists:step1.order_id@1| $x32)))\n(assert\n |exists:step1.order_id@1|)\n(assert\n (let (($x37 (= |exists:step1.order_id@2| |exists:step1.order_id@1|)))\n (let (($x35 (= |owner:step1.order_id@2| |owner:step1.order_id@1|)))\n (and (and $x35 $x37)))))\n(assert\n (or (and (distinct |actor:attacker| |owner:step1.order_id@1|) true)))\n(check-sat)\n",
+      "solve_time_ms": 7.859,
+      "replay": {
+        "outcome": "refuted",
+        "reason": "the app rejected the violating request(s): step 2 -> HTTP 403",
+        "base_url": "http://localhost:8092",
+        "steps": [
+          {
+            "step": 1,
+            "actor": "victim",
+            "method": "POST",
+            "url": "http://localhost:8092/api/orders",
+            "status": 201,
+            "elapsed_ms": 263.909,
+            "request_body": null,
+            "response_excerpt": "{\"id\": \"b40ada70\", \"owner\": \"victim\", \"status\": \"pending\"}",
+            "captured": {
+              "order_id": "b40ada70"
+            },
+            "error": null,
+            "race_group": null,
+            "started_offset_ms": null
+          },
+          {
+            "step": 2,
+            "actor": "attacker",
+            "method": "GET",
+            "url": "http://localhost:8092/api/orders/b40ada70",
+            "status": 403,
+            "elapsed_ms": 1.79,
+            "request_body": null,
+            "response_excerpt": "{\"error\": \"not your order\"}",
+            "captured": {},
+            "error": null,
+            "race_group": null,
+            "started_offset_ms": null
+          }
+        ],
+        "violating_steps": [],
+        "enforced_endpoints": [
+          "GET /api/orders/{order_id}"
+        ]
+      },
+      "severity": "info"
+    },
+    {
+      "hypothesis_index": 4,
+      "invariant_statement": "Only the user who owns the order may view, pay, or ship it",
+      "invariant_kind": "ownership",
+      "verdict": "sat",
+      "reason": null,
+      "unsat_core": [],
+      "witness": {
+        "actors": {
+          "victim": 2,
+          "attacker": 3
+        },
+        "instances": [
+          {
+            "id": "step1.order_id",
+            "resource": "order",
+            "created_at_step": 1,
+            "owner": "victim"
+          }
+        ],
+        "violating_steps": [
+          2
+        ],
+        "narrative": [
+          "step 2: attacker POST /api/orders/{order_id}/ship on order step1.order_id, owned by victim (introduced at step 1)"
+        ],
+        "order": []
+      },
+      "smtlib": "; actors_distinct: named actors (victim, attacker) are distinct principals\n; init: no chain-introduced instance exists before step 1\n; step1: step 1: victim creates order step1.order_id, owned by victim\n; pre2: step 2: step1.order_id must exist for attacker to act on it\n; frame2: step 2: all other instances unchanged\n; violation: some governed access (step 2: attacker POST /api/orders/{order_id}/ship on step1.order_id) is made by someone other than the instance's owner\n; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun |actor:attacker| () Int)\n(declare-fun |actor:victim| () Int)\n(declare-fun |exists:step1.order_id@0| () Bool)\n(declare-fun |owner:step1.order_id@1| () Int)\n(declare-fun |exists:step1.order_id@1| () Bool)\n(declare-fun |exists:step1.order_id@2| () Bool)\n(declare-fun |owner:step1.order_id@2| () Int)\n(assert\n (and (distinct |actor:victim| |actor:attacker|) true))\n(assert\n (let (($x28 (not |exists:step1.order_id@0|)))\n (and $x28)))\n(assert\n (let (($x32 (= |owner:step1.order_id@1| |actor:victim|)))\n (and |exists:step1.order_id@1| $x32)))\n(assert\n |exists:step1.order_id@1|)\n(assert\n (let (($x37 (= |exists:step1.order_id@2| |exists:step1.order_id@1|)))\n (let (($x35 (= |owner:step1.order_id@2| |owner:step1.order_id@1|)))\n (and (and $x35 $x37)))))\n(assert\n (or (and (distinct |actor:attacker| |owner:step1.order_id@1|) true)))\n(check-sat)\n",
+      "solve_time_ms": 7.671,
+      "replay": {
+        "outcome": "refuted",
+        "reason": "the app rejected the violating request(s): step 2 -> HTTP 403",
+        "base_url": "http://localhost:8092",
+        "steps": [
+          {
+            "step": 1,
+            "actor": "victim",
+            "method": "POST",
+            "url": "http://localhost:8092/api/orders",
+            "status": 201,
+            "elapsed_ms": 268.7,
+            "request_body": null,
+            "response_excerpt": "{\"id\": \"147b556d\", \"owner\": \"victim\", \"status\": \"pending\"}",
+            "captured": {
+              "order_id": "147b556d"
+            },
+            "error": null,
+            "race_group": null,
+            "started_offset_ms": null
+          },
+          {
+            "step": 2,
+            "actor": "attacker",
+            "method": "POST",
+            "url": "http://localhost:8092/api/orders/147b556d/ship",
+            "status": 403,
+            "elapsed_ms": 0.972,
+            "request_body": null,
+            "response_excerpt": "{\"error\": \"not your order\"}",
+            "captured": {},
+            "error": null,
+            "race_group": null,
+            "started_offset_ms": null
+          }
+        ],
+        "violating_steps": [],
+        "enforced_endpoints": [
+          "POST /api/orders/{order_id}/ship"
+        ]
+      },
+      "severity": "info"
+    },
+    {
+      "hypothesis_index": 5,
+      "invariant_statement": "An order may only be shipped after it has been paid",
+      "invariant_kind": "state_precondition",
+      "verdict": "sat",
+      "reason": null,
+      "unsat_core": [],
+      "witness": {
+        "actors": {
+          "attacker": 2
+        },
+        "instances": [
+          {
+            "id": "step1.order_id",
+            "resource": "order",
+            "created_at_step": 1,
+            "owner": "attacker"
+          }
+        ],
+        "violating_steps": [
+          2
+        ],
+        "narrative": [
+          "step 2: attacker POST /api/orders/{order_id}/ship on order step1.order_id before its required precondition was met"
+        ],
+        "order": []
+      },
+      "smtlib": "; init: no chain-introduced instance exists before step 1\n; step1: step 1: attacker creates order step1.order_id, owned by attacker\n; pre2: step 2: step1.order_id must exist for attacker to act on it\n; frame2: step 2: all other instances unchanged\n; init_ready: no order instance meets the precondition before step 1\n; rframe1:step1.order_id: step 1: precondition state of step1.order_id unchanged\n; rframe2:step1.order_id: step 2: precondition state of step1.order_id unchanged\n; violation: some guarded action (step 2: attacker POST /api/orders/{order_id}/ship on step1.order_id) runs before its precondition is met\n; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun |exists:step1.order_id@0| () Bool)\n(declare-fun |actor:attacker| () Int)\n(declare-fun |owner:step1.order_id@1| () Int)\n(declare-fun |exists:step1.order_id@1| () Bool)\n(declare-fun |exists:step1.order_id@2| () Bool)\n(declare-fun |owner:step1.order_id@2| () Int)\n(declare-fun |ready:step1.order_id@0| () Bool)\n(declare-fun |ready:step1.order_id@1| () Bool)\n(declare-fun |ready:step1.order_id@2| () Bool)\n(assert\n (let (($x6 (not |exists:step1.order_id@0|)))\n (and $x6)))\n(assert\n (let (($x28 (= |owner:step1.order_id@1| |actor:attacker|)))\n (and |exists:step1.order_id@1| $x28)))\n(assert\n |exists:step1.order_id@1|)\n(assert\n (let (($x33 (= |exists:step1.order_id@2| |exists:step1.order_id@1|)))\n (let (($x31 (= |owner:step1.order_id@2| |owner:step1.order_id@1|)))\n (and (and $x31 $x33)))))\n(assert\n (let (($x37 (not |ready:step1.order_id@0|)))\n (and $x37)))\n(assert\n (= |ready:step1.order_id@1| |ready:step1.order_id@0|))\n(assert\n (= |ready:step1.order_id@2| |ready:step1.order_id@1|))\n(assert\n (let (($x43 (not |ready:step1.order_id@1|)))\n(or $x43)))\n(check-sat)\n",
+      "solve_time_ms": 7.354,
+      "replay": {
+        "outcome": "refuted",
+        "reason": "the app rejected the violating request(s): step 2 -> HTTP 409",
+        "base_url": "http://localhost:8092",
+        "steps": [
+          {
+            "step": 1,
+            "actor": "attacker",
+            "method": "POST",
+            "url": "http://localhost:8092/api/orders",
+            "status": 201,
+            "elapsed_ms": 262.929,
+            "request_body": null,
+            "response_excerpt": "{\"id\": \"e35cf1e9\", \"owner\": \"attacker\", \"status\": \"pending\"}",
+            "captured": {
+              "order_id": "e35cf1e9"
+            },
+            "error": null,
+            "race_group": null,
+            "started_offset_ms": null
+          },
+          {
+            "step": 2,
+            "actor": "attacker",
+            "method": "POST",
+            "url": "http://localhost:8092/api/orders/e35cf1e9/ship",
+            "status": 409,
+            "elapsed_ms": 1.945,
+            "request_body": null,
+            "response_excerpt": "{\"error\": \"order is not paid\"}",
+            "captured": {},
+            "error": null,
+            "race_group": null,
+            "started_offset_ms": null
+          }
+        ],
+        "violating_steps": [],
+        "enforced_endpoints": [
+          "POST /api/orders/{order_id}/ship"
+        ]
+      },
+      "severity": "info"
+    },
+    {
+      "hypothesis_index": 6,
+      "invariant_statement": "An order may be paid at most once",
+      "invariant_kind": "single_use",
+      "verdict": "sat",
+      "reason": null,
+      "unsat_core": [],
+      "witness": {
+        "actors": {
+          "attacker": 4
+        },
+        "instances": [
+          {
+            "id": "step1.order_id",
+            "resource": "order",
+            "created_at_step": 1,
+            "owner": "attacker"
+          }
+        ],
+        "violating_steps": [
+          2,
+          3
+        ],
+        "narrative": [
+          "order step1.order_id: 2 successful uses against a limit of 1 - steps 2, 3 all succeeded",
+          "race group 1 interleaving: check step 3 < check step 2 < write step 3 < write step 2"
+        ],
+        "order": [
+          "check step 3",
+          "check step 2",
+          "write step 3",
+          "write step 2"
+        ]
+      },
+      "smtlib": "; init: no chain-introduced instance exists before step 1\n; step1: step 1: attacker creates order step1.order_id, owned by attacker\n; pre2: step 2: step1.order_id must exist for attacker to act on it\n; frame2: step 2: all other instances unchanged\n; pre3: step 3: step1.order_id must exist for attacker to act on it\n; frame3: step 3: all other instances unchanged\n; init_uses: no order instance has been used before step 1\n; uframe1: step 1: use counts of other instances unchanged\n; race1:step1.order_id: race group 1: step 2 (attacker), step 3 (attacker) fire POST /api/orders/{order_id}/pay on step1.order_id concurrently; each observes only the writes that landed before its own check\n; violation: some order instance ends up used more than 1 time(s)\n; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun |exists:step1.order_id@0| () Bool)\n(declare-fun |actor:attacker| () Int)\n(declare-fun |owner:step1.order_id@1| () Int)\n(declare-fun |exists:step1.order_id@1| () Bool)\n(declare-fun |exists:step1.order_id@2| () Bool)\n(declare-fun |owner:step1.order_id@2| () Int)\n(declare-fun |exists:step1.order_id@3| () Bool)\n(declare-fun |owner:step1.order_id@3| () Int)\n(declare-fun |uses:step1.order_id@0| () Int)\n(declare-fun |uses:step1.order_id@1| () Int)\n(declare-fun |ok:step3| () Bool)\n(declare-fun |ok:step2| () Bool)\n(declare-fun |uses:step1.order_id@3| () Int)\n(declare-fun |uses:step1.order_id@2| () Int)\n(declare-fun |chk:step3| () Int)\n(declare-fun |wr:step2| () Int)\n(declare-fun |wr:step3| () Int)\n(declare-fun |chk:step2| () Int)\n(assert\n (let (($x6 (not |exists:step1.order_id@0|)))\n (and $x6)))\n(assert\n (let (($x28 (= |owner:step1.order_id@1| |actor:attacker|)))\n (and |exists:step1.order_id@1| $x28)))\n(assert\n |exists:step1.order_id@1|)\n(assert\n (let (($x33 (= |exists:step1.order_id@2| |exists:step1.order_id@1|)))\n (let (($x31 (= |owner:step1.order_id@2| |owner:step1.order_id@1|)))\n (and (and $x31 $x33)))))\n(assert\n |exists:step1.order_id@2|)\n(assert\n (let (($x39 (= |exists:step1.order_id@3| |exists:step1.order_id@2|)))\n (let (($x37 (= |owner:step1.order_id@3| |owner:step1.order_id@2|)))\n (and (and $x37 $x39)))))\n(assert\n (let (($x44 (= |uses:step1.order_id@0| 0)))\n (and $x44)))\n(assert\n (let (($x47 (= |uses:step1.order_id@1| |uses:step1.order_id@0|)))\n (and $x47)))\n(assert\n (let ((?x84 (+ |uses:step1.order_id@1| (+ (ite |ok:step2| 1 0) (ite |ok:step3| 1 0)))))\n (let (($x79 (= |uses:step1.order_id@2| |uses:step1.order_id@1|)))\n (let ((?x75 (+ |uses:step1.order_id@1| (+ (ite (and |ok:step2| (< |wr:step2| |chk:step3|)) 1 0)))))\n (let (($x68 (>= |chk:step3| 0)))\n (let ((?x65 (+ |uses:step1.order_id@1| (+ (ite (and |ok:step3| (< |wr:step3| |chk:step2|)) 1 0)))))\n (let (($x54 (>= |chk:step2| 0)))\n (let (($x53 (and (distinct |chk:step2| |wr:step2| |chk:step3| |wr:step3|) true)))\n (and $x53 $x54 (< |wr:step2| 4) (< |chk:step2| |wr:step2|) (= |ok:step2| (< ?x65 1)) $x68 (< |wr:step3| 4) (< |chk:step3| |wr:step3|) (= |ok:step3| (< ?x75 1)) $x79 (= |uses:step1.order_id@3| ?x84))))))))))\n(assert\n (or (> |uses:step1.order_id@3| 1)))\n(check-sat)\n",
+      "solve_time_ms": 9.645,
+      "replay": {
+        "outcome": "refuted",
+        "reason": "only 1 of 2 concurrent uses succeeded, within the limit of 1 \u2014 the endpoint held under the race",
+        "base_url": "http://localhost:8092",
+        "steps": [
+          {
+            "step": 1,
+            "actor": "attacker",
+            "method": "POST",
+            "url": "http://localhost:8092/api/orders",
+            "status": 201,
+            "elapsed_ms": 276.6,
+            "request_body": null,
+            "response_excerpt": "{\"id\": \"c800238b\", \"owner\": \"attacker\", \"status\": \"pending\"}",
+            "captured": {
+              "order_id": "c800238b"
+            },
+            "error": null,
+            "race_group": null,
+            "started_offset_ms": null
+          },
+          {
+            "step": 2,
+            "actor": "attacker",
+            "method": "POST",
+            "url": "http://localhost:8092/api/orders/c800238b/pay",
+            "status": 409,
+            "elapsed_ms": 1.733,
+            "request_body": null,
+            "response_excerpt": "{\"error\": \"already paid\"}",
+            "captured": {},
+            "error": null,
+            "race_group": 1,
+            "started_offset_ms": 0.399
+          },
+          {
+            "step": 3,
+            "actor": "attacker",
+            "method": "POST",
+            "url": "http://localhost:8092/api/orders/c800238b/pay",
+            "status": 200,
+            "elapsed_ms": 1.963,
+            "request_body": null,
+            "response_excerpt": "{\"id\": \"c800238b\", \"owner\": \"attacker\", \"status\": \"paid\"}",
+            "captured": {},
+            "error": null,
+            "race_group": 1,
+            "started_offset_ms": 0.11
+          }
+        ],
+        "violating_steps": [],
+        "enforced_endpoints": [
+          "POST /api/orders/{order_id}/pay"
+        ]
+      },
+      "severity": "info"
+    },
+    {
+      "hypothesis_index": 7,
+      "invariant_statement": "A voucher may be redeemed at most once",
+      "invariant_kind": "single_use",
+      "verdict": "sat",
+      "reason": null,
+      "unsat_core": [],
+      "witness": {
+        "actors": {
+          "attacker": 4
+        },
+        "instances": [
+          {
+            "id": "step1.voucher_id",
+            "resource": "voucher",
+            "created_at_step": 1,
+            "owner": "attacker"
+          }
+        ],
+        "violating_steps": [
+          2,
+          3
+        ],
+        "narrative": [
+          "voucher step1.voucher_id: 2 successful uses against a limit of 1 - steps 2, 3 all succeeded",
+          "race group 1 interleaving: check step 2 < check step 3 < write step 3 < write step 2"
+        ],
+        "order": [
+          "check step 2",
+          "check step 3",
+          "write step 3",
+          "write step 2"
+        ]
+      },
+      "smtlib": "; init: no chain-introduced instance exists before step 1\n; step1: step 1: attacker creates voucher step1.voucher_id, owned by attacker\n; pre2: step 2: step1.voucher_id must exist for attacker to act on it\n; frame2: step 2: all other instances unchanged\n; pre3: step 3: step1.voucher_id must exist for attacker to act on it\n; frame3: step 3: all other instances unchanged\n; init_uses: no voucher instance has been used before step 1\n; uframe1: step 1: use counts of other instances unchanged\n; race1:step1.voucher_id: race group 1: step 2 (attacker), step 3 (attacker) fire POST /api/vouchers/{voucher_id}/redeem on step1.voucher_id concurrently; each observes only the writes that landed before its own check\n; violation: some voucher instance ends up used more than 1 time(s)\n; benchmark generated from python API\n(set-info :status unknown)\n(declare-fun |exists:step1.voucher_id@0| () Bool)\n(declare-fun |actor:attacker| () Int)\n(declare-fun |owner:step1.voucher_id@1| () Int)\n(declare-fun |exists:step1.voucher_id@1| () Bool)\n(declare-fun |exists:step1.voucher_id@2| () Bool)\n(declare-fun |owner:step1.voucher_id@2| () Int)\n(declare-fun |exists:step1.voucher_id@3| () Bool)\n(declare-fun |owner:step1.voucher_id@3| () Int)\n(declare-fun |uses:step1.voucher_id@0| () Int)\n(declare-fun |uses:step1.voucher_id@1| () Int)\n(declare-fun |ok:step3| () Bool)\n(declare-fun |ok:step2| () Bool)\n(declare-fun |uses:step1.voucher_id@3| () Int)\n(declare-fun |uses:step1.voucher_id@2| () Int)\n(declare-fun |chk:step3| () Int)\n(declare-fun |wr:step2| () Int)\n(declare-fun |wr:step3| () Int)\n(declare-fun |chk:step2| () Int)\n(assert\n (let (($x6 (not |exists:step1.voucher_id@0|)))\n (and $x6)))\n(assert\n (let (($x28 (= |owner:step1.voucher_id@1| |actor:attacker|)))\n (and |exists:step1.voucher_id@1| $x28)))\n(assert\n |exists:step1.voucher_id@1|)\n(assert\n (let (($x33 (= |exists:step1.voucher_id@2| |exists:step1.voucher_id@1|)))\n (let (($x31 (= |owner:step1.voucher_id@2| |owner:step1.voucher_id@1|)))\n (and (and $x31 $x33)))))\n(assert\n |exists:step1.voucher_id@2|)\n(assert\n (let (($x39 (= |exists:step1.voucher_id@3| |exists:step1.voucher_id@2|)))\n (let (($x37 (= |owner:step1.voucher_id@3| |owner:step1.voucher_id@2|)))\n (and (and $x37 $x39)))))\n(assert\n (let (($x44 (= |uses:step1.voucher_id@0| 0)))\n (and $x44)))\n(assert\n (let (($x47 (= |uses:step1.voucher_id@1| |uses:step1.voucher_id@0|)))\n (and $x47)))\n(assert\n (let ((?x84 (+ |uses:step1.voucher_id@1| (+ (ite |ok:step2| 1 0) (ite |ok:step3| 1 0)))))\n (let (($x79 (= |uses:step1.voucher_id@2| |uses:step1.voucher_id@1|)))\n (let ((?x75 (+ |uses:step1.voucher_id@1| (+ (ite (and |ok:step2| (< |wr:step2| |chk:step3|)) 1 0)))))\n (let (($x68 (>= |chk:step3| 0)))\n (let ((?x65 (+ |uses:step1.voucher_id@1| (+ (ite (and |ok:step3| (< |wr:step3| |chk:step2|)) 1 0)))))\n (let (($x54 (>= |chk:step2| 0)))\n (let (($x53 (and (distinct |chk:step2| |wr:step2| |chk:step3| |wr:step3|) true)))\n (and $x53 $x54 (< |wr:step2| 4) (< |chk:step2| |wr:step2|) (= |ok:step2| (< ?x65 1)) $x68 (< |wr:step3| 4) (< |chk:step3| |wr:step3|) (= |ok:step3| (< ?x75 1)) $x79 (= |uses:step1.voucher_id@3| ?x84))))))))))\n(assert\n (or (> |uses:step1.voucher_id@3| 1)))\n(check-sat)\n",
+      "solve_time_ms": 9.045,
+      "replay": {
+        "outcome": "refuted",
+        "reason": "only 1 of 2 concurrent uses succeeded, within the limit of 1 \u2014 the endpoint held under the race",
+        "base_url": "http://localhost:8092",
+        "steps": [
+          {
+            "step": 1,
+            "actor": "attacker",
+            "method": "POST",
+            "url": "http://localhost:8092/api/vouchers",
+            "status": 201,
+            "elapsed_ms": 259.072,
+            "request_body": null,
+            "response_excerpt": "{\"id\": \"81d67a0a\", \"owner\": \"attacker\", \"redeemed\": false, \"redemptionCount\": 0}",
+            "captured": {
+              "voucher_id": "81d67a0a"
+            },
+            "error": null,
+            "race_group": null,
+            "started_offset_ms": null
+          },
+          {
+            "step": 2,
+            "actor": "attacker",
+            "method": "POST",
+            "url": "http://localhost:8092/api/vouchers/81d67a0a/redeem",
+            "status": 409,
+            "elapsed_ms": 1.717,
+            "request_body": null,
+            "response_excerpt": "{\"error\": \"already redeemed\"}",
+            "captured": {},
+            "error": null,
+            "race_group": 1,
+            "started_offset_ms": 0.368
+          },
+          {
+            "step": 3,
+            "actor": "attacker",
+            "method": "POST",
+            "url": "http://localhost:8092/api/vouchers/81d67a0a/redeem",
+            "status": 200,
+            "elapsed_ms": 1.936,
+            "request_body": null,
+            "response_excerpt": "{\"id\": \"81d67a0a\", \"owner\": \"attacker\", \"redeemed\": true, \"redemptionCount\": 1}",
+            "captured": {},
+            "error": null,
+            "race_group": 1,
+            "started_offset_ms": 0.09
+          }
+        ],
+        "violating_steps": [],
+        "enforced_endpoints": [
+          "POST /api/vouchers/{voucher_id}/redeem"
+        ]
+      },
+      "severity": "info"
+    }
+  ],
+  "tool": "ours",
+  "repeat": 3,
+  "build": "fixed",
+  "replay_base_url": "http://localhost:8092",
+  "seconds": 20.3
+}

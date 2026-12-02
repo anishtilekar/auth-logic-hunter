@@ -1,14 +1,14 @@
 tool,target,runs,in_scope,recall_mean,recall_std,precision_mean,precision_std,claims_mean,fp_mean,novel_confirmed_mean,cost_inr_mean,seconds_mean,llm_env
-ours,crapi,2,4,0.5,0.0,0.309,0.024,6.5,4.5,0.0,1.4,18.95,prod
-ours,seeded-authz,1,4,0.5,0.0,1.0,0.0,3.0,0.0,1.0,1.076,16.7,prod
-ours,seeded-race,1,1,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.485,8.1,prod
-ours,vampi,2,2,0.5,0.0,0.291,0.042,3.5,2.5,0.0,0.968,10.85,prod
+ours,crapi,3,4,0.583,0.118,0.373,0.092,6.333,4.0,0.0,1.346,18.733,prod
+ours,seeded-authz,2,4,0.75,0.25,1.0,0.0,4.5,0.0,1.5,1.127,19.05,prod
+ours,seeded-race,2,1,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.5,9.75,prod
+ours,vampi,3,2,0.5,0.0,0.444,0.079,2.333,1.333,0.0,1.05,12.967,prod
 ours-archived,crapi,2,4,0.25,0.25,0.143,0.143,4.0,3.0,0.0,0.0,13.9,"dev (GLM 5.2 free tier, archived)"
 ours-archived,seeded-race,3,1,1.0,0.0,1.0,0.0,1.667,0.0,0.667,0.0,6.867,"dev (GLM 5.2 free tier, archived)"
-llm,crapi,1,4,0.5,0.0,0.2,0.0,10.0,8.0,0.0,0.487,4.2,prod
-llm,seeded-authz,1,4,1.0,0.0,0.8,0.0,5.0,1.0,0.0,0.265,2.7,prod
-llm,seeded-race,1,1,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.149,2.4,prod
-llm,vampi,1,2,1.0,0.0,0.333,0.0,6.0,4.0,0.0,0.337,3.1,prod
+llm,crapi,2,4,0.625,0.125,0.25,0.05,10.0,7.5,0.0,0.476,4.15,prod
+llm,seeded-authz,2,4,1.0,0.0,0.8,0.0,5.0,1.0,0.0,0.266,3.15,prod
+llm,seeded-race,2,1,1.0,0.0,1.0,0.0,1.0,0.0,0.0,0.149,2.25,prod
+llm,vampi,2,2,1.0,0.0,0.4,0.0,5.0,3.0,0.0,0.351,3.85,prod
 semgrep,crapi,1,4,0.0,0.0,,,0.0,0.0,0.0,0.0,222.8,
 semgrep,seeded-authz,1,4,0.0,0.0,,,0.0,0.0,0.0,0.0,7.9,
 semgrep,seeded-race,1,1,0.0,0.0,,,0.0,0.0,0.0,0.0,14.2,

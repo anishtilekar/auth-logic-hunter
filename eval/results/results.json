@@ -3,17 +3,18 @@
     {
       "tool": "ours",
       "target": "crapi",
-      "runs": 2,
+      "runs": 3,
       "in_scope": 4,
-      "recall_mean": 0.5,
-      "recall_std": 0.0,
-      "precision_mean": 0.309,
-      "precision_std": 0.024,
-      "claims_mean": 6.5,
-      "fp_mean": 4.5,
+      "recall_mean": 0.583,
+      "recall_std": 0.118,
+      "precision_mean": 0.373,
+      "precision_std": 0.092,
+      "claims_mean": 6.333,
+      "fp_mean": 4.0,
       "novel_confirmed_mean": 0.0,
       "found_any": [
         "crapi-c1",
+        "crapi-c7",
         "crapi-c8"
       ],
       "found_every": [
@@ -21,24 +22,26 @@
         "crapi-c8"
       ],
       "confirmed_any": [],
-      "cost_inr_mean": 1.4,
-      "seconds_mean": 18.95,
+      "cost_inr_mean": 1.346,
+      "seconds_mean": 18.733,
       "llm_env": "prod"
     },
     {
       "tool": "ours",
       "target": "seeded-authz",
-      "runs": 1,
+      "runs": 2,
       "in_scope": 4,
-      "recall_mean": 0.5,
-      "recall_std": 0.0,
+      "recall_mean": 0.75,
+      "recall_std": 0.25,
       "precision_mean": 1.0,
       "precision_std": 0.0,
-      "claims_mean": 3.0,
+      "claims_mean": 4.5,
       "fp_mean": 0.0,
-      "novel_confirmed_mean": 1.0,
+      "novel_confirmed_mean": 1.5,
       "found_any": [
         "seeded-authz-B1",
+        "seeded-authz-B2",
+        "seeded-authz-B3",
         "seeded-authz-B4"
       ],
       "found_every": [
@@ -47,16 +50,18 @@
       ],
       "confirmed_any": [
         "seeded-authz-B1",
+        "seeded-authz-B2",
+        "seeded-authz-B3",
         "seeded-authz-B4"
       ],
-      "cost_inr_mean": 1.076,
-      "seconds_mean": 16.7,
+      "cost_inr_mean": 1.127,
+      "seconds_mean": 19.05,
       "llm_env": "prod"
     },
     {
       "tool": "ours",
       "target": "seeded-race",
-      "runs": 1,
+      "runs": 2,
       "in_scope": 1,
       "recall_mean": 1.0,
       "recall_std": 0.0,
@@ -74,21 +79,21 @@
       "confirmed_any": [
         "seeded-double-redeem"
       ],
-      "cost_inr_mean": 0.485,
-      "seconds_mean": 8.1,
+      "cost_inr_mean": 0.5,
+      "seconds_mean": 9.75,
       "llm_env": "prod"
     },
     {
       "tool": "ours",
       "target": "vampi",
-      "runs": 2,
+      "runs": 3,
       "in_scope": 2,
       "recall_mean": 0.5,
       "recall_std": 0.0,
-      "precision_mean": 0.291,
-      "precision_std": 0.042,
-      "claims_mean": 3.5,
-      "fp_mean": 2.5,
+      "precision_mean": 0.444,
+      "precision_std": 0.079,
+      "claims_mean": 2.333,
+      "fp_mean": 1.333,
       "novel_confirmed_mean": 0.0,
       "found_any": [
         "vampi-V1"
@@ -96,9 +101,11 @@
       "found_every": [
         "vampi-V1"
       ],
-      "confirmed_any": [],
-      "cost_inr_mean": 0.968,
-      "seconds_mean": 10.85,
+      "confirmed_any": [
+        "vampi-V1"
+      ],
+      "cost_inr_mean": 1.05,
+      "seconds_mean": 12.967,
       "llm_env": "prod"
     },
     {
@@ -151,16 +158,17 @@
     {
       "tool": "llm",
       "target": "crapi",
-      "runs": 1,
+      "runs": 2,
       "in_scope": 4,
-      "recall_mean": 0.5,
-      "recall_std": 0.0,
-      "precision_mean": 0.2,
-      "precision_std": 0.0,
+      "recall_mean": 0.625,
+      "recall_std": 0.125,
+      "precision_mean": 0.25,
+      "precision_std": 0.05,
       "claims_mean": 10.0,
-      "fp_mean": 8.0,
+      "fp_mean": 7.5,
       "novel_confirmed_mean": 0.0,
       "found_any": [
+        "crapi-c1",
         "crapi-c7",
         "crapi-c8"
       ],
@@ -169,14 +177,14 @@
         "crapi-c8"
       ],
       "confirmed_any": [],
-      "cost_inr_mean": 0.487,
-      "seconds_mean": 4.2,
+      "cost_inr_mean": 0.476,
+      "seconds_mean": 4.15,
       "llm_env": "prod"
     },
     {
       "tool": "llm",
       "target": "seeded-authz",
-      "runs": 1,
+      "runs": 2,
       "in_scope": 4,
       "recall_mean": 1.0,
       "recall_std": 0.0,
@@ -198,14 +206,14 @@
         "seeded-authz-B4"
       ],
       "confirmed_any": [],
-      "cost_inr_mean": 0.265,
-      "seconds_mean": 2.7,
+      "cost_inr_mean": 0.266,
+      "seconds_mean": 3.15,
       "llm_env": "prod"
     },
     {
       "tool": "llm",
       "target": "seeded-race",
-      "runs": 1,
+      "runs": 2,
       "in_scope": 1,
       "recall_mean": 1.0,
       "recall_std": 0.0,
@@ -222,20 +230,20 @@
       ],
       "confirmed_any": [],
       "cost_inr_mean": 0.149,
-      "seconds_mean": 2.4,
+      "seconds_mean": 2.25,
       "llm_env": "prod"
     },
     {
       "tool": "llm",
       "target": "vampi",
-      "runs": 1,
+      "runs": 2,
       "in_scope": 2,
       "recall_mean": 1.0,
       "recall_std": 0.0,
-      "precision_mean": 0.333,
+      "precision_mean": 0.4,
       "precision_std": 0.0,
-      "claims_mean": 6.0,
-      "fp_mean": 4.0,
+      "claims_mean": 5.0,
+      "fp_mean": 3.0,
       "novel_confirmed_mean": 0.0,
       "found_any": [
         "vampi-V1",
@@ -246,8 +254,8 @@
         "vampi-V2"
       ],
       "confirmed_any": [],
-      "cost_inr_mean": 0.337,
-      "seconds_mean": 3.1,
+      "cost_inr_mean": 0.351,
+      "seconds_mean": 3.85,
       "llm_env": "prod"
     },
     {
@@ -348,6 +356,26 @@
           "source": "fresh scan",
           "replay": false,
           "file": "llm-crapi-1.json"
+        },
+        {
+          "claims": 10,
+          "tp": 3,
+          "novel_confirmed": 0,
+          "fp": 7,
+          "found": [
+            "crapi-c7",
+            "crapi-c1",
+            "crapi-c8"
+          ],
+          "confirmed_found": [],
+          "recall": 0.75,
+          "precision": 0.3,
+          "cost_inr": 0.4662,
+          "seconds": 4.1,
+          "llm_env": "prod",
+          "source": "fresh scan",
+          "replay": false,
+          "file": "llm-crapi-3.json"
         }
       ],
       "seeded-authz": [
@@ -371,6 +399,27 @@
           "source": "fresh scan",
           "replay": false,
           "file": "llm-seeded-authz-1.json"
+        },
+        {
+          "claims": 5,
+          "tp": 4,
+          "novel_confirmed": 0,
+          "fp": 1,
+          "found": [
+            "seeded-authz-B1",
+            "seeded-authz-B2",
+            "seeded-authz-B3",
+            "seeded-authz-B4"
+          ],
+          "confirmed_found": [],
+          "recall": 1.0,
+          "precision": 0.8,
+          "cost_inr": 0.2666,
+          "seconds": 3.6,
+          "llm_env": "prod",
+          "source": "fresh scan",
+          "replay": false,
+          "file": "llm-seeded-authz-3.json"
         }
       ],
       "seeded-race": [
@@ -391,27 +440,64 @@
           "source": "fresh scan",
           "replay": false,
           "file": "llm-seeded-race-1.json"
+        },
+        {
+          "claims": 1,
+          "tp": 1,
+          "novel_confirmed": 0,
+          "fp": 0,
+          "found": [
+            "seeded-double-redeem"
+          ],
+          "confirmed_found": [],
+          "recall": 1.0,
+          "precision": 1.0,
+          "cost_inr": 0.1492,
+          "seconds": 2.1,
+          "llm_env": "prod",
+          "source": "fresh scan",
+          "replay": false,
+          "file": "llm-seeded-race-3.json"
         }
       ],
       "vampi": [
         {
-          "claims": 6,
+          "claims": 5,
           "tp": 2,
           "novel_confirmed": 0,
-          "fp": 4,
+          "fp": 3,
           "found": [
             "vampi-V2",
             "vampi-V1"
           ],
           "confirmed_found": [],
           "recall": 1.0,
-          "precision": 0.333,
+          "precision": 0.4,
           "cost_inr": 0.3365,
           "seconds": 3.1,
           "llm_env": "prod",
           "source": "fresh scan",
           "replay": false,
           "file": "llm-vampi-1.json"
+        },
+        {
+          "claims": 5,
+          "tp": 2,
+          "novel_confirmed": 0,
+          "fp": 3,
+          "found": [
+            "vampi-V2",
+            "vampi-V1"
+          ],
+          "confirmed_found": [],
+          "recall": 1.0,
+          "precision": 0.4,
+          "cost_inr": 0.3654,
+          "seconds": 4.6,
+          "llm_env": "prod",
+          "source": "fresh scan",
+          "replay": false,
+          "file": "llm-vampi-3.json"
         }
       ]
     },
@@ -454,6 +540,26 @@
           "source": "fresh scan",
           "replay": true,
           "file": "ours-crapi-2.json"
+        },
+        {
+          "claims": 6,
+          "tp": 3,
+          "novel_confirmed": 0,
+          "fp": 3,
+          "found": [
+            "crapi-c7",
+            "crapi-c1",
+            "crapi-c8"
+          ],
+          "confirmed_found": [],
+          "recall": 0.75,
+          "precision": 0.5,
+          "cost_inr": 1.2371,
+          "seconds": 18.3,
+          "llm_env": "prod",
+          "source": "fresh scan",
+          "replay": true,
+          "file": "ours-crapi-3.json"
         }
       ],
       "seeded-authz": [
@@ -478,6 +584,32 @@
           "source": "fresh scan",
           "replay": true,
           "file": "ours-seeded-authz-1.json"
+        },
+        {
+          "claims": 6,
+          "tp": 4,
+          "novel_confirmed": 2,
+          "fp": 0,
+          "found": [
+            "seeded-authz-B1",
+            "seeded-authz-B2",
+            "seeded-authz-B3",
+            "seeded-authz-B4"
+          ],
+          "confirmed_found": [
+            "seeded-authz-B1",
+            "seeded-authz-B2",
+            "seeded-authz-B3",
+            "seeded-authz-B4"
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "cost_inr": 1.178,
+          "seconds": 21.4,
+          "llm_env": "prod",
+          "source": "fresh scan",
+          "replay": true,
+          "file": "ours-seeded-authz-3.json"
         }
       ],
       "seeded-race": [
@@ -500,27 +632,29 @@
           "source": "fresh scan",
           "replay": true,
           "file": "ours-seeded-race-1.json"
-        }
-      ],
-      "vampi": [
+        },
         {
-          "claims": 4,
+          "claims": 1,
           "tp": 1,
           "novel_confirmed": 0,
-          "fp": 3,
+          "fp": 0,
           "found": [
-            "vampi-V1"
+            "seeded-double-redeem"
           ],
-          "confirmed_found": [],
-          "recall": 0.5,
-          "precision": 0.25,
-          "cost_inr": 0.7456,
-          "seconds": 8.5,
+          "confirmed_found": [
+            "seeded-double-redeem"
+          ],
+          "recall": 1.0,
+          "precision": 1.0,
+          "cost_inr": 0.515,
+          "seconds": 11.4,
           "llm_env": "prod",
           "source": "fresh scan",
           "replay": true,
-          "file": "ours-vampi-1.json"
-        },
+          "file": "ours-seeded-race-3.json"
+        }
+      ],
+      "vampi": [
         {
           "claims": 3,
           "tp": 1,
@@ -532,12 +666,50 @@
           "confirmed_found": [],
           "recall": 0.5,
           "precision": 0.333,
+          "cost_inr": 0.7456,
+          "seconds": 8.5,
+          "llm_env": "prod",
+          "source": "fresh scan",
+          "replay": true,
+          "file": "ours-vampi-1.json"
+        },
+        {
+          "claims": 2,
+          "tp": 1,
+          "novel_confirmed": 0,
+          "fp": 1,
+          "found": [
+            "vampi-V1"
+          ],
+          "confirmed_found": [],
+          "recall": 0.5,
+          "precision": 0.5,
           "cost_inr": 1.1899,
           "seconds": 13.2,
           "llm_env": "prod",
           "source": "fresh scan",
           "replay": true,
           "file": "ours-vampi-2.json"
+        },
+        {
+          "claims": 2,
+          "tp": 1,
+          "novel_confirmed": 0,
+          "fp": 1,
+          "found": [
+            "vampi-V1"
+          ],
+          "confirmed_found": [
+            "vampi-V1"
+          ],
+          "recall": 0.5,
+          "precision": 0.5,
+          "cost_inr": 1.2134,
+          "seconds": 17.2,
+          "llm_env": "prod",
+          "source": "fresh scan",
+          "replay": true,
+          "file": "ours-vampi-3.json"
         }
       ]
     },

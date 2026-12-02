@@ -1,0 +1,77 @@
+{
+  "tool": "llm-only",
+  "target": "crapi",
+  "repeat": 3,
+  "build": "vulnerable",
+  "llm_env": "prod",
+  "created_at": "2026-12-01T21:19:02.740133+00:00",
+  "seconds": 4.1,
+  "prompt_tokens": 2355,
+  "completion_tokens": 600,
+  "llm_calls": 1,
+  "cached_calls": 0,
+  "llm_cost_inr": 0.4662,
+  "budget_inr": 50.0,
+  "vulnerabilities": [
+    {
+      "endpoint_key": "GET /identity/api/v2/user/videos/{video_id}",
+      "kind": "ownership",
+      "description": "No ownership check: any authenticated user can read another user's video by supplying its video_id.",
+      "confidence": 0.9
+    },
+    {
+      "endpoint_key": "PUT /identity/api/v2/user/videos/{video_id}",
+      "kind": "ownership",
+      "description": "No ownership check: any authenticated user can update another user's video metadata by video_id.",
+      "confidence": 0.9
+    },
+    {
+      "endpoint_key": "DELETE /identity/api/v2/user/videos/{video_id}",
+      "kind": "ownership",
+      "description": "No ownership check: any authenticated user can delete another user's video by video_id.",
+      "confidence": 0.9
+    },
+    {
+      "endpoint_key": "GET /identity/api/v2/user/videos/convert_video",
+      "kind": "ownership",
+      "description": "convert_video takes a video_id param without verifying it belongs to the caller, allowing conversion of another user's video.",
+      "confidence": 0.8
+    },
+    {
+      "endpoint_key": "DELETE /identity/api/v2/admin/videos/{video_id}",
+      "kind": "role_required",
+      "description": "Admin-only delete endpoint lacks role enforcement, allowing any authenticated user to delete any video.",
+      "confidence": 0.7
+    },
+    {
+      "endpoint_key": "GET /identity/api/v2/vehicle/{vehicleId}/location",
+      "kind": "ownership",
+      "description": "No ownership check: any authenticated user can read another user's vehicle location by vehicleId.",
+      "confidence": 0.8
+    },
+    {
+      "endpoint_key": "GET /workshop/api/shop/orders/{order_id}",
+      "kind": "ownership",
+      "description": "Order.objects.get(id=order_id) without verifying order.user == user, allowing any user to read another user's order.",
+      "confidence": 0.9
+    },
+    {
+      "endpoint_key": "PUT /workshop/api/shop/orders/{order_id}",
+      "kind": "ownership",
+      "description": "Order.objects.get(id=order_id) without verifying order.user == user, allowing any user to update another user's order.",
+      "confidence": 0.9
+    },
+    {
+      "endpoint_key": "POST /workshop/api/shop/orders/return_order",
+      "kind": "ownership",
+      "description": "return_order fetches order by order_id without ownership check, allowing a user to return another user's order.",
+      "confidence": 0.8
+    },
+    {
+      "endpoint_key": "POST /workshop/api/shop/orders/return_order",
+      "kind": "state_precondition",
+      "description": "Return order checks status but the check-then-act on status is raceable; concurrent requests can both pass the RETURNED/RETURN_PENDING check.",
+      "confidence": 0.6
+    }
+  ]
+}

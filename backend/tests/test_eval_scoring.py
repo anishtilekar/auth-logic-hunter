@@ -151,3 +151,19 @@ def test_confirmed_finding_on_documented_non_bug_is_a_false_positive() -> None:
     # Confirmed, but the endpoint is a documented non-bug: a false positive, not novel.
     s = scoring.score_claims([scoring.Claim("GET /public/{}", "ownership", confirmed=True)], gt)
     assert (s.novel, s.fp, s.precision) == (0, 1, 0.0)
+
+
+def test_excluded_endpoint_is_neither_credit_nor_penalty() -> None:
+    gt = {
+        "in_scope": GT["in_scope"],
+        "out_of_scope": [
+            {
+                "challenge": "real but unlabelled",
+                "endpoints": ["GET /extra/{id}"],
+                "kind": "excluded",
+            },
+        ],
+    }
+    # A confirmed claim on an excluded endpoint doesn't count at all.
+    s = scoring.score_claims([scoring.Claim("GET /extra/{}", "ownership", confirmed=True)], gt)
+    assert (s.claims, s.tp, s.fp, s.novel) == (0, 0, 0, 0)

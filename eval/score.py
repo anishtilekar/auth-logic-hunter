@@ -129,23 +129,24 @@ def _fixed_section() -> list[str]:
         "false positive. The LLM-only baseline never contacts the app: its fixed-build run "
         "sees exactly the same input as its vulnerable-build run.",
         "",
-        "| Tool | Target | Reported findings | Confirmed live | Unverified (no live evidence) |",
-        "|---|---|---|---|---|",
+        "| Tool | Target | Round | Reported findings | Confirmed live | Unverified |",
+        "|---|---|---|---|---|---|",
     ]
-    for path in files:
+    for path in sorted(files, key=lambda p: (p.stem.split("-", 1)[0], p.stem)):
         data = json.loads(path.read_text(encoding="utf-8"))
-        tool, target = path.stem.split("-", 1)
-        target = target.rsplit("-fixed-", 1)[0]
+        tool = path.stem.split("-", 1)[0]
+        target, rnd = path.stem.rsplit("-fixed-", 1)
+        target = target.split("-", 1)[1]
         if tool == "ours":
             reported = [f for f in data["findings"] if f.get("severity") in scoring.REPORTED]
             confirmed = sum((f.get("replay") or {}).get("outcome") == "confirmed" for f in reported)
             out.append(
-                f"| {TOOLS['ours']} | {target} | {len(reported)} | {confirmed} | "
+                f"| {TOOLS['ours']} | {target} | {rnd} | {len(reported)} | {confirmed} | "
                 f"{len(reported) - confirmed} |"
             )
         else:
             n = len(data.get("vulnerabilities") or [])
-            out.append(f"| {TOOLS['llm']} | {target} | {n} | 0 | {n} |")
+            out.append(f"| {TOOLS['llm']} | {target} | {rnd} | {n} | 0 | {n} |")
     return out
 
 

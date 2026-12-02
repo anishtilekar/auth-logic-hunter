@@ -82,6 +82,16 @@ Saved as `*-2.json`; round 1 kept for comparison. The fix did make setup request
 
 Net: the body fix is a correct generic improvement, but the deeper blockers on third-party apps are response-capture shape, multipart uploads and target data, not missing bodies. These are left as they are.
 
+## Round 3, after four generic improvements (Rs ~7)
+
+Saved as `*-3.json`; earlier rounds kept. Measured, not tuned afterwards.
+
+- **seeded-authz: recall 50% to 75% (B1/B2/B3/B4 now all reachable).** B3 (unpaid order ships) is proven and confirmed live via the new state_precondition encoding. B2 is now also labelled `role_required` correctly (as well as ownership). Precision stays 100% on the vulnerable build; the fixed build still reports 0 (everything refuted) against the LLM-only baseline's 5 false claims.
+- **VAmPI: V1 confirmed live end to end for the first time.** The capture-from-request and body-fill changes let the register-then-read chain complete, so the book BOLA is proven and replay-confirmed. Precision rose to 44%.
+  - Two findings here needed honest classification, both verified from VAmPI's source: `PUT /users/v1/{username}/email` is a **control** (it always edits the caller's own email and returns 2xx), so a "confirmed" there is a false positive — a clean example that **replay confirms a request succeeded, not that a cross-user violation occurred**. `GET /users/v1/{username}` is a **real BOLA present in both builds** that the frozen in-scope set didn't list; it is excluded from scoring (no post-hoc credit). Both are recorded in `ground_truth.json` with a `kind` (`non_bug` / `excluded`), and the scorer honours it.
+- **crAPI: recall 50% to 58%, precision 29% to 37%.** c7 (admin video BFLA) is now found. In-scope bugs are still 0 confirmed live: the blockers are a multipart video upload (500), a missing seed product for order creation (500) and a signup-and-verify flow for vehicles (403) — none of which the four changes address.
+- **The community-post false positive did not recur** in round 3 (the Stage 2 public-resource caution), though one run is not proof it is fixed.
+
 ## Changes made to the tool after seeing a target
 
 Listed so no one has to wonder whether we tuned the tool to the test:

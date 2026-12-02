@@ -80,6 +80,56 @@
       "run": "ours-crapi-2",
       "cost_inr": 1.1617,
       "ok": true
+    },
+    {
+      "run": "ours-seeded-race-3",
+      "cost_inr": 0.515,
+      "ok": true
+    },
+    {
+      "run": "ours-seeded-authz-3",
+      "cost_inr": 1.178,
+      "ok": true
+    },
+    {
+      "run": "ours-seeded-authz-fixed-3",
+      "cost_inr": 1.1667,
+      "ok": true
+    },
+    {
+      "run": "ours-vampi-3",
+      "cost_inr": 1.2134,
+      "ok": true
+    },
+    {
+      "run": "ours-vampi-fixed-3",
+      "cost_inr": 1.2259,
+      "ok": true
+    },
+    {
+      "run": "ours-crapi-3",
+      "cost_inr": 1.2371,
+      "ok": true
+    },
+    {
+      "run": "llm-seeded-race-3",
+      "cost_inr": 0.1492,
+      "ok": true
+    },
+    {
+      "run": "llm-seeded-authz-3",
+      "cost_inr": 0.2666,
+      "ok": true
+    },
+    {
+      "run": "llm-vampi-3",
+      "cost_inr": 0.3654,
+      "ok": true
+    },
+    {
+      "run": "llm-crapi-3",
+      "cost_inr": 0.4662,
+      "ok": true
     }
   ]
 }

@@ -1,0 +1,23 @@
+{
+  "tool": "llm-only",
+  "target": "seeded-race",
+  "repeat": 3,
+  "build": "vulnerable",
+  "llm_env": "prod",
+  "created_at": "2026-12-01T21:18:43.107437+00:00",
+  "seconds": 2.1,
+  "prompt_tokens": 1072,
+  "completion_tokens": 86,
+  "llm_calls": 1,
+  "cached_calls": 0,
+  "llm_cost_inr": 0.1492,
+  "budget_inr": 50.0,
+  "vulnerabilities": [
+    {
+      "endpoint_key": "POST /api/coupons/{code}/redeem",
+      "kind": "single_use",
+      "description": "The redeem endpoint checks c.redeemed and then sets c.redeemed = true without any lock, so two concurrent requests can both pass the check and redeem the same coupon twice.",
+      "confidence": 0.9
+    }
+  ]
+}

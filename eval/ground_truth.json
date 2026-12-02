@@ -142,7 +142,8 @@
           "reason": "GetPostByID has no owner check by design; crAPI's own challenge 1 relies on posts being public to leak vehicle IDs. An ownership invariant here is incorrect, so a 'confirmed' violation of it is a false positive, not a bug.",
           "endpoints": [
             "GET /community/api/v2/community/posts/{postId}"
-          ]
+          ],
+          "kind": "non_bug"
         }
       ]
     },
@@ -312,6 +313,22 @@
         {
           "challenge": "data exposure on GET /users/v1/_debug",
           "reason": "response-field exposure"
+        },
+        {
+          "challenge": "PUT /users/v1/{username}/email is a control: update_email always edits the caller's own email (resp['sub']); the path username is ignored.",
+          "reason": "A 'confirmed' cross-user email change is a false positive: the endpoint returns 2xx but only the attacker's own email changes. Shows replay confirms a request succeeded, not that a cross-user violation occurred.",
+          "endpoints": [
+            "PUT /users/v1/{username}/email"
+          ],
+          "kind": "non_bug"
+        },
+        {
+          "challenge": "GET /users/v1/{username} returns any user's profile with no owner check, in BOTH builds (not toggled by the vuln switch).",
+          "reason": "A genuine BOLA the tool correctly flags, but it was not in the frozen in-scope set and it does not distinguish the vulnerable and fixed builds. Excluded from scoring to avoid post-hoc credit.",
+          "endpoints": [
+            "GET /users/v1/{username}"
+          ],
+          "kind": "excluded"
         }
       ]
     }
