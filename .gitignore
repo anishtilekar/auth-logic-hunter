@@ -29,6 +29,7 @@ docker/volumes/
 .idea/
 .DS_Store
 Thumbs.db
+/.claude/settings.local.json
 
 # Logs
 *.log

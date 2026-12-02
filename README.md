@@ -132,17 +132,20 @@ No public benchmark has the inputs our pipeline needs, so the evaluation uses a 
 
 [docs/DEMO.md](docs/DEMO.md) is a timed walkthrough for presenting the tool, with a fallback that needs no LLM calls.
 
+Project materials are grouped under [`docs/`](docs/): the [capstone presentation guide](docs/capstone-presentation-guide.docx) and the [PlantUML diagrams](docs/diagrams/README.md).
+
 ## Repo layout
 
 ```
 /backend    FastAPI + the six-stage pipeline + `authhunter` CLI (Python, uv)
 /frontend   React + Vite + TypeScript dashboard
 /eval       Ground truth, baselines, scorer and results
-/docs       Demo script
-action.yml  GitHub Action wrapping the CLI
+/docs       Demo, presentation guide, and UML diagrams
+  /diagrams PlantUML source files
 /targets    Benchmark/target apps (crAPI, seeded race-condition service)
 /docker     docker-compose.yml for Postgres
 /scripts    Local dev helpers
+action.yml  GitHub Action wrapping the CLI
 ```
 
 ## Checks
